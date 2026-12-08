@@ -16,7 +16,6 @@ window.ARTISTS = [
     types: ["Rap"],
     handle: "@empirestategrizzly",
     description: "",
-    // sagoma provvisoria: da sostituire con lo sprite fatto da foto vere
     sprite: "assets/artists/khodi/sprite.gif",
     spriteStatic: "assets/artists/khodi/sprite.png",
     links: {
