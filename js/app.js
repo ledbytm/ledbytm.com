@@ -59,7 +59,7 @@
 
   grid.addEventListener("click", function (e) {
     var t = e.target.closest("button.tile");
-    if (t) select(+t.dataset.i, true);
+    if (t) select(+t.dataset.i, true, true);
   });
 
   /* frecce per muoversi tra gli artisti */
@@ -88,7 +88,7 @@
   $("randomBtn").addEventListener("click", function () {
     if (!ARTISTS.length) return;
     var n = ARTISTS.length === 1 ? 0 : (current + 1 + Math.floor(Math.random() * (ARTISTS.length - 1))) % ARTISTS.length;
-    select(n, true);
+    select(n, true, true);
   });
 
   /* ---------- Scheda artista ---------- */
@@ -128,6 +128,7 @@
     if (links.instagram || links.youtube) h.href = links.instagram || links.youtube;
     var sp = $("cSprite");
     sp.src = a.sprite; sp.alt = "Sprite di " + a.name;
+    $("cryBtn").hidden = !a.cry;
 
     $("cVideoCount").textContent = "· " + vids.length;
     $("cVideoList").innerHTML = vids.map(videoCard).join("") || '<p class="vcard__sub">Nessun video ancora.</p>';
@@ -165,16 +166,36 @@
   });
 
   /* ---------- Selezione ---------- */
-  function select(i, open) {
+  /* ---------- Suono (verso) dell'artista ---------- */
+  var cries = {}, playing = null;
+  function playCry(a) {
+    if (!a || !a.cry) return;
+    if (playing) { playing.pause(); playing.currentTime = 0; }
+    var au = cries[a.slug] || (cries[a.slug] = new Audio(a.cry));
+    au.volume = 0.85;
+    au.currentTime = 0;
+    playing = au;
+    var btn = $("cryBtn"), sp = $("cSprite");
+    btn.classList.add("is-playing");
+    sp.classList.remove("is-crying"); void sp.offsetWidth; sp.classList.add("is-crying");
+    au.onended = au.onpause = function () { btn.classList.remove("is-playing"); };
+    var p = au.play();
+    if (p && p.catch) p.catch(function () { btn.classList.remove("is-playing"); });
+  }
+  $("cryBtn").addEventListener("click", function () { playCry(ARTISTS[current]); });
+
+  function select(i, open, sound) {
     var a = ARTISTS[i];
     if (!a) return;
+    if (sound) playCry(a);
+    else if (playing) playing.pause();
     current = i;
     grid.querySelectorAll("button.tile").forEach(function (b) { b.setAttribute("aria-selected", +b.dataset.i === i); });
     renderCard(a);
     if (location.hash.slice(1) !== a.slug) history.replaceState(null, "", "#" + a.slug);
     if (open && mobile.matches) openSheet();
   }
-  function step(d) { select((current + d + ARTISTS.length) % ARTISTS.length, false); }
+  function step(d) { select((current + d + ARTISTS.length) % ARTISTS.length, false, true); }
   $("prevBtn").addEventListener("click", function () { step(-1); });
   $("nextBtn").addEventListener("click", function () { step(1); });
 
