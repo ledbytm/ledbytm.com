@@ -37,6 +37,7 @@
           <div class="hero__id">
             <div class="hero__meta"><span id="cNum">#000</span><span class="chip chip--dark" id="cVideos"></span></div>
             <h1 class="hero__name" id="cName"></h1>
+            <p class="hero__desc" id="cDesc"></p>
             <div class="hero__types" id="cTypes"></div>
             <a class="hero__handle" id="cHandle" target="_blank" rel="noopener"></a>
           </div>
@@ -44,25 +45,22 @@
             <div class="podium"></div>
             <img class="sprite" id="cSprite" alt="" width="138" height="312">
           </div>
-          <div class="hero__stats" id="cStats" aria-hidden="true"></div>
         </header>
 
-        <nav class="tabs" role="tablist">
-          <button class="tab is-active" role="tab" data-tab="videos" aria-selected="true"><i>▶</i>Video</button>
-          <button class="tab" role="tab" data-tab="info" aria-selected="false"><i>i</i>Info</button>
-          <button class="tab" role="tab" data-tab="photos" aria-selected="false"><i>◉</i>Foto</button>
-        </nav>
+        <div class="section-title"><i>▶</i>Video <span id="cVideoCount"></span></div>
 
         <div class="panels">
-          <div class="panel is-active" data-panel="videos"><div class="videos" id="cVideoList"></div></div>
-          <div class="panel" data-panel="info"><div class="info" id="cInfo"></div></div>
-          <div class="panel" data-panel="photos"><div class="photos" id="cPhotos"></div></div>
+          <div class="videos" id="cVideoList"></div>
         </div>
 
         <footer class="actions">
           <button class="btn" id="prevBtn" aria-label="Artista precedente">◀ <span>Prec.</span></button>
           <button class="btn" id="nextBtn" aria-label="Artista successivo"><span>Succ.</span> ▶</button>
-          <a class="btn btn--primary" id="cChannel" target="_blank" rel="noopener">Canale YouTube <kbd>↗</kbd></a>
+          <a class="btn btn--ig" id="cInstagram" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></svg>
+            Instagram
+          </a>
+          <a class="btn btn--primary" id="cChannel" target="_blank" rel="noopener">YouTube <kbd>↗</kbd></a>
         </footer>
       </article>
     </section>
