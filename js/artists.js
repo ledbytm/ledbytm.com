@@ -9,6 +9,51 @@
 */
 window.ARTISTS = [
   {
+    number: 1,
+    slug: "khodi",
+    name: "Khodi",
+    types: ["Rap"],
+    handle: "@empirestategrizzly",
+    description: "",
+    // sagoma provvisoria: da sostituire con lo sprite fatto da foto vere
+    sprite: "assets/artists/khodi/sprite.gif",
+    spriteStatic: "assets/artists/khodi/sprite.png",
+    links: {
+      instagram: "https://www.instagram.com/empirestategrizzly/",
+      youtube: "https://www.youtube.com/@EmpireStateGrizzly"
+    },
+    videos: [
+      {
+        id: "BGnATOV9bYg", title: "BlitzTank", date: "2026-02-06", music: "Prod. Eddie",
+        credits: [["Regia", "Marco Trentin"], ["Styling", "Poison Studio"]]
+      },
+      {
+        id: "sOXDsnxq40c", title: "DataBank", date: "2026-03-06", music: "Prod. Ddusi",
+        credits: [["Regia", "Marco Trentin"], ["DOP", "Piero Vinci"], ["VFX", "Renaldo Tarko"], ["Styling", "Poison Studio"]]
+      },
+      {
+        id: "hsFhJZ15Le0", title: "440", date: "2026-03-27", music: "Prod. Ddusi",
+        credits: [["Regia", "Marco Trentin"], ["Styling", "Poison Studio"]]
+      },
+      {
+        id: "ej67o7LkgPo", title: "Soldi e stress", date: "2026-05-08", music: "Prod. Blssd",
+        credits: [["Regia", "Marco Trentin"], ["Drone e VHS", "dreew.arts"], ["Styling", "Poison Studio"]]
+      },
+      {
+        id: "Rs5OZ5Q8aVE", title: "Pop e perc", date: "2026-06-26", music: "Prod. Ddusi, Jaily",
+        credits: [["Regia", "Marco Trentin"], ["Styling", "Motivated Styling"]]
+      },
+      {
+        id: "XiWjtpIpyvM", title: "Hai mai?", date: "2026-08-28", music: "Prod. Ddusi, Eddie",
+        credits: [["Regia", "Marco Trentin"], ["DOP", "Giorgio Zambrano"], ["Ass. DOP", "Francesco Sassaro"], ["Styling", "Lea Busoni, Motivated Styling"]]
+      },
+      {
+        id: "gHUZQ8gfSUY", title: "Polo Emporio feat. Flaco G", date: "2026-09-18", music: "Prod. Eddie, Blssd",
+        credits: [["Regia", "Marco Trentin"], ["DP", "Giorgio Zambrano, Francesco Sassaro"], ["VFX", "Tekvision"]]
+      }
+    ]
+  },
+  {
     number: 5,
     slug: "artie-5ive",
     name: "Artie 5ive",

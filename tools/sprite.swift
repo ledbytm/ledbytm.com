@@ -151,6 +151,10 @@ for _ in 0..<25 {
 // palette: 0 = transparent, 1 = outline, 2 = glint white, 3.. = colours
 var palette: [(UInt8, UInt8, UInt8)] = [(0, 0, 0), (22, 14, 10), (255, 255, 255)]
 palette += cents.map { (UInt8($0.0), UInt8($0.1), UInt8($0.2)) }
+if args.count > 6 && args[6] == "silhouette" { // "chi è quel Pokémon?" placeholder
+    for i in 2..<palette.count { palette[i] = (30, 30, 36) }
+    palette[1] = (255, 157, 51)
+}
 // index image of the sprite
 var idx = [UInt8](repeating: 0, count: W * H)
 do { var j = 0
