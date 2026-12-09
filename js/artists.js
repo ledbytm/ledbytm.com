@@ -4,7 +4,7 @@
   - number: posizione nella griglia (1, 2, 3 ...)
   - slug: nome per l'URL (minuscole, trattini) -> ledbytm.com/#slug
   - sprite / spriteStatic: GIF animata e PNG statico in assets/artists/<slug>/
-  - cry (facoltativo): breve suono .m4a che parte quando si clicca l'artista
+  - cry (facoltativo): breve suono .mp3 o .m4a che parte quando si clicca l'artista
   - videos: ID di YouTube (la parte dopo "watch?v="), data di uscita AAAA-MM-GG
     e crediti come coppie ["Ruolo", "Nome"]. L'ordine lo calcola il sito dalla data.
 */
@@ -62,7 +62,7 @@ window.ARTISTS = [
     description: "Artie 5ive, nome d'arte di Ivan Arturo Barioli (Milano, 28 agosto 2000), è un rapper italo-sierraleonese.",
     sprite: "assets/artists/artie-5ive/sprite.gif",
     spriteStatic: "assets/artists/artie-5ive/sprite.png",
-    cry: "assets/artists/artie-5ive/cry.m4a", // suono al clic sulla scheda
+    cry: "assets/artists/artie-5ive/cry.mp3", // suono al clic sulla scheda
     links: {
       instagram: "https://www.instagram.com/artie5ive/",
       youtube: "https://www.youtube.com/@artie_5ive"
