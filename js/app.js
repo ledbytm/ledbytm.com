@@ -163,6 +163,15 @@
     $("cGhost").innerHTML = hasSprite || !window.silhouetteSVG ? "" : window.silhouetteSVG(a.number);
     $("cGhost").hidden = hasSprite;
     $("cryBtn").hidden = !a.cry;
+    /* barra compatta */
+    $("mNum").textContent = $("cNum").textContent;
+    $("mName").textContent = a.name;
+    var ms = $("mSprite");
+    ms.hidden = !hasSprite;
+    if (hasSprite) ms.src = a.sprite || a.spriteStatic;
+    $("mGhost").innerHTML = $("cGhost").innerHTML;
+    $("mGhost").hidden = hasSprite;
+    $("mCry").hidden = !a.cry;
 
     $("cVideoCount").textContent = String(vids.length).padStart(2, "0");
     renderVideos(a);
@@ -178,6 +187,7 @@
     var many = ARTISTS.length > 1;
     $("prevBtn").hidden = $("nextBtn").hidden = !many;
     $(mobile.matches ? "card" : "cVideoList").scrollTop = 0;
+    updateMini();
   }
 
   /* numero = ordine di uscita (01 = il più vecchio); l'ordine di visualizzazione cambia col filtro */
@@ -226,14 +236,36 @@
     au.volume = 0.85;
     au.currentTime = 0;
     playing = au;
-    var btn = $("cryBtn"), sp = $("cSprite");
-    btn.classList.add("is-playing");
-    sp.classList.remove("is-crying"); void sp.offsetWidth; sp.classList.add("is-crying");
-    au.onended = au.onpause = function () { btn.classList.remove("is-playing"); };
+    var btns = [$("cryBtn"), $("mCry")];
+    var stop = function () { btns.forEach(function (b) { b.classList.remove("is-playing"); }); };
+    btns.forEach(function (b) { b.classList.add("is-playing"); });
+    [$("cSprite"), $("mSprite")].forEach(function (sp) {
+      sp.classList.remove("is-crying"); void sp.offsetWidth; sp.classList.add("is-crying");
+    });
+    au.onended = au.onpause = stop;
     var p = au.play();
-    if (p && p.catch) p.catch(function () { btn.classList.remove("is-playing"); });
+    if (p && p.catch) p.catch(stop);
   }
   $("cryBtn").addEventListener("click", function () { playCry(ARTISTS[current]); });
+  $("mCry").addEventListener("click", function () { playCry(ARTISTS[current]); });
+
+  /* quando la scheda grande esce dallo schermo compare la barra compatta in alto */
+  /* --p va da 0 a 1 mentre la scheda grande esce: la barra entra insieme allo scroll */
+  var miniTick = false;
+  function updateMini() {
+    miniTick = false;
+    var card = $("card");
+    var top = mobile.matches ? card.getBoundingClientRect().top : $("mini").getBoundingClientRect().top;
+    var hero = $("hero").getBoundingClientRect();
+    var range = Math.min(220, hero.height * 0.6);
+    var p = $("cardInner").hidden ? 0 : Math.max(0, Math.min(1, (top + range - hero.bottom) / range));
+    card.style.setProperty("--p", p.toFixed(3));
+    card.classList.toggle("is-compact", p > 0.5);
+  }
+  function queueMini() { if (!miniTick) { miniTick = true; requestAnimationFrame(updateMini); } }
+  window.addEventListener("scroll", queueMini, { passive: true });
+  $("card").addEventListener("scroll", queueMini, { passive: true });
+  window.addEventListener("resize", queueMini);
 
   function select(i, open, sound) {
     var a = ARTISTS[i];

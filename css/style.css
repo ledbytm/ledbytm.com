@@ -94,6 +94,48 @@ a { color: inherit; }
 .cry-btn:hover { transform: scale(1.12); }
 .cry-btn.is-playing { color: var(--black); }
 
+/* Barra compatta fissa in alto */
+.mini { position: sticky; top: 64px; z-index: 15; height: 0; }
+.mini__bar {
+  position: absolute; left: 0; right: 0; top: 0;
+  display: flex; align-items: center; gap: 16px; padding: 12px 0;
+  background: var(--black); border-bottom: var(--line);
+  /* scende da sotto la barra del sito man mano che scorri */
+  --e: calc(1 - (1 - var(--p, 0)) * (1 - var(--p, 0)));
+  transform: translateY(calc((var(--e) - 1) * 100%));
+  opacity: min(1, calc(var(--p, 0) * 4));
+  pointer-events: none;
+}
+.card.is-compact .mini__bar { pointer-events: auto; }
+.mini__bar > * { opacity: var(--e); }
+.mini__stage { transform: scale(calc(.55 + .45 * var(--e))); transform-origin: left center; }
+.mini__num, .mini__name { transform: translateY(calc((1 - var(--e)) * 14px)); }
+/* intanto la scheda grande sfuma */
+.card .hero { opacity: calc(1 - var(--p, 0) * .7); }
+.mini__stage {
+  flex: none; width: 60px; height: 60px; display: grid; place-items: end center; overflow: hidden;
+  background: var(--orange); border-radius: 16px;
+}
+.mini__sprite { height: 86%; width: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
+.mini__ghost { aspect-ratio: 256 / 288; }
+.mini__ghost svg { display: block; width: 100%; height: 100%; }
+.mini__ghost .g-fill { fill: var(--white); }
+.mini__ghost .g-base { fill: none; stroke: var(--white); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.mini__ghost .g-line { display: none; }
+.mini__sprite.is-crying { animation: hop .32s var(--ease) 2; }
+.mini__num { font-size: 15px; font-weight: 800; color: var(--orange); font-variant-numeric: tabular-nums; }
+.mini__name {
+  min-width: 0; font-size: 30px; font-weight: 900; line-height: 1; letter-spacing: -.035em; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mini__cry {
+  margin-left: auto; width: 44px; height: 44px; flex: none; display: grid; place-items: center; color: var(--white);
+  transition: color .2s, transform .2s var(--ease);
+}
+.mini__cry:hover { color: var(--orange); transform: scale(1.1); }
+.mini__cry.is-playing { color: var(--orange); }
+.mini__cry[hidden], .mini__sprite[hidden] { display: none; }
+
 /* Identità artista */
 .id { min-width: 0; }
 .id__eyebrow {
@@ -356,6 +398,10 @@ button.tile:hover img { animation: tileHop .5s var(--ease); }
   }
   .stage { aspect-ratio: 1 / 1; }
   .cry-btn { top: auto; bottom: calc(var(--pad) - 11px); }
+  .mini { top: calc(-16px - env(safe-area-inset-top)); margin: 0 -16px; }
+  .mini__bar { padding: calc(10px + env(safe-area-inset-top)) 16px 10px; }
+  .mini__stage { width: 48px; height: 48px; border-radius: 13px; }
+  .mini__name { font-size: 22px; }
   .id__name { font-size: 15vw; }
   .id__nav { margin-left: 0; }
   .videos { grid-template-columns: 1fr; gap: 32px; }
