@@ -36,7 +36,7 @@ a { color: inherit; }
 }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
 .brand img { width: 52px; height: auto; }
-.brand__name { font-weight: 800; font-size: 18px; letter-spacing: -.02em; }
+.brand__name { font-weight: 900; font-size: 17px; letter-spacing: .02em; }
 .stats { display: flex; align-items: baseline; gap: clamp(16px, 2.4vw, 36px); margin: 0; }
 .stat { display: flex; align-items: baseline; gap: 6px; }
 .stat dd { order: -1; margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
@@ -135,7 +135,12 @@ a { color: inherit; }
   margin-top: clamp(40px, 5vw, 64px); padding-bottom: 14px; border-bottom: var(--line);
 }
 .videos-head h2 { margin: 0; font-size: 28px; font-weight: 900; letter-spacing: -.03em; text-transform: uppercase; }
-.videos-head span { font-size: 15px; font-weight: 700; }
+.videos-head { flex-wrap: wrap; gap: 12px 24px; }
+.videos-head h2 span { margin-left: 6px; font-size: 15px; font-weight: 700; letter-spacing: 0; vertical-align: top; }
+.vsort { display: flex; gap: 20px; }
+.vsort button { padding: 4px 0; font-size: 14px; font-weight: 500; border-bottom: 1px solid transparent; transition: color .2s, border-color .2s; }
+.vsort button:hover { color: var(--orange); }
+.vsort button[aria-pressed="true"] { color: var(--orange); border-bottom-color: var(--orange); font-weight: 700; }
 .videos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 28px; margin-top: 28px; align-items: start; }
 
 .vcard { min-width: 0; }
@@ -208,8 +213,9 @@ a { color: inherit; }
 .tile { --p: 10px; --head: 18px; --foot: 14px; --gap: 6px; }
 .tile img, .tile__ghost {
   position: absolute; z-index: 1; left: 50%; transform: translateX(-50%); width: auto;
-  top: calc(var(--p) + var(--head) + var(--gap));
-  height: calc(100% - 2 * (var(--p) + var(--head) + var(--gap)));
+  /* lo sprite sale tra numero e badge, fino al nome */
+  top: calc(var(--p) + var(--head) / 2);
+  height: calc(100% - 2 * var(--p) - var(--head) / 2 - var(--foot) - var(--gap));
 }
 .tile img {
   image-rendering: pixelated; image-rendering: crisp-edges;

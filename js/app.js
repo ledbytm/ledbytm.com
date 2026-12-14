@@ -143,7 +143,7 @@
     $("cryBtn").hidden = !a.cry;
 
     $("cVideoCount").textContent = String(vids.length).padStart(2, "0");
-    $("cVideoList").innerHTML = vids.map(videoCard).join("") || '<p class="vcard__sub">Nessun video ancora.</p>';
+    renderVideos(a);
 
     var ig = $("cInstagram");
     ig.hidden = !links.instagram;
@@ -157,6 +157,23 @@
     $("prevBtn").hidden = $("nextBtn").hidden = !many;
     $(mobile.matches ? "card" : "cVideoList").scrollTop = 0;
   }
+
+  /* numero = ordine di uscita (01 = il più vecchio); l'ordine di visualizzazione cambia col filtro */
+  var videoSort = "new";
+  function renderVideos(a) {
+    var list = a.videos.map(function (v, k) { return { v: v, k: k }; });
+    if (videoSort === "new") list.reverse();
+    else if (videoSort === "top") list.sort(function (x, y) { return viewsOf(y.v) - viewsOf(x.v) || y.k - x.k; });
+    $("cVideoList").innerHTML = list.map(function (o) { return videoCard(o.v, o.k); }).join("") ||
+      '<p class="vcard__sub">Nessun video ancora.</p>';
+  }
+  $("vSort").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-sort]");
+    if (!b || b.dataset.sort === videoSort) return;
+    videoSort = b.dataset.sort;
+    this.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+    if (ARTISTS[current]) renderVideos(ARTISTS[current]);
+  });
 
   $("cVideoList").addEventListener("click", function (e) {
     var thumb = e.target.closest(".vcard__thumb");

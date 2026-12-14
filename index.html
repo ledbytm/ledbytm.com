@@ -16,7 +16,7 @@
   <header class="nav">
     <a class="brand" href="./" aria-label="LedByTM home">
       <img src="assets/brand/logo.png" alt="" width="60" height="32">
-      <span class="brand__name">LedByTM</span>
+      <span class="brand__name">LEDBYTM</span>
     </a>
     <dl class="stats" id="stats"></dl>
   </header>
@@ -69,8 +69,12 @@
         </div>
 
         <div class="videos-head">
-          <h2>Video</h2>
-          <span id="cVideoCount"></span>
+          <h2>Video <span id="cVideoCount"></span></h2>
+          <div class="vsort" id="vSort" role="group" aria-label="Ordina i video">
+            <button data-sort="new" aria-pressed="true">Più recenti</button>
+            <button data-sort="old" aria-pressed="false">Meno recenti</button>
+            <button data-sort="top" aria-pressed="false">Più visti</button>
+          </div>
         </div>
         <div class="videos" id="cVideoList"></div>
       </article>
