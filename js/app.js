@@ -16,7 +16,7 @@
 
   var maxNum = ARTISTS.reduce(function (m, a) { return Math.max(m, a.number); }, 0);
   /* righe sempre complete con 3 o 4 colonne: multipli di 12 */
-  var SLOTS = Math.ceil(Math.max(window.DEX_SLOTS || 0, maxNum + 1) / 12) * 12; /* caselle 000 … SLOTS-1 */
+  var SLOTS = Math.max(window.DEX_SLOTS || 0, maxNum + 1); /* caselle 000 … SLOTS-1 */
   var $ = function (id) { return document.getElementById(id); };
   var mobile = window.matchMedia("(max-width: 860px)");
   var current = -1;
@@ -60,12 +60,21 @@
             : (window.silhouetteSVG ? window.silhouetteSVG(n) : "")) +
           '<span class="tile__name">' + esc(a.name) + "</span></button></li>";
       } else {
-        html += '<li><div class="tile tile--locked" aria-hidden="true">' +
+        /* casella bloccata: sagoma (dallo sprite già "oscurato", se c'è) che ogni tanto glitcha */
+        var teaser = (window.TEASERS || {})[n];
+        html += '<li><div class="tile tile--locked" aria-hidden="true" style="--d:' + ((n * 1.7) % 6).toFixed(1) + 's">' +
           '<span class="tile__num">' + pad(n) + "</span>" +
-          (window.silhouetteSVG ? window.silhouetteSVG(n) : "") +
+          (teaser
+            ? '<img class="tile__teaser" src="' + esc(teaser) + '" alt="" loading="lazy" decoding="async">'
+            : (window.silhouetteSVG ? window.silhouetteSVG(n) : "")) +
+          '<span class="tile__soon">Soon</span>' +
           '<span class="tile__name">???</span></div></li>';
       }
     }
+    /* chiude l'ultima riga con il logo */
+    var rest = (3 - SLOTS % 3) % 3 || 3;
+    html += '<li class="grid__logo" style="grid-column: span ' + rest + '" aria-hidden="true">' +
+      '<img src="assets/brand/logo.png" alt=""></li>';
     grid.innerHTML = html;
   }
 
@@ -254,14 +263,46 @@
 
   /* ---------- Avvio ---------- */
   buildGrid();
+
+  /* nomi bloccati che provano a "decrittarsi" e tornano ??? */
+  (function scramble() {
+    var still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&$@!?";
+    function run(el) {
+      var len = 3 + Math.floor(Math.random() * 6), t = 0, steps = 14;
+      el.classList.add("is-decoding");
+      var id = setInterval(function () {
+        t++;
+        var out = "";
+        for (var k = 0; k < len; k++) out += glyphs[Math.floor(Math.random() * glyphs.length)];
+        el.textContent = t < steps ? out : "???";
+        if (t >= steps) { clearInterval(id); el.classList.remove("is-decoding"); }
+      }, 55);
+    }
+    grid.addEventListener("mouseover", function (e) {
+      var t = e.target.closest(".tile--locked");
+      if (!t || still.matches || (e.relatedTarget && t.contains(e.relatedTarget))) return;
+      var nm = t.querySelector(".tile__name:not(.is-decoding)");
+      if (nm) run(nm);
+    });
+    setInterval(function () {
+      if (still.matches || document.hidden || grid.classList.contains("is-filtering")) return;
+      var names = grid.querySelectorAll(".tile--locked .tile__name:not(.is-decoding)");
+      if (names.length) run(names[Math.floor(Math.random() * names.length)]);
+    }, 2200);
+  })();
   var nArt = ARTISTS.length;
   var stat = function (val, label, cls) { return '<div class="stat' + (cls ? " " + cls : "") + '"><dt>' + label + "</dt><dd>" + val + "</dd></div>"; };
   $("stats").innerHTML =
     (totalViews ? stat(fmtViews(totalViews), "visualizzazioni", "stat--main") : "") +
     stat(totalVideos, "video") + stat(nArt, nArt === 1 ? "artista" : "artisti");
   if (window.VIEWS_UPDATED) $("stats").title = "Visualizzazioni YouTube aggiornate al " + fmtDate(window.VIEWS_UPDATED);
-  $("progText").textContent = nArt + " / " + SLOTS;
-  requestAnimationFrame(function () { $("progBar").style.width = (SLOTS ? (nArt / SLOTS) * 100 : 0) + "%"; });
+  $("progText").innerHTML = "<b>" + nArt + "</b> / " + SLOTS + " sbloccati";
+  var have = {};
+  ARTISTS.forEach(function (a) { have[a.number] = true; });
+  var segs = "";
+  for (var q = 0; q < SLOTS; q++) segs += '<i' + (have[q] ? ' class="on"' : ' style="--d:' + ((q * 1.3) % 3).toFixed(1) + 's"') + "></i>";
+  $("progBar").innerHTML = segs;
 
   function fromHash() {
     var slug = decodeURIComponent(location.hash.slice(1));

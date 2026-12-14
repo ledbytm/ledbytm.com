@@ -258,8 +258,179 @@ window.ARTISTS = [
         ]
       }
     ]
+  },
+  {
+    number: 8,
+    slug: "dagood-yl",
+    name: "Dagood YL",
+    handle: "@ynkdagood",
+    description: "",
+    // sprite: "assets/artists/dagood-yl/sprite.gif",   // da aggiungere: finché manca si vede la sagoma
+    // spriteStatic: "assets/artists/dagood-yl/sprite.png",
+    links: {
+      instagram: "https://www.instagram.com/ynkdagood/",
+      youtube: "https://www.youtube.com/@DagoodYL-800ynk"
+    },
+    videos: [
+      {
+        id: "zvgPdv-rwmQ",
+        title: "FIRST DAY OUT",
+        date: "2026-06-05",
+        credits: [
+          ["Director", "Marco Trentin"]
+        ]
+      },
+      {
+        id: "gAgiljtK24A",
+        title: "RODRIGO RISIVI",
+        date: "2026-06-19",
+        credits: [
+          ["Director", "Marco Trentin"],
+          ["Location e diamonds", "Rodrigo Risivi"],
+          ["Executive Producer", "Samuel Beraldi"]
+        ]
+      },
+      {
+        id: "GeIHV2i8C3k",
+        title: "BRUCE WAYNE",
+        date: "2026-07-24",
+        credits: [
+          ["Director", "Marco Trentin"],
+          ["Executive Producer", "Matteo Stefani"],
+          ["DOP", "Daviko Toriya"],
+          ["Producers", "Arianna Pera, Alessandro Guida"],
+          ["Operator", "Ludovico Paiella"],
+          ["1st AC", "Elena Grassi"],
+          ["Gaffer", "David di Tullio"],
+          ["Styling", "Ginevra Polverelli, Marco Mundo"],
+          ["Editing e Color", "Marco Trentin"],
+          ["VFX", "Mario Stabile"],
+          ["Backstage", "Federico Caraffa"],
+          ["Produzione", "Borotalco.tv"]
+        ]
+      },
+      {
+        id: "wsKcIpdxPcA",
+        title: "NENA feat. twentyone21",
+        date: "2026-10-09",
+        credits: [
+          ["Director", "Marco Trentin"],
+          ["Executive Producer", "Matteo Stefani"],
+          ["Line Producer", "Alessandro Guida"],
+          ["Producer", "Arianna Pera"],
+          ["1st AD", "Riccardo Paolino"],
+          ["Gaffer", "David di Tullio"],
+          ["Styling", "Omar Mansour, Silvia Sorrentini"],
+          ["Direzione e coordinamento", "Samuel Beraldi"],
+          ["Produzione", "Borotalco.tv"]
+        ]
+      },
+      {
+        id: "nVvGSwPUdGo",
+        title: "DENTRO L’AUDI",
+        date: "2026-10-30",
+        credits: [
+          ["Director", "Marco Trentin"],
+          ["Executive Producer", "Matteo Stefani"],
+          ["Direttore Esecutivo", "Samuel Beraldi"],
+          ["DOP", "Ludovico Paiella"],
+          ["Producer", "Alessandro Guida"],
+          ["1st AD", "Lorenzo Dellapasqua"],
+          ["1st AC", "Elena Grasso"],
+          ["Gaffer", "David Di Tullio"],
+          ["Drone", "Marcello Rinaldi"],
+          ["Styling", "Roberta Blasarin"],
+          ["Make Up", "Miriam Frappetta"],
+          ["Editor e Colorist", "Marco Trentin"],
+          ["VFX", "NOEM"],
+          ["Produzione", "Borotalco.tv"]
+        ]
+      }
+    ]
+  },
+  {
+    number: 10,
+    slug: "idra-rxx",
+    name: "IDRA Rxx",
+    handle: "@idra.rxx",
+    description: "",
+    // sprite: "assets/artists/idra-rxx/sprite.gif",   // da aggiungere: finché manca si vede la sagoma
+    // spriteStatic: "assets/artists/idra-rxx/sprite.png",
+    links: {
+      instagram: "https://www.instagram.com/idra.rxx/",
+      youtube: "https://www.youtube.com/@IDRARxx"
+    },
+    videos: [
+      {
+        id: "ihSbWWXvg5Q",
+        title: "MOLLY GIRL feat. GREG Qx",
+        date: "2026-09-11",
+        credits: [
+          ["Director", "Marco Trentin"],
+          ["DP", "Francesco Sassaro, Giorgio Zambrano"],
+          ["VFX", "Tekvision"],
+          ["Foto", "Gregorio Alessandrini"],
+          ["Styling", "Omar Mansour"],
+          ["Location", "September Park"],
+          ["Produzione", "NRM, LedByTM"]
+        ]
+      },
+      {
+        id: "60LmwziI9qU",
+        title: "BARBARA",
+        date: "2026-10-23",
+        credits: [
+          ["Director", "Marco Trentin"],
+          ["DP", "Mattia Carvelli"],
+          ["Direttore esecutivo", "Samuel Beraldi"],
+          ["Supporto produzione", "Lorenzo Tanzarella, Vrag"]
+        ]
+      },
+      {
+        id: "kEcj2c8mo6k",
+        title: "BBY€URO",
+        date: "2026-12-11",
+        credits: [
+          ["Creative Direction", "Marco Trentin"],
+          ["AI video e edit", "Tekvision"],
+          ["Produzione", "LedByTM"]
+        ]
+      }
+    ]
+  },
+  {
+    number: 12,
+    slug: "headows",
+    name: "Headows",
+    handle: "@headowss",
+    description: "",
+    // sprite: "assets/artists/headows/sprite.gif",   // da aggiungere: finché manca si vede la sagoma
+    // spriteStatic: "assets/artists/headows/sprite.png",
+    links: {
+      instagram: "https://www.instagram.com/headowss/",
+      youtube: "https://www.youtube.com/@headows"
+    },
+    videos: [
+      {
+        id: "RI27iqpqJEQ",
+        title: "Cara ft. IDRA Rxx",
+        date: "2026-11-06",
+        music: "Prod. KidRxb",
+        credits: [
+          ["Director", "Andrea Calvitti, Francesco Sassaro, Marco Trentin"],
+          ["1st AC", "Giorgio Zambrano"],
+          ["Foto", "Midi"],
+          ["GFX", "1Volpe, sonobolo"]
+        ]
+      }
+    ]
   }
 ];
 
-/* Caselle totali della griglia (arrotondate a multipli di 12; quelle vuote mostrano "?") */
-window.DEX_SLOTS = 36;
+/* Caselle totali della griglia (000 … 016); quelle vuote sono "Coming soon" */
+window.DEX_SLOTS = 17;
+
+/* Sagome degli artisti nascosti (numero → immagine già trasformata in sagoma bianca).
+   Non mettere mai qui lo sprite originale né il nome: il file è pubblico. */
+window.TEASERS = {
+};
