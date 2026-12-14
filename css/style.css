@@ -307,6 +307,12 @@ button.tile:hover img { animation: tileHop .5s var(--ease); }
 @keyframes soonBlink { 0%, 86%, 100% { opacity: 1; } 88%, 94% { opacity: 0; } }
 /* sprite nascosto: sempre come sagoma bianca, mai a colori */
 .tile__teaser { filter: brightness(0) invert(1); image-rendering: pixelated; image-rendering: crisp-edges; }
+/* sagome dagli sprite veri: un po' più piccole, appoggiate alla stessa base */
+.tile .tile__teaser {
+  --h: calc(100% - 2 * var(--p) - var(--head) / 2 - var(--foot) - var(--gap));
+  top: calc(var(--p) + var(--head) / 2 + var(--h) * .15);
+  height: calc(var(--h) * .85);
+}
 .tile--locked .tile__ghost, .tile--locked .tile__teaser { animation: glitch 6s infinite var(--d, 0s); }
 /* al passaggio del mouse il segnale "salta": distorsione forte e continua */
 .tile--locked:hover .tile__ghost { animation: glitchHard .9s steps(1) infinite; }

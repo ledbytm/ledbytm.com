@@ -88,8 +88,8 @@ window.ARTISTS = [
     name: "Lito",
     handle: "@itslitobaby",
     description: "Lito, nome d'arte di Lorenzo Vicentin Fornaca (Milano, 30 luglio 1997), è un rapper e produttore italiano.",
-    // sprite: "assets/artists/lito/sprite.gif",        // da aggiungere: finché manca si vede la sagoma
-    // spriteStatic: "assets/artists/lito/sprite.png",
+    sprite: "assets/artists/lito/sprite.gif",
+    spriteStatic: "assets/artists/lito/sprite.png",
     links: {
       instagram: "https://www.instagram.com/itslitobaby/",
       youtube: "https://www.youtube.com/@itslitobaby"
@@ -131,8 +131,8 @@ window.ARTISTS = [
     name: "Melons",
     handle: "@melonselpejorrr",
     description: "",
-    // sprite: "assets/artists/melons/sprite.gif",      // da aggiungere: finché manca si vede la sagoma
-    // spriteStatic: "assets/artists/melons/sprite.png",
+    sprite: "assets/artists/melons/sprite.gif",
+    spriteStatic: "assets/artists/melons/sprite.png",
     links: {
       instagram: "https://www.instagram.com/melonselpejorrr/",
       youtube: "https://www.youtube.com/@melonselpejor"
@@ -200,8 +200,8 @@ window.ARTISTS = [
     name: "Abby 6ix",
     handle: "@abby6ix",
     description: "",
-    // sprite: "assets/artists/abby-6ix/sprite.gif",    // da aggiungere: finché manca si vede la sagoma
-    // spriteStatic: "assets/artists/abby-6ix/sprite.png",
+    sprite: "assets/artists/abby-6ix/sprite.gif",
+    spriteStatic: "assets/artists/abby-6ix/sprite.png",
     links: {
       instagram: "https://www.instagram.com/abby6ix/",
       youtube: "https://www.youtube.com/@b6ixsquad809"
@@ -433,4 +433,5 @@ window.DEX_SLOTS = 17;
 /* Sagome degli artisti nascosti (numero → immagine già trasformata in sagoma bianca).
    Non mettere mai qui lo sprite originale né il nome: il file è pubblico. */
 window.TEASERS = {
+  2: "assets/teasers/283c31e0.png"
 };
