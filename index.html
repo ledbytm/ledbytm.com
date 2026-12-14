@@ -4,88 +4,99 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>LedByTM — Archivio video</title>
-  <meta name="description" content="LedByTM: l'archivio dei videoclip, in formato dex. Scegli un artista e guarda i video.">
-  <meta name="theme-color" content="#0b0b0c">
+  <meta name="description" content="LedByTM: l'archivio dei videoclip. Scegli un artista e guarda i video.">
+  <meta name="theme-color" content="#000000">
   <meta property="og:title" content="LedByTM — Archivio video">
-  <meta property="og:description" content="L'archivio dei videoclip, in formato dex.">
+  <meta property="og:description" content="L'archivio dei videoclip.">
   <meta property="og:image" content="assets/brand/logo.png">
   <link rel="icon" type="image/png" href="assets/brand/favicon.png">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="topbar">
+  <header class="nav">
     <a class="brand" href="./" aria-label="LedByTM home">
-      <img src="assets/brand/logo.png" alt="" width="56" height="31">
-      <span class="brand__name">LED<b>BY</b>TM</span>
+      <img src="assets/brand/logo.png" alt="" width="60" height="32">
+      <span class="brand__name">LEDBYTM</span>
     </a>
-    <div class="topbar__title">
-      <span class="topbar__label">The Archive</span>
-      <span class="topbar__count" id="topCount"></span>
+    <div class="nav__meta">
+      <span class="nav__label">Archive</span>
+      <span class="nav__count" id="topCount"></span>
     </div>
   </header>
 
   <main class="layout">
-    <!-- CARD ARTISTA -->
+    <!-- SCHEDA ARTISTA -->
     <section class="card" id="card" aria-live="polite" aria-label="Scheda artista">
-      <button class="card__close" id="cardClose" aria-label="Chiudi scheda">✕</button>
+      <button class="card__close" id="cardClose" aria-label="Chiudi scheda">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+
       <div class="card__empty" id="cardEmpty">
-        <img src="assets/brand/logo.png" alt="" width="200" height="110">
-        <p>Scegli un artista dall'archivio</p>
+        <p>Scegli un artista.</p>
       </div>
+
       <article class="card__inner" id="cardInner" hidden>
-        <header class="hero">
-          <div class="hero__id">
-            <div class="hero__meta"><span id="cNum">#000</span><span class="chip chip--dark" id="cVideos"></span></div>
-            <h1 class="hero__name" id="cName"></h1>
-            <p class="hero__desc" id="cDesc"></p>
-            <div class="hero__types" id="cTypes"></div>
-            <a class="hero__handle" id="cHandle" target="_blank" rel="noopener"></a>
-          </div>
-          <div class="hero__stage">
-            <div class="podium"></div>
-            <img class="sprite" id="cSprite" alt="" width="138" height="312">
+        <div class="hero">
+          <div class="stage">
+            <span class="stage__num" id="cNum" aria-hidden="true">000</span>
+            <div class="stage__floor" aria-hidden="true"></div>
+            <img class="sprite" id="cSprite" alt="" width="256" height="288">
             <button class="cry-btn" id="cryBtn" aria-label="Riproduci il suono" title="Riproduci il suono" hidden>
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
             </button>
           </div>
-        </header>
 
-        <div class="section-title"><i>▶</i>Video <span id="cVideoCount"></span></div>
+          <div class="id">
+            <div class="id__eyebrow">
+              <span id="cTypes"></span>
+              <span class="dot" aria-hidden="true"></span>
+              <span id="cVideos"></span>
+            </div>
+            <h1 class="id__name" id="cName"></h1>
+            <p class="id__desc" id="cDesc"></p>
+            <a class="id__handle" id="cHandle" target="_blank" rel="noopener"></a>
 
-        <div class="panels">
-          <div class="videos" id="cVideoList"></div>
+            <div class="id__actions">
+              <a class="pill pill--black" id="cInstagram" target="_blank" rel="noopener">Instagram</a>
+              <a class="pill pill--orange" id="cChannel" target="_blank" rel="noopener">YouTube</a>
+              <span class="id__nav">
+                <button class="round" id="prevBtn" aria-label="Artista precedente">
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button class="round" id="nextBtn" aria-label="Artista successivo">
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </span>
+            </div>
+          </div>
         </div>
 
-        <footer class="actions">
-          <button class="btn" id="prevBtn" aria-label="Artista precedente">◀ <span>Prec.</span></button>
-          <button class="btn" id="nextBtn" aria-label="Artista successivo"><span>Succ.</span> ▶</button>
-          <a class="btn btn--ig" id="cInstagram" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></svg>
-            Instagram
-          </a>
-          <a class="btn btn--primary" id="cChannel" target="_blank" rel="noopener">YouTube <kbd>↗</kbd></a>
-        </footer>
+        <div class="videos-head">
+          <h2>Video</h2>
+          <span id="cVideoCount"></span>
+        </div>
+        <div class="videos" id="cVideoList"></div>
       </article>
     </section>
 
-    <!-- DATABASE / GRIGLIA -->
+    <!-- ARCHIVIO -->
     <aside class="dex" aria-label="Archivio artisti">
+      <div class="dex__head">
+        <h2>Artisti</h2>
+        <span id="progText"></span>
+      </div>
+      <div class="progress" aria-hidden="true"><i id="progBar"></i></div>
       <div class="dex__bar">
         <label class="search">
           <span class="visually-hidden">Cerca artista</span>
-          <input id="search" type="search" placeholder="Cerca artista…" autocomplete="off">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="search" type="search" placeholder="Cerca" autocomplete="off">
         </label>
-        <button class="pill" id="randomBtn" title="Artista casuale">⟳ Casuale</button>
+        <button class="pill pill--black pill--sm" id="randomBtn" title="Artista casuale">Casuale</button>
       </div>
       <ul class="grid" id="grid" role="listbox" aria-label="Artisti"></ul>
-      <footer class="progress">
-        <div class="progress__label"><span>Archivio</span><b id="progText"></b></div>
-        <div class="progress__bar"><i id="progBar"></i></div>
-      </footer>
     </aside>
   </main>
-
-  <div class="scrim" id="scrim" hidden></div>
 
   <script src="js/artists.js"></script>
   <script src="js/app.js"></script>

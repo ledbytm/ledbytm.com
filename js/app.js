@@ -14,12 +14,13 @@
   });
 
   var maxNum = ARTISTS.reduce(function (m, a) { return Math.max(m, a.number); }, 0);
-  var SLOTS = Math.max(window.DEX_SLOTS || 0, maxNum);
+  /* righe sempre complete con 3 o 4 colonne: multipli di 12 */
+  var SLOTS = Math.ceil(Math.max(window.DEX_SLOTS || 0, maxNum) / 12) * 12;
   var $ = function (id) { return document.getElementById(id); };
   var mobile = window.matchMedia("(max-width: 860px)");
   var current = -1;
 
-  var pad = function (n) { return "#" + String(n).padStart(3, "0"); };
+  var pad = function (n) { return String(n).padStart(3, "0"); };
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -50,8 +51,7 @@
       } else {
         html += '<li><div class="tile tile--locked" aria-hidden="true">' +
           '<span class="tile__num">' + pad(n) + "</span>" +
-          '<img src="assets/brand/logo.png" alt="" loading="lazy">' +
-          '<span class="tile__name">???</span></div></li>';
+          '<span class="tile__q">?</span></div></li>';
       }
     }
     grid.innerHTML = html;
@@ -100,8 +100,8 @@
     return '<article class="vcard" data-v="' + k + '">' +
       '<button class="vcard__thumb" aria-label="Guarda ' + esc(v.title) + '">' +
         '<img src="https://i.ytimg.com/vi/' + esc(v.id) + '/hqdefault.jpg" alt="" loading="lazy" decoding="async">' +
-        '<span class="vcard__play">▶</span></button>' +
-      '<div class="vcard__body"><span class="vcard__icon">' + (k + 1) + "</span><div>" +
+        '<span class="vcard__play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Guarda</span></button>' +
+      '<div class="vcard__body"><span class="vcard__icon">' + String(k + 1).padStart(2, "0") + "</span><div>" +
         '<div class="vcard__title">' + esc(v.title) + "</div>" +
         (sub ? '<div class="vcard__sub">' + esc(sub) + "</div>" : "") + "</div></div>" +
       (credits ? '<dl class="credits"><div class="credits__label">Crediti video</div>' + credits + "</dl>" : "") +
@@ -116,7 +116,7 @@
 
     var vids = a.videos;
     var links = a.links || {};
-    $("cNum").textContent = pad(a.number) + " · Artista";
+    $("cNum").textContent = String(a.number).padStart(3, "0");
     $("cVideos").textContent = vids.length + " video";
     $("cName").textContent = a.name;
     $("cDesc").textContent = a.description || "";
@@ -130,7 +130,7 @@
     sp.src = a.sprite; sp.alt = "Sprite di " + a.name;
     $("cryBtn").hidden = !a.cry;
 
-    $("cVideoCount").textContent = "· " + vids.length;
+    $("cVideoCount").textContent = String(vids.length).padStart(2, "0");
     $("cVideoList").innerHTML = vids.map(videoCard).join("") || '<p class="vcard__sub">Nessun video ancora.</p>';
 
     var ig = $("cInstagram");

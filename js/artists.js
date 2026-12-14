@@ -97,5 +97,5 @@ window.ARTISTS = [
   }
 ];
 
-/* Caselle totali della griglia (quelle vuote appaiono come "???") */
-window.DEX_SLOTS = 30;
+/* Caselle totali della griglia (arrotondate a multipli di 12; quelle vuote mostrano "?") */
+window.DEX_SLOTS = 36;
