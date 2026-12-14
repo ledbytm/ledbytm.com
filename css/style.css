@@ -45,8 +45,9 @@ a { color: inherit; }
 
 /* ---------- Layout ---------- */
 .layout {
-  display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: clamp(24px, 3vw, 48px);
-  max-width: 1440px; margin: 0 auto; padding: clamp(20px, 3vw, 40px) clamp(16px, 4vw, 48px) 64px;
+  /* la colonna artisti cresce insieme allo schermo (circa 4 : 3 rispetto alla scheda) */
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(380px, 1fr); gap: clamp(24px, 3vw, 56px);
+  max-width: 1680px; margin: 0 auto; padding: clamp(20px, 3vw, 40px) clamp(16px, 4vw, 48px) 64px;
 }
 
 /* ---------- Scheda ---------- */
