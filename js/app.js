@@ -177,9 +177,6 @@
     $("cVideoCount").textContent = String(vids.length).padStart(2, "0");
     renderVideos(a);
 
-    var ig = $("cInstagram");
-    ig.hidden = !links.instagram;
-    if (links.instagram) ig.href = links.instagram;
     var ch = $("cChannel");
     var yt = links.youtube || (vids[0] && "https://www.youtube.com/watch?v=" + vids[0].id);
     ch.hidden = !yt;
