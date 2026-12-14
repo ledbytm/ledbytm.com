@@ -110,6 +110,7 @@ window.ARTISTS = [
         id: "M_RF7wA0CYE",
         title: "CHAN3L",
         date: "2026-12-04",
+        music: "Prod. Young Miles, SEZDAKIDD & Xoxotic",
         credits: [
           ["Director", "Marco Trentin"],
           ["DP", "Francesco Sassaro"],

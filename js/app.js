@@ -104,34 +104,26 @@
   });
 
   /* ---------- Scheda artista ---------- */
-  /* crediti chiave: il director in evidenza; la produzione solo se è LedByTM */
-  var isProd = function (c) { return /^(produzione|production)$/i.test(c[0]); };
-  var isDirector = function (c) { return /^(director|regia)$/i.test(c[0]); };
-  var isLed = function (c) { return /ledbytm/i.test(c[1]); };
-
   function videoCard(v, k) {
-    var sub = [fmtDate(v.date), v.music, viewsOf(v) ? fmtViews(viewsOf(v)) + " visualizzazioni" : ""].filter(Boolean).join(" · ");
-    var all = v.credits || [];
-    var prod = all.filter(function (c) { return isProd(c) && isLed(c); })[0];
-    var dir = all.filter(isDirector);
-    var rest = all.filter(function (c) { return !isProd(c) && !isDirector(c); });
-    var key = dir.map(function (c) {
-        return '<div class="kc"><span class="kc__label">Director</span><span class="kc__name">' + esc(c[1]) + "</span></div>";
-      }).join("") +
-      (prod ? '<div class="kc kc--prod"><span class="kc__label">Produzione</span><span class="kc__name">' + esc(prod[1]) + "</span></div>" : "");
-    var credits = rest.map(function (c) {
+    /* riga 1: data · visualizzazioni; riga 2: chi ha prodotto il beat */
+    var sub = [fmtDate(v.date), viewsOf(v) ? fmtViews(viewsOf(v)) + " visualizzazioni" : ""].filter(Boolean).join("  ·  ");
+    /* il director va in evidenza; la produzione non si mostra (è sempre nostra) */
+    var isDir = function (c) { return /^(director|regia)$/i.test(c[0]); };
+    var isProd = function (c) { return /^(produzione|production)$/i.test(c[0]); };
+    var dirs = (v.credits || []).filter(isDir).map(function (c) { return c[1]; });
+    var credits = (v.credits || []).filter(function (c) { return !isDir(c) && !isProd(c); }).map(function (c) {
       return "<dt>" + esc(c[0]) + "</dt><dd>" + esc(c[1]) + "</dd>";
     }).join("");
-    return '<article class="vcard' + (prod ? " vcard--led" : "") + '" data-v="' + k + '">' +
+    return '<article class="vcard" data-v="' + k + '">' +
       '<button class="vcard__thumb" aria-label="Guarda ' + esc(v.title) + '">' +
         '<img src="https://i.ytimg.com/vi/' + esc(v.id) + '/hqdefault.jpg" alt="" loading="lazy" decoding="async">' +
-        (prod ? '<span class="vcard__tag">A LedByTM Production</span>' : "") +
         '<span class="vcard__play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Guarda</span></button>' +
       '<div class="vcard__body"><span class="vcard__icon">' + String(k + 1).padStart(2, "0") + "</span><div>" +
         '<div class="vcard__title">' + esc(v.title) + "</div>" +
-        (sub ? '<div class="vcard__sub">' + esc(sub) + "</div>" : "") + "</div></div>" +
-      (key ? '<div class="keycredits">' + key + "</div>" : "") +
-      (credits ? '<dl class="credits"><div class="credits__label">Crediti video</div>' + credits + "</dl>" : "") +
+        (sub ? '<div class="vcard__sub">' + esc(sub) + "</div>" : "") +
+        (v.music ? '<div class="vcard__sub vcard__music">' + esc(v.music) + "</div>" : "") +
+        (dirs.length ? '<div class="vcard__dir"><span>Director</span>' + esc(dirs.join(", ")) + "</div>" : "") + "</div></div>" +
+      (credits ? '<dl class="credits">' + credits + "</dl>" : "") +
       "</article>";
   }
 
