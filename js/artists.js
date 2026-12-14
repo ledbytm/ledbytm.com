@@ -238,8 +238,8 @@ window.ARTISTS = [
     name: "Over Lapa",
     handle: "@over_lapa",
     description: "",
-    // sprite: "assets/artists/over-lapa/sprite.gif",   // da aggiungere: finché manca si vede la sagoma
-    // spriteStatic: "assets/artists/over-lapa/sprite.png",
+    sprite: "assets/artists/over-lapa/sprite.gif",
+    spriteStatic: "assets/artists/over-lapa/sprite.png",
     links: {
       instagram: "https://www.instagram.com/over_lapa/",
       youtube: "https://www.youtube.com/@Lapa_OVER"
@@ -265,8 +265,8 @@ window.ARTISTS = [
     name: "Dagood",
     handle: "@ynkdagood",
     description: "",
-    // sprite: "assets/artists/dagood/sprite.gif",   // da aggiungere: finché manca si vede la sagoma
-    // spriteStatic: "assets/artists/dagood/sprite.png",
+    sprite: "assets/artists/dagood/sprite.gif",
+    spriteStatic: "assets/artists/dagood/sprite.png",
     links: {
       instagram: "https://www.instagram.com/ynkdagood/",
       youtube: "https://www.youtube.com/@DagoodYL-800ynk"
