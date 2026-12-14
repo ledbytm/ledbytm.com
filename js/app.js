@@ -147,6 +147,7 @@
     $("cNum").textContent = String(a.number).padStart(3, "0");
     $("cVideos").textContent = vids.length + " video";
     $("cName").textContent = a.name;
+    fitName(); requestAnimationFrame(fitName);
     $("cDesc").textContent = a.description || "";
     $("cDesc").hidden = !a.description;
     var av = sumViews(vids);
@@ -248,6 +249,19 @@
   }
   $("cryBtn").addEventListener("click", function () { playCry(ARTISTS[current]); });
   $("mCry").addEventListener("click", function () { playCry(ARTISTS[current]); });
+
+  /* il nome non va mai a capo a metà parola: se una parola non ci sta, il testo si rimpicciolisce */
+  function fitName() {
+    var el = $("cName");
+    el.style.fontSize = "";
+    if (!el.clientWidth) return;
+    var size = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth + 1 && size > 24) {
+      size -= 2;
+      el.style.fontSize = size + "px";
+    }
+  }
+  window.addEventListener("resize", fitName);
 
   /* quando la scheda grande esce dallo schermo compare la barra compatta in alto */
   /* --p va da 0 a 1 mentre la scheda grande esce: la barra entra insieme allo scroll */

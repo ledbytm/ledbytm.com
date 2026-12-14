@@ -61,8 +61,8 @@ window.ARTISTS = [
     name: "Astro",
     handle: "@digitalastro3000",
     description: "Astro, nome d'arte di Rida Amhaouch (Acireale, luglio 2000), è un rapper italo-marocchino.",
-    // sprite: "assets/artists/astro/sprite.gif",       // da aggiungere: finché manca si vede la sagoma
-    // spriteStatic: "assets/artists/astro/sprite.png",
+    sprite: "assets/artists/astro/sprite.gif",
+    spriteStatic: "assets/artists/astro/sprite.png",
     links: {
       instagram: "https://www.instagram.com/digitalastro3000/",
       youtube: "https://www.youtube.com/channel/UCrP5GUBANTuH8Ob8MirRpdg"
@@ -261,12 +261,12 @@ window.ARTISTS = [
   },
   {
     number: 8,
-    slug: "dagood-yl",
-    name: "Dagood YL",
+    slug: "dagood",
+    name: "Dagood",
     handle: "@ynkdagood",
     description: "",
-    // sprite: "assets/artists/dagood-yl/sprite.gif",   // da aggiungere: finché manca si vede la sagoma
-    // spriteStatic: "assets/artists/dagood-yl/sprite.png",
+    // sprite: "assets/artists/dagood/sprite.gif",   // da aggiungere: finché manca si vede la sagoma
+    // spriteStatic: "assets/artists/dagood/sprite.png",
     links: {
       instagram: "https://www.instagram.com/ynkdagood/",
       youtube: "https://www.youtube.com/@DagoodYL-800ynk"

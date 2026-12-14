@@ -147,7 +147,7 @@ a { color: inherit; }
 .id__name {
   margin: 14px 0 0; font-weight: 900; text-transform: uppercase;
   font-size: clamp(44px, 6.4vw, 96px); line-height: .9; letter-spacing: -.045em;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal; hyphens: none;
 }
 .id__desc { margin: 20px 0 0; max-width: 42ch; font-size: 17px; line-height: 1.5; }
 .id__handle {
