@@ -269,6 +269,7 @@
   function updateMini() {
     miniTick = false;
     var card = $("card");
+    card.style.setProperty("--hero-h", $("hero").offsetHeight + "px");
     var top = mobile.matches ? card.getBoundingClientRect().top : $("mini").getBoundingClientRect().top;
     var hero = $("hero").getBoundingClientRect();
     var range = Math.min(220, hero.height * 0.6);
@@ -325,17 +326,56 @@
         if (t >= steps) { clearInterval(id); el.classList.remove("is-decoding"); }
       }, 55);
     }
+    /* glitch continuo di numero e nome finché dura (mouse sopra / 3 secondi al tocco) */
+    var digits = "0123456789#%&$@";
+    function startGlitch(t) {
+      if (t._glitch) return;
+      var num = t.querySelector(".tile__num"), nm = t.querySelector(".tile__name");
+      var orig = num.dataset.n || (num.dataset.n = num.textContent);
+      t.classList.add("is-glitching");
+      nm.classList.add("is-decoding");
+      t._glitch = setInterval(function () {
+        if (still.matches) return;
+        var len = 3 + Math.floor(Math.random() * 6), out = "", d = "";
+        for (var k = 0; k < len; k++) out += glyphs[Math.floor(Math.random() * glyphs.length)];
+        for (var j = 0; j < 3; j++) d += Math.random() < .5 ? orig[j] : digits[Math.floor(Math.random() * digits.length)];
+        nm.textContent = out;
+        num.textContent = d;
+      }, 60);
+    }
+    function stopGlitch(t) {
+      if (!t._glitch) return;
+      clearInterval(t._glitch); t._glitch = null;
+      clearTimeout(t._glitchEnd);
+      var num = t.querySelector(".tile__num"), nm = t.querySelector(".tile__name");
+      num.textContent = num.dataset.n;
+      nm.textContent = "???";
+      nm.classList.remove("is-decoding");
+      t.classList.remove("is-glitching");
+    }
+    var canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
     grid.addEventListener("mouseover", function (e) {
       var t = e.target.closest(".tile--locked");
-      if (!t || still.matches || (e.relatedTarget && t.contains(e.relatedTarget))) return;
-      var nm = t.querySelector(".tile__name:not(.is-decoding)");
-      if (nm) run(nm);
+      if (!t || !canHover.matches || (e.relatedTarget && t.contains(e.relatedTarget))) return;
+      startGlitch(t);
+    });
+    grid.addEventListener("mouseout", function (e) {
+      var t = e.target.closest(".tile--locked");
+      if (!t || (e.relatedTarget && t.contains(e.relatedTarget))) return;
+      stopGlitch(t);
+    });
+    grid.addEventListener("click", function (e) {
+      var t = e.target.closest(".tile--locked");
+      if (!t || canHover.matches) return;
+      stopGlitch(t);
+      startGlitch(t);
+      t._glitchEnd = setTimeout(function () { stopGlitch(t); }, 3000);
     });
     setInterval(function () {
       if (still.matches || document.hidden || grid.classList.contains("is-filtering")) return;
       var names = grid.querySelectorAll(".tile--locked .tile__name:not(.is-decoding)");
       if (names.length) run(names[Math.floor(Math.random() * names.length)]);
-    }, 2200);
+    }, 1400);
   })();
   var nArt = ARTISTS.length;
   var stat = function (val, label, cls) { return '<div class="stat' + (cls ? " " + cls : "") + '"><dt>' + label + "</dt><dd>" + val + "</dd></div>"; };

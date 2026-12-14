@@ -54,6 +54,8 @@ a { color: inherit; }
 .card__close { display: none; }
 .card__empty { min-height: 60vh; display: grid; place-items: center; font-size: 22px; font-weight: 700; }
 .card__inner { animation: rise .45s var(--ease) both; }
+/* anche con pochi video si può scorrere finché la scheda grande lascia il posto alla barra compatta */
+@media (min-width: 821px) { .card__inner { min-height: calc(var(--hero-h, 0px) + 100dvh - 150px); } }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
 .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 44px); align-items: center; }
@@ -232,7 +234,8 @@ a { color: inherit; }
 /* ---------- Archivio ---------- */
 .dex {
   position: sticky; top: 88px; align-self: start;
-  display: flex; flex-direction: column; max-height: calc(100dvh - 112px);
+  /* deve stare tutta tra la barra del sito e il margine in fondo, se no in fondo alla pagina viene spinta in su */
+  display: flex; flex-direction: column; max-height: calc(100dvh - 88px - 64px);
 }
 .dex__head { display: flex; align-items: baseline; gap: 14px; }
 .dex__head h2 { margin: 0; font-size: 28px; font-weight: 900; letter-spacing: -.03em; text-transform: uppercase; }
@@ -310,12 +313,41 @@ button.tile:hover img { animation: tileHop .5s var(--ease); }
 .tile__ghost .g-line { display: none; }
 .tile--locked .tile__name { letter-spacing: .1em; }
 .grid.is-filtering .tile--locked { display: none; }
+/* SOON compare e scompare glitchando sopra la sagoma (ogni casella col suo ritmo) */
 .tile__soon {
-  position: absolute; z-index: 2; top: var(--p); right: var(--p); line-height: var(--head);
-  color: var(--orange); font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
-  animation: soonBlink 2.4s steps(1) infinite var(--d, 0s);
+  position: absolute; z-index: 3; left: 50%; top: calc(var(--p) + var(--head) + var(--gap) + (100% - 2 * var(--p) - var(--head) - var(--gap)) * .42);
+  translate: -50% -50%; pointer-events: none;
+  color: var(--orange); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: clamp(30px, 33cqw, 54px); font-weight: 900; letter-spacing: -.04em;
+  /* copie dello stesso colore spostate di pochissimo: lettere più spesse, nessun contorno visibile */
+  text-shadow: .022em 0 var(--orange), -.022em 0 var(--orange), 0 .018em var(--orange), 0 -.018em var(--orange),
+    .016em .014em var(--orange), -.016em -.014em var(--orange), .016em -.014em var(--orange), -.016em .014em var(--orange); line-height: .9; text-transform: uppercase;
+  opacity: 0; animation: soonFlash 5s steps(1) infinite var(--d, 0s);
 }
-@keyframes soonBlink { 0%, 86%, 100% { opacity: 1; } 88%, 94% { opacity: 0; } }
+@keyframes soonFlash {
+  0%, 54% { opacity: 0; transform: none; clip-path: none; }
+  55% { opacity: 1; transform: translateX(-7px) skewX(-14deg); clip-path: inset(0 0 55% 0); }
+  56% { opacity: 1; transform: translateX(6px); clip-path: inset(45% 0 0 0); }
+  57% { opacity: 0; }
+  58% { opacity: 1; transform: translateX(-2px); clip-path: inset(20% 0 25% 0); }
+  59% { opacity: 1; transform: none; clip-path: none; }
+  70% { opacity: 1; transform: translateX(4px); clip-path: inset(30% 0 35% 0); }
+  71% { opacity: 1; transform: none; clip-path: none; }
+  80% { opacity: 1; transform: translateX(-6px) skewX(12deg); clip-path: inset(0 0 50% 0); }
+  81% { opacity: 0; }
+  82% { opacity: 1; transform: translateX(5px); clip-path: inset(55% 0 0 0); }
+  83%, 100% { opacity: 0; transform: none; clip-path: none; }
+}
+/* col mouse sopra / al tocco: resta acceso e trema di continuo */
+.tile--locked.is-glitching .tile__soon { opacity: 1; animation: soonHard .5s steps(1) infinite; }
+@keyframes soonHard {
+  0%  { opacity: 1; transform: translateX(-6px) skewX(-12deg); clip-path: inset(0 0 50% 0); }
+  20% { opacity: 1; transform: translateX(5px); clip-path: none; }
+  40% { opacity: 0; }
+  50% { opacity: 1; transform: translateX(-3px); clip-path: inset(40% 0 0 0); }
+  70% { opacity: 1; transform: none; clip-path: none; }
+  85% { opacity: 1; transform: translateX(7px) skewX(10deg); clip-path: inset(15% 0 30% 0); }
+}
 /* sprite nascosto: sempre come sagoma bianca, mai a colori */
 .tile__teaser { filter: brightness(0) invert(1); image-rendering: pixelated; image-rendering: crisp-edges; }
 /* sagome dagli sprite veri: un po' più piccole, appoggiate alla stessa base */
@@ -325,13 +357,17 @@ button.tile:hover img { animation: tileHop .5s var(--ease); }
   height: calc(var(--h) * .85);
 }
 .tile--locked .tile__ghost, .tile--locked .tile__teaser { animation: glitch 6s infinite var(--d, 0s); }
-/* al passaggio del mouse il segnale "salta": distorsione forte e continua */
-.tile--locked:hover .tile__ghost { animation: glitchHard .9s steps(1) infinite; }
-.tile--locked:hover .tile__teaser { animation: glitchHardTeaser .9s steps(1) infinite; }
-.tile--locked:hover::after {
+/* segnale che "salta": col mouse sopra (finché resta) o al tocco da telefono (3 secondi) */
+/* cursor: pointer serve anche perché iPhone invii il tocco */
+.tile--locked { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tile--locked.is-glitching .tile__ghost { animation: glitchHard .9s steps(1) infinite; }
+.tile--locked.is-glitching .tile__teaser { animation: glitchHardTeaser .9s steps(1) infinite; }
+.tile--locked.is-glitching::after {
   background: repeating-linear-gradient(to bottom, transparent 0 1px, rgba(0, 0, 0, .6) 1px 3px);
   animation: scan .25s steps(3) infinite;
 }
+.tile--locked.is-glitching .tile__num,
+.tile--locked.is-glitching .tile__name { color: var(--orange); }
 @keyframes scan { to { background-position: 0 3px; } }
 /* righe "segnale disturbato" sopra la sagoma */
 .tile--locked::after {
@@ -339,42 +375,78 @@ button.tile:hover img { animation: tileHop .5s var(--ease); }
   background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, .45) 2px 3px);
 }
 .tile--locked .tile__name.is-decoding { color: var(--orange); letter-spacing: .04em; }
-@keyframes glitch {
-  0%, 90%, 100% { transform: translateX(-50%); filter: none; clip-path: none; }
-  91% { transform: translateX(calc(-50% - 4px)); filter: drop-shadow(3px 0 var(--orange)); clip-path: inset(0 0 55% 0); }
-  92% { transform: translateX(calc(-50% + 5px)); filter: drop-shadow(-3px 0 var(--orange)); clip-path: inset(40% 0 0 0); }
-  93% { transform: translateX(calc(-50% - 2px)) skewX(-8deg); filter: drop-shadow(2px 0 var(--orange)); clip-path: inset(20% 0 30% 0); }
-  94% { transform: translateX(-50%); filter: none; clip-path: none; }
-  96% { transform: translateX(calc(-50% + 2px)); filter: drop-shadow(-2px 0 var(--orange)); }
-  97% { transform: translateX(-50%); filter: none; }
-}
 .tile--locked .tile__teaser { animation-name: glitchTeaser; }
+@keyframes glitch {
+  0%, 84%, 100% { transform: translateX(-50%); filter: none; clip-path: none; opacity: 1; }
+  85% { transform: translateX(calc(-50% + -6px)); filter: drop-shadow(4px 0 var(--orange)); clip-path: inset(0 0 62% 0); opacity: 1; }
+  86% { transform: translateX(calc(-50% + 8px)) skewX(-10deg); filter: drop-shadow(-5px 0 var(--orange)) drop-shadow(3px 0 var(--white)); clip-path: inset(38% 0 28% 0); opacity: 1; }
+  87% { transform: translateX(calc(-50% + -3px)) scaleY(1.06); filter: drop-shadow(6px 0 var(--orange)); clip-path: inset(70% 0 0 0); opacity: 1; }
+  88% { transform: translateX(-50%); filter: none; clip-path: none; opacity: 0.25; }
+  89% { transform: translateX(calc(-50% + 10px)) scaleX(1.12); filter: drop-shadow(-6px 0 var(--orange)); clip-path: inset(12% 0 55% 0); opacity: 1; }
+  90% { transform: translateX(calc(-50% + -9px)) skewX(14deg); filter: drop-shadow(5px 0 var(--orange)) drop-shadow(-3px 0 var(--white)); clip-path: inset(48% 0 8% 0); opacity: 1; }
+  91% { transform: translateX(-50%); filter: none; clip-path: none; opacity: 1; }
+  94% { transform: translateX(calc(-50% + 3px)); filter: drop-shadow(-3px 0 var(--orange)); clip-path: inset(30% 0 45% 0); opacity: 1; }
+  95% { transform: translateX(-50%); filter: none; clip-path: none; opacity: 1; }
+}
 @keyframes glitchTeaser {
-  0%, 90%, 100% { transform: translateX(-50%); filter: brightness(0) invert(1); clip-path: none; }
-  91% { transform: translateX(calc(-50% - 4px)); filter: brightness(0) invert(1) drop-shadow(3px 0 var(--orange)); clip-path: inset(0 0 55% 0); }
-  92% { transform: translateX(calc(-50% + 5px)); filter: brightness(0) invert(1) drop-shadow(-3px 0 var(--orange)); clip-path: inset(40% 0 0 0); }
-  93% { transform: translateX(calc(-50% - 2px)) skewX(-8deg); filter: brightness(0) invert(1) drop-shadow(2px 0 var(--orange)); clip-path: inset(20% 0 30% 0); }
-  94% { transform: translateX(-50%); filter: brightness(0) invert(1); clip-path: none; }
+  0%, 84%, 100% { transform: translateX(-50%); filter: brightness(0) invert(1); clip-path: none; opacity: 1; }
+  85% { transform: translateX(calc(-50% + -6px)); filter: brightness(0) invert(1) drop-shadow(4px 0 var(--orange)); clip-path: inset(0 0 62% 0); opacity: 1; }
+  86% { transform: translateX(calc(-50% + 8px)) skewX(-10deg); filter: brightness(0) invert(1) drop-shadow(-5px 0 var(--orange)) drop-shadow(3px 0 var(--white)); clip-path: inset(38% 0 28% 0); opacity: 1; }
+  87% { transform: translateX(calc(-50% + -3px)) scaleY(1.06); filter: brightness(0) invert(1) drop-shadow(6px 0 var(--orange)); clip-path: inset(70% 0 0 0); opacity: 1; }
+  88% { transform: translateX(-50%); filter: brightness(0) invert(1); clip-path: none; opacity: 0.25; }
+  89% { transform: translateX(calc(-50% + 10px)) scaleX(1.12); filter: brightness(0) invert(1) drop-shadow(-6px 0 var(--orange)); clip-path: inset(12% 0 55% 0); opacity: 1; }
+  90% { transform: translateX(calc(-50% + -9px)) skewX(14deg); filter: brightness(0) invert(1) drop-shadow(5px 0 var(--orange)) drop-shadow(-3px 0 var(--white)); clip-path: inset(48% 0 8% 0); opacity: 1; }
+  91% { transform: translateX(-50%); filter: brightness(0) invert(1); clip-path: none; opacity: 1; }
+  94% { transform: translateX(calc(-50% + 3px)); filter: brightness(0) invert(1) drop-shadow(-3px 0 var(--orange)); clip-path: inset(30% 0 45% 0); opacity: 1; }
+  95% { transform: translateX(-50%); filter: brightness(0) invert(1); clip-path: none; opacity: 1; }
 }
 @keyframes glitchHard {
-  0%   { transform: translateX(calc(-50% - 9px)) skewX(14deg); filter: drop-shadow(6px 0 var(--orange)) drop-shadow(-4px 0 var(--white)); clip-path: inset(0 0 62% 0); }
-  12%  { transform: translateX(calc(-50% + 11px)) scaleY(1.08); filter: drop-shadow(-7px 0 var(--orange)); clip-path: inset(30% 0 35% 0); }
-  24%  { transform: translateX(calc(-50% - 3px)) skewX(-22deg) scaleX(1.15); filter: drop-shadow(4px 2px var(--orange)); clip-path: inset(55% 0 0 0); }
-  36%  { transform: translateX(-50%); filter: drop-shadow(8px 0 var(--orange)) drop-shadow(-8px 0 var(--orange)); clip-path: inset(10% 0 10% 0); }
-  48%  { transform: translateX(calc(-50% + 14px)) skewX(8deg); filter: drop-shadow(-5px 0 var(--orange)); clip-path: inset(70% 0 5% 0); }
-  60%  { transform: translateX(calc(-50% - 12px)) scaleX(.85); filter: drop-shadow(6px 0 var(--orange)); clip-path: inset(0 0 40% 0); }
-  72%  { transform: translateX(calc(-50% + 4px)) skewX(-10deg); filter: none; clip-path: inset(20% 0 50% 0); }
-  84%  { transform: translateX(calc(-50% - 6px)) scaleY(.92); filter: drop-shadow(10px 0 var(--orange)); clip-path: inset(45% 0 15% 0); }
+  0% { transform: translateX(calc(-50% + -10px)) skewX(16deg); filter: drop-shadow(7px 0 var(--orange)) drop-shadow(-4px 0 var(--white)); clip-path: inset(0 0 64% 0); opacity: 1; }
+  10% { transform: translateX(calc(-50% + 12px)) scaleY(1.1); filter: drop-shadow(-8px 0 var(--orange)); clip-path: inset(28% 0 36% 0); opacity: 1; }
+  20% { transform: translateX(calc(-50% + -4px)) skewX(-24deg) scaleX(1.18); filter: drop-shadow(5px 2px var(--orange)); clip-path: inset(58% 0 0 0); opacity: 1; }
+  30% { transform: translateX(-50%); filter: none; clip-path: none; opacity: 0.2; }
+  38% { transform: translateX(-50%); filter: drop-shadow(9px 0 var(--orange)) drop-shadow(-9px 0 var(--orange)); clip-path: inset(8% 0 12% 0); opacity: 1; }
+  50% { transform: translateX(calc(-50% + 15px)) skewX(9deg); filter: drop-shadow(-6px 0 var(--orange)) drop-shadow(4px 0 var(--white)); clip-path: inset(72% 0 4% 0); opacity: 1; }
+  62% { transform: translateX(calc(-50% + -13px)) scaleX(.84); filter: drop-shadow(7px 0 var(--orange)); clip-path: inset(0 0 42% 0); opacity: 1; }
+  72% { transform: translateX(calc(-50% + 5px)) skewX(-12deg); filter: none; clip-path: inset(22% 0 48% 0); opacity: 1; }
+  84% { transform: translateX(calc(-50% + -7px)) scaleY(.9); filter: drop-shadow(11px 0 var(--orange)); clip-path: inset(44% 0 14% 0); opacity: 1; }
+  92% { transform: translateX(-50%); filter: none; clip-path: none; opacity: 0.5; }
 }
 @keyframes glitchHardTeaser {
-  0%   { transform: translateX(calc(-50% - 9px)) skewX(14deg); filter: brightness(0) invert(1) drop-shadow(6px 0 var(--orange)); clip-path: inset(0 0 62% 0); }
-  12%  { transform: translateX(calc(-50% + 11px)) scaleY(1.08); filter: brightness(0) invert(1) drop-shadow(-7px 0 var(--orange)); clip-path: inset(30% 0 35% 0); }
-  24%  { transform: translateX(calc(-50% - 3px)) skewX(-22deg) scaleX(1.15); filter: brightness(0) invert(1) drop-shadow(4px 2px var(--orange)); clip-path: inset(55% 0 0 0); }
-  36%  { transform: translateX(-50%); filter: brightness(0) invert(1) drop-shadow(8px 0 var(--orange)) drop-shadow(-8px 0 var(--orange)); clip-path: inset(10% 0 10% 0); }
-  48%  { transform: translateX(calc(-50% + 14px)) skewX(8deg); filter: brightness(0) invert(1) drop-shadow(-5px 0 var(--orange)); clip-path: inset(70% 0 5% 0); }
-  60%  { transform: translateX(calc(-50% - 12px)) scaleX(.85); filter: brightness(0) invert(1) drop-shadow(6px 0 var(--orange)); clip-path: inset(0 0 40% 0); }
-  72%  { transform: translateX(calc(-50% + 4px)) skewX(-10deg); filter: brightness(0) invert(1); clip-path: inset(20% 0 50% 0); }
-  84%  { transform: translateX(calc(-50% - 6px)) scaleY(.92); filter: brightness(0) invert(1) drop-shadow(10px 0 var(--orange)); clip-path: inset(45% 0 15% 0); }
+  0% { transform: translateX(calc(-50% + -10px)) skewX(16deg); filter: brightness(0) invert(1) drop-shadow(7px 0 var(--orange)) drop-shadow(-4px 0 var(--white)); clip-path: inset(0 0 64% 0); opacity: 1; }
+  10% { transform: translateX(calc(-50% + 12px)) scaleY(1.1); filter: brightness(0) invert(1) drop-shadow(-8px 0 var(--orange)); clip-path: inset(28% 0 36% 0); opacity: 1; }
+  20% { transform: translateX(calc(-50% + -4px)) skewX(-24deg) scaleX(1.18); filter: brightness(0) invert(1) drop-shadow(5px 2px var(--orange)); clip-path: inset(58% 0 0 0); opacity: 1; }
+  30% { transform: translateX(-50%); filter: brightness(0) invert(1); clip-path: none; opacity: 0.2; }
+  38% { transform: translateX(-50%); filter: brightness(0) invert(1) drop-shadow(9px 0 var(--orange)) drop-shadow(-9px 0 var(--orange)); clip-path: inset(8% 0 12% 0); opacity: 1; }
+  50% { transform: translateX(calc(-50% + 15px)) skewX(9deg); filter: brightness(0) invert(1) drop-shadow(-6px 0 var(--orange)) drop-shadow(4px 0 var(--white)); clip-path: inset(72% 0 4% 0); opacity: 1; }
+  62% { transform: translateX(calc(-50% + -13px)) scaleX(.84); filter: brightness(0) invert(1) drop-shadow(7px 0 var(--orange)); clip-path: inset(0 0 42% 0); opacity: 1; }
+  72% { transform: translateX(calc(-50% + 5px)) skewX(-12deg); filter: brightness(0) invert(1); clip-path: inset(22% 0 48% 0); opacity: 1; }
+  84% { transform: translateX(calc(-50% + -7px)) scaleY(.9); filter: brightness(0) invert(1) drop-shadow(11px 0 var(--orange)); clip-path: inset(44% 0 14% 0); opacity: 1; }
+  92% { transform: translateX(-50%); filter: brightness(0) invert(1); clip-path: none; opacity: 0.5; }
+}
+/* banda di disturbo che attraversa la casella durante il glitch */
+.tile--locked::before {
+  content: ""; position: absolute; left: 0; right: 0; height: 3px; z-index: 2; pointer-events: none;
+  background: var(--orange); opacity: 0; animation: band 6s steps(1) infinite var(--d, 0s);
+}
+.tile--locked.is-glitching::before { animation: bandHard .9s steps(1) infinite; }
+@keyframes band {
+  0%, 84%, 100% { opacity: 0; }
+  85% { opacity: 1; top: 34%; height: 2px; }
+  86% { opacity: 1; top: 58%; height: 5px; background: var(--white); }
+  87% { opacity: 0; }
+  89% { opacity: 1; top: 44%; height: 3px; background: var(--orange); }
+  90% { opacity: 1; top: 71%; height: 2px; }
+  91% { opacity: 0; }
+}
+@keyframes bandHard {
+  0% { opacity: 1; top: 30%; height: 3px; background: var(--orange); }
+  20% { opacity: 1; top: 62%; height: 6px; background: var(--white); }
+  30% { opacity: 0; }
+  50% { opacity: 1; top: 47%; height: 2px; background: var(--orange); }
+  62% { opacity: 1; top: 78%; height: 4px; background: var(--orange); }
+  72% { opacity: 0; }
+  84% { opacity: 1; top: 38%; height: 3px; background: var(--white); }
 }
 .grid__logo { display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--black); }
 .grid__logo img { width: min(70%, 120px); height: auto; }
