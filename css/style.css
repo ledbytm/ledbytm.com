@@ -136,7 +136,7 @@ a { color: inherit; }
 }
 .videos-head h2 { margin: 0; font-size: 28px; font-weight: 900; letter-spacing: -.03em; text-transform: uppercase; }
 .videos-head { flex-wrap: wrap; gap: 12px 24px; }
-.videos-head h2 span { margin-left: 6px; font-size: 15px; font-weight: 700; letter-spacing: 0; vertical-align: top; }
+.videos-head h2 span { margin-left: .2em; color: var(--orange); }
 .vsort { display: flex; gap: 20px; }
 .vsort button { padding: 4px 0; font-size: 14px; font-weight: 500; border-bottom: 1px solid transparent; transition: color .2s, border-color .2s; }
 .vsort button:hover { color: var(--orange); }
