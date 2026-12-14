@@ -498,6 +498,21 @@ button.tile:hover img { animation: tileHop .5s var(--ease); }
   .credits { margin-left: var(--indent); }
 }
 
+/* da PC il palco si adatta all'altezza dello schermo: sotto deve vedersi almeno il primo video col director */
+@media (min-width: 1101px) {
+  .hero { grid-template-columns: auto minmax(0, 1fr); }
+  .stage { width: clamp(240px, calc(100dvh - 640px), 500px); }
+  .id__name { font-size: clamp(44px, 5.2vw, 88px); margin-top: 10px; }
+  .id__desc { margin-top: 14px; }
+  .id__handle { margin-top: 12px; }
+  .id__actions { margin-top: 18px; }
+  .videos-head { margin-top: 28px; padding-bottom: 12px; }
+  .videos { margin-top: 20px; }
+  .vcard__thumb { aspect-ratio: 2 / 1; }
+  .vcard__body { margin-top: 12px; }
+  .vcard__dir { margin-top: 12px; }
+}
+
 @supports (corner-shape: squircle) {
   :root { --r-lg: 44px; --r-md: 26px; }
   .stage, .vcard__thumb, .vcard iframe, .grid { corner-shape: squircle; }
