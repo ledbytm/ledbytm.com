@@ -53,22 +53,22 @@
       var i = byNum[n], a = ARTISTS[i];
       if (a) {
         html += '<li><button class="tile" role="option" aria-selected="false" data-i="' + i + '" title="' + esc(a.name) + '">' +
-          '<span class="tile__num">' + pad(n) + "</span>" +
+          '<span class="tile__head"><span class="tile__num">' + pad(n) + '</span><span class="tile__name">' + esc(a.name) + "</span></span>" +
           '<span class="tile__badge" title="Video">' + a.videos.length + "</span>" +
           ((a.spriteStatic || a.sprite)
             ? '<img src="' + esc(a.spriteStatic || a.sprite) + '" alt="" loading="lazy" decoding="async">'
             : (window.silhouetteSVG ? window.silhouetteSVG(n) : "")) +
-          '<span class="tile__name">' + esc(a.name) + "</span></button></li>";
+          "</button></li>";
       } else {
         /* casella bloccata: sagoma (dallo sprite già "oscurato", se c'è) che ogni tanto glitcha */
         var teaser = (window.TEASERS || {})[n];
         html += '<li><div class="tile tile--locked" aria-hidden="true" style="--d:' + ((n * 1.7) % 6).toFixed(1) + 's">' +
-          '<span class="tile__num">' + pad(n) + "</span>" +
+          '<span class="tile__head"><span class="tile__num">' + pad(n) + '</span><span class="tile__name">???</span></span>' +
           (teaser
             ? '<img class="tile__teaser" src="' + esc(teaser) + '" alt="" loading="lazy" decoding="async">'
             : (window.silhouetteSVG ? window.silhouetteSVG(n) : "")) +
           '<span class="tile__soon">Soon</span>' +
-          '<span class="tile__name">???</span></div></li>';
+          "</div></li>";
       }
     }
     /* chiude l'ultima riga con il logo */
@@ -343,7 +343,7 @@
     (totalViews ? stat(fmtViews(totalViews), "visualizzazioni", "stat--main") : "") +
     stat(totalVideos, "video") + stat(nArt, nArt === 1 ? "artista" : "artisti");
   if (window.VIEWS_UPDATED) $("stats").title = "Visualizzazioni YouTube aggiornate al " + fmtDate(window.VIEWS_UPDATED);
-  $("progText").innerHTML = "<b>" + nArt + "</b> / " + SLOTS + " sbloccati";
+  $("progText").innerHTML = "<b>" + String(nArt).padStart(2, "0") + "</b><i>/" + SLOTS + "</i><small>sbloccati</small>";
   var have = {};
   ARTISTS.forEach(function (a) { have[a.number] = true; });
   var segs = "";
