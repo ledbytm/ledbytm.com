@@ -4,9 +4,10 @@
   /* Artisti ordinati per numero; chi non ha "number" prende la prima casella libera */
   var ARTISTS = (window.ARTISTS || []).slice();
   var used = {};
-  ARTISTS.forEach(function (a) { if (a.number) used[a.number] = true; });
-  var free = 1;
-  ARTISTS.forEach(function (a) { if (!a.number) { while (used[free]) free++; a.number = free; used[free] = true; } });
+  var hasNum = function (a) { return typeof a.number === "number" && a.number >= 0; };
+  ARTISTS.forEach(function (a) { if (hasNum(a)) used[a.number] = true; });
+  var free = 0;
+  ARTISTS.forEach(function (a) { if (!hasNum(a)) { while (used[free]) free++; a.number = free; used[free] = true; } });
   ARTISTS.sort(function (a, b) { return a.number - b.number; });
   /* video in ordine di uscita */
   ARTISTS.forEach(function (a) {
@@ -15,7 +16,7 @@
 
   var maxNum = ARTISTS.reduce(function (m, a) { return Math.max(m, a.number); }, 0);
   /* righe sempre complete con 3 o 4 colonne: multipli di 12 */
-  var SLOTS = Math.ceil(Math.max(window.DEX_SLOTS || 0, maxNum) / 12) * 12;
+  var SLOTS = Math.ceil(Math.max(window.DEX_SLOTS || 0, maxNum + 1) / 12) * 12; /* caselle 000 … SLOTS-1 */
   var $ = function (id) { return document.getElementById(id); };
   var mobile = window.matchMedia("(max-width: 860px)");
   var current = -1;
@@ -34,13 +35,21 @@
   };
   var totalVideos = ARTISTS.reduce(function (t, a) { return t + a.videos.length; }, 0);
 
+  /* visualizzazioni (js/views.js) */
+  var VIEWS = window.VIEWS || {};
+  var viewsOf = function (v) { return VIEWS[v.id] || 0; };
+  var sumViews = function (vids) { return vids.reduce(function (t, v) { return t + viewsOf(v); }, 0); };
+  var compact = new Intl.NumberFormat("it-IT", { notation: "compact", maximumFractionDigits: 1 });
+  var fmtViews = function (n) { return compact.format(n); };
+  var totalViews = ARTISTS.reduce(function (t, a) { return t + sumViews(a.videos); }, 0);
+
   /* ---------- Griglia ---------- */
   var grid = $("grid");
   function buildGrid() {
     var byNum = {};
     ARTISTS.forEach(function (a, i) { byNum[a.number] = i; });
     var html = "";
-    for (var n = 1; n <= SLOTS; n++) {
+    for (var n = 0; n < SLOTS; n++) {
       var i = byNum[n], a = ARTISTS[i];
       if (a) {
         html += '<li><button class="tile" role="option" aria-selected="false" data-i="' + i + '" title="' + esc(a.name) + '">' +
@@ -51,7 +60,8 @@
       } else {
         html += '<li><div class="tile tile--locked" aria-hidden="true">' +
           '<span class="tile__num">' + pad(n) + "</span>" +
-          '<span class="tile__q">?</span></div></li>';
+          (window.silhouetteSVG ? window.silhouetteSVG(n) : "") +
+          '<span class="tile__name">???</span></div></li>';
       }
     }
     grid.innerHTML = html;
@@ -81,7 +91,7 @@
     grid.classList.toggle("is-filtering", !!q);
     grid.querySelectorAll("button.tile").forEach(function (b) {
       var a = ARTISTS[+b.dataset.i];
-      var hay = (a.name + " " + (a.types || []).join(" ") + " " + a.videos.map(function (v) { return v.title; }).join(" ")).toLowerCase();
+      var hay = (a.name + " " + a.videos.map(function (v) { return v.title; }).join(" ")).toLowerCase();
       b.parentNode.hidden = q && hay.indexOf(q) === -1;
     });
   });
@@ -93,7 +103,7 @@
 
   /* ---------- Scheda artista ---------- */
   function videoCard(v, k) {
-    var sub = [fmtDate(v.date), v.music].filter(Boolean).join(" · ");
+    var sub = [fmtDate(v.date), v.music, viewsOf(v) ? fmtViews(viewsOf(v)) + " visualizzazioni" : ""].filter(Boolean).join(" · ");
     var credits = (v.credits || []).map(function (c) {
       return "<dt>" + esc(c[0]) + "</dt><dd>" + esc(c[1]) + "</dd>";
     }).join("");
@@ -121,7 +131,9 @@
     $("cName").textContent = a.name;
     $("cDesc").textContent = a.description || "";
     $("cDesc").hidden = !a.description;
-    $("cTypes").innerHTML = (a.types || []).map(function (t) { return '<span class="chip">' + esc(t) + "</span>"; }).join("");
+    var av = sumViews(vids);
+    $("cViews").textContent = av ? fmtViews(av) + " visualizzazioni" : "";
+    $("cViews").hidden = $("cViews").previousElementSibling.hidden = !av;
     var h = $("cHandle");
     h.textContent = a.handle || "";
     h.hidden = !a.handle;
@@ -213,7 +225,11 @@
   /* ---------- Avvio ---------- */
   buildGrid();
   var nArt = ARTISTS.length;
-  $("topCount").textContent = nArt + (nArt === 1 ? " artista" : " artisti") + " · " + totalVideos + " video";
+  var stat = function (val, label, cls) { return '<div class="stat' + (cls ? " " + cls : "") + '"><dt>' + label + "</dt><dd>" + val + "</dd></div>"; };
+  $("stats").innerHTML =
+    (totalViews ? stat(fmtViews(totalViews), "visualizzazioni", "stat--main") : "") +
+    stat(totalVideos, "video") + stat(nArt, nArt === 1 ? "artista" : "artisti");
+  if (window.VIEWS_UPDATED) $("stats").title = "Visualizzazioni YouTube aggiornate al " + fmtDate(window.VIEWS_UPDATED);
   $("progText").textContent = nArt + " / " + SLOTS;
   requestAnimationFrame(function () { $("progBar").style.width = (SLOTS ? (nArt / SLOTS) * 100 : 0) + "%"; });
 
