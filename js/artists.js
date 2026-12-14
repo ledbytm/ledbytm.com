@@ -126,6 +126,34 @@ window.ARTISTS = [
     ]
   },
   {
+    number: 4,
+    slug: "melons",
+    name: "Melons",
+    handle: "@melonselpejorrr",
+    description: "",
+    // sprite: "assets/artists/melons/sprite.gif",      // da aggiungere: finché manca si vede la sagoma
+    // spriteStatic: "assets/artists/melons/sprite.png",
+    links: {
+      instagram: "https://www.instagram.com/melonselpejorrr/",
+      youtube: "https://www.youtube.com/@melonselpejor"
+    },
+    videos: [
+      {
+        id: "B0MS736ZL00",
+        title: "Man Down 4!",
+        date: "2026-06-05",
+        music: "Prod. Ddusi",
+        credits: [
+          ["Director", "Marco Trentin"],
+          ["DP", "Giorgio Zambrano"],
+          ["VHS", "Francesco Sassaro"],
+          ["Drone", "Drew Arts"],
+          ["Fotografo", "Wassupeffe"]
+        ]
+      }
+    ]
+  },
+  {
     number: 5,
     slug: "artie-5ive",
     name: "Artie 5ive",
@@ -162,6 +190,71 @@ window.ARTISTS = [
         music: "Prod. Ddusi",
         credits: [
           ["Director", "Marco Trentin"]
+        ]
+      }
+    ]
+  },
+  {
+    number: 6,
+    slug: "abby-6ix",
+    name: "Abby 6ix",
+    handle: "@abby6ix",
+    description: "",
+    // sprite: "assets/artists/abby-6ix/sprite.gif",    // da aggiungere: finché manca si vede la sagoma
+    // spriteStatic: "assets/artists/abby-6ix/sprite.png",
+    links: {
+      instagram: "https://www.instagram.com/abby6ix/",
+      youtube: "https://www.youtube.com/@b6ixsquad809"
+    },
+    videos: [
+      {
+        id: "FeWT1AsCmEk",
+        title: "JAIL OF MILAN 3",
+        date: "2026-05-14",
+        music: "Prod. Breezy, Linx",
+        credits: [
+          ["Director", "Marco Trentin"],
+          ["Color", "Marco Trentin"],
+          ["Edit, VFX e AI", "yohdistro"],
+          ["Styling", "Motivated Styling"]
+        ]
+      },
+      {
+        id: "l0k00rG13Pg",
+        title: "TRUE RELIGION",
+        date: "2026-06-19",
+        music: "Prod. Ddusi, Breezy",
+        credits: [
+          ["Director", "Marco Trentin"],
+          ["VHS", "Francesco Sassaro, Marco Trentin"],
+          ["Styling", "Motivated Styling"]
+        ]
+      }
+    ]
+  },
+  {
+    number: 7,
+    slug: "over-lapa",
+    name: "Over Lapa",
+    handle: "@over_lapa",
+    description: "",
+    // sprite: "assets/artists/over-lapa/sprite.gif",   // da aggiungere: finché manca si vede la sagoma
+    // spriteStatic: "assets/artists/over-lapa/sprite.png",
+    links: {
+      instagram: "https://www.instagram.com/over_lapa/",
+      youtube: "https://www.youtube.com/@Lapa_OVER"
+    },
+    videos: [
+      {
+        id: "k1jMkJPH8rs",
+        title: "DOPE",
+        date: "2026-06-26",
+        credits: [
+          ["Director", "Marco Trentin"],
+          ["Art Director", "Stefano Rielli"],
+          ["DP", "Francesco Sassaro"],
+          ["1st AC", "Luca Monaro"],
+          ["Drone", "Drew Arts"]
         ]
       }
     ]
