@@ -4,6 +4,7 @@
   - number: posizione nella griglia (0, 1, 2 ...)
   - slug: nome per l'URL (minuscole, trattini) -> ledbytm.com/#slug
   - sprite / spriteStatic: GIF animata e PNG statico in assets/artists/<slug>/
+    (se mancano si vede la sagoma bianca)
   - cry (facoltativo): breve suono .mp3 o .m4a che parte quando si clicca l'artista
   - videos: ID di YouTube (la parte dopo "watch?v="), data di uscita AAAA-MM-GG
     e crediti come coppie ["Ruolo", "Nome"]. L'ordine lo calcola il sito dalla data.
@@ -16,7 +17,7 @@ window.ARTISTS = [
     slug: "khodi",
     name: "Khodi",
     handle: "@empirestategrizzly",
-    description: "",
+    description: "Khodi, nome d'arte di Francesco Meroni (11 dicembre 2001), è un rapper italiano originario di Albavilla.",
     sprite: "assets/artists/khodi/sprite.gif",
     spriteStatic: "assets/artists/khodi/sprite.png",
     links: {
@@ -26,31 +27,100 @@ window.ARTISTS = [
     videos: [
       {
         id: "BGnATOV9bYg", title: "BlitzTank", date: "2026-02-06", music: "Prod. Eddie",
-        credits: [["Regia", "Marco Trentin"], ["Styling", "Poison Studio"]]
+        credits: [["Director", "Marco Trentin"], ["Styling", "Poison Studio"]]
       },
       {
         id: "sOXDsnxq40c", title: "DataBank", date: "2026-03-06", music: "Prod. Ddusi",
-        credits: [["Regia", "Marco Trentin"], ["DOP", "Piero Vinci"], ["VFX", "Renaldo Tarko"], ["Styling", "Poison Studio"]]
+        credits: [["Director", "Marco Trentin"], ["DOP", "Piero Vinci"], ["VFX", "Renaldo Tarko"], ["Styling", "Poison Studio"]]
       },
       {
         id: "hsFhJZ15Le0", title: "440", date: "2026-03-27", music: "Prod. Ddusi",
-        credits: [["Regia", "Marco Trentin"], ["Styling", "Poison Studio"]]
+        credits: [["Director", "Marco Trentin"], ["Styling", "Poison Studio"]]
       },
       {
         id: "ej67o7LkgPo", title: "Soldi e stress", date: "2026-05-08", music: "Prod. Blssd",
-        credits: [["Regia", "Marco Trentin"], ["Drone e VHS", "dreew.arts"], ["Styling", "Poison Studio"]]
+        credits: [["Director", "Marco Trentin"], ["Drone e VHS", "Drew Arts"], ["Styling", "Poison Studio"]]
       },
       {
         id: "Rs5OZ5Q8aVE", title: "Pop e perc", date: "2026-06-26", music: "Prod. Ddusi, Jaily",
-        credits: [["Regia", "Marco Trentin"], ["Styling", "Motivated Styling"]]
+        credits: [["Director", "Marco Trentin"], ["Styling", "Motivated Styling"]]
       },
       {
         id: "XiWjtpIpyvM", title: "Hai mai?", date: "2026-08-28", music: "Prod. Ddusi, Eddie",
-        credits: [["Regia", "Marco Trentin"], ["DOP", "Giorgio Zambrano"], ["Ass. DOP", "Francesco Sassaro"], ["Styling", "Lea Busoni, Motivated Styling"]]
+        credits: [["Director", "Marco Trentin"], ["DOP", "Giorgio Zambrano"], ["Ass. DOP", "Francesco Sassaro"], ["Styling", "Lea Busoni, Motivated Styling"]]
       },
       {
         id: "gHUZQ8gfSUY", title: "Polo Emporio feat. Flaco G", date: "2026-09-18", music: "Prod. Eddie, Blssd",
-        credits: [["Regia", "Marco Trentin"], ["DP", "Giorgio Zambrano, Francesco Sassaro"], ["VFX", "Tekvision"]]
+        credits: [["Director", "Marco Trentin"], ["DP", "Giorgio Zambrano, Francesco Sassaro"], ["VFX", "Tekvision"]]
+      }
+    ]
+  },
+  {
+    number: 1,
+    slug: "astro",
+    name: "Astro",
+    handle: "@digitalastro3000",
+    description: "Astro, nome d'arte di Rida Amhaouch (Acireale, luglio 2000), è un rapper italo-marocchino.",
+    // sprite: "assets/artists/astro/sprite.gif",       // da aggiungere: finché manca si vede la sagoma
+    // spriteStatic: "assets/artists/astro/sprite.png",
+    links: {
+      instagram: "https://www.instagram.com/digitalastro3000/",
+      youtube: "https://www.youtube.com/channel/UCrP5GUBANTuH8Ob8MirRpdg"
+    },
+    videos: [
+      {
+        id: "PCkE8eWKwrQ",
+        title: "CHROME HEARTS feat. Nerissima Serpe",
+        date: "2026-07-06",
+        music: "Prod. CuBeatz, KIID, Sadturs",
+        credits: [
+          ["Director", "Marco Trentin"],
+          ["Shot", "Piero Vinci"],
+          ["Art Direction", "Sabrina Salem"],
+          ["Executive Direction", "Samuel Beraldi"]
+        ]
+      }
+    ]
+  },
+  {
+    number: 3,
+    slug: "lito",
+    name: "Lito",
+    handle: "@itslitobaby",
+    description: "Lito, nome d'arte di Lorenzo Vicentin Fornaca (Milano, 30 luglio 1997), è un rapper e produttore italiano.",
+    // sprite: "assets/artists/lito/sprite.gif",        // da aggiungere: finché manca si vede la sagoma
+    // spriteStatic: "assets/artists/lito/sprite.png",
+    links: {
+      instagram: "https://www.instagram.com/itslitobaby/",
+      youtube: "https://www.youtube.com/@itslitobaby"
+    },
+    videos: [
+      {
+        id: "FqGicUHRAiY",
+        title: "UNABOMBER",
+        date: "2026-05-01",
+        music: "Prod. Lito",
+        credits: [
+          ["Director", "Marco Trentin"],
+          ["VFX", "11tony71"],
+          ["VHS", "Drew Arts"]
+        ]
+      },
+      {
+        id: "M_RF7wA0CYE",
+        title: "CHAN3L",
+        date: "2026-12-04",
+        credits: [
+          ["Director", "Marco Trentin"],
+          ["DP", "Francesco Sassaro"],
+          ["Ex. Producer", "Samuel Beraldi"],
+          ["Producers", "Lorenzo Tanzarella, Nicolò Marcato, Alessandro Facca"],
+          ["1st AC", "Luca Monaro"],
+          ["VFX e Compositing", "Mario Stabile"],
+          ["3D", "fvcknyco"],
+          ["AI", "Prod Tekvision"],
+          ["Produzione", "LedByTM x No Regular Music"]
+        ]
       }
     ]
   },
@@ -74,7 +144,7 @@ window.ARTISTS = [
         date: "2026-05-15",
         music: "Prod. Young Miles",
         credits: [
-          ["Regia", "Marco Trentin"],
+          ["Director", "Marco Trentin"],
           ["DP", "Giorgio Zambrano"],
           ["Ass. DP", "Francesco Sassaro"],
           ["Camera Operator", "Piero Vinci"],
@@ -90,7 +160,7 @@ window.ARTISTS = [
         date: "2026-07-17",
         music: "Prod. Ddusi",
         credits: [
-          ["Regia", "Marco Trentin"]
+          ["Director", "Marco Trentin"]
         ]
       }
     ]

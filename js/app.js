@@ -55,7 +55,9 @@
         html += '<li><button class="tile" role="option" aria-selected="false" data-i="' + i + '" title="' + esc(a.name) + '">' +
           '<span class="tile__num">' + pad(n) + "</span>" +
           '<span class="tile__badge" title="Video">' + a.videos.length + "</span>" +
-          '<img src="' + esc(a.spriteStatic || a.sprite) + '" alt="" loading="lazy" decoding="async">' +
+          ((a.spriteStatic || a.sprite)
+            ? '<img src="' + esc(a.spriteStatic || a.sprite) + '" alt="" loading="lazy" decoding="async">'
+            : (window.silhouetteSVG ? window.silhouetteSVG(n) : "")) +
           '<span class="tile__name">' + esc(a.name) + "</span></button></li>";
       } else {
         html += '<li><div class="tile tile--locked" aria-hidden="true">' +
@@ -139,7 +141,11 @@
     h.hidden = !a.handle;
     if (links.instagram || links.youtube) h.href = links.instagram || links.youtube;
     var sp = $("cSprite");
-    sp.src = a.sprite; sp.alt = "Sprite di " + a.name;
+    var hasSprite = !!(a.sprite || a.spriteStatic);
+    sp.hidden = !hasSprite;
+    if (hasSprite) { sp.src = a.sprite || a.spriteStatic; sp.alt = "Sprite di " + a.name; }
+    $("cGhost").innerHTML = hasSprite || !window.silhouetteSVG ? "" : window.silhouetteSVG(a.number);
+    $("cGhost").hidden = hasSprite;
     $("cryBtn").hidden = !a.cry;
 
     $("cVideoCount").textContent = String(vids.length).padStart(2, "0");
