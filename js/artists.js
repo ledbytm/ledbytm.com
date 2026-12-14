@@ -351,7 +351,7 @@ window.ARTISTS = [
   {
     number: 10,
     slug: "idra-rxx",
-    name: "IDRA Rxx",
+    name: "Idra RXX",
     handle: "@idra.rxx",
     description: "",
     // sprite: "assets/artists/idra-rxx/sprite.gif",   // da aggiungere: finché manca si vede la sagoma
@@ -387,6 +387,17 @@ window.ARTISTS = [
         ]
       },
       {
+        id: "tv_TvrqPmy4",
+        title: "La Locandiera (Trailer)",
+        date: "2026-11-19",
+        credits: [
+          ["Director", "Marco Trentin, Idra RXX"],
+          ["Creative Direction", "mt.visione"],
+          ["Creative Executive", "Tommaso Mercorella"],
+          ["AI Animation", "Tetrapp"]
+        ]
+      },
+      {
         id: "kEcj2c8mo6k",
         title: "BBY€URO",
         date: "2026-12-11",
@@ -413,7 +424,7 @@ window.ARTISTS = [
     videos: [
       {
         id: "RI27iqpqJEQ",
-        title: "Cara ft. IDRA Rxx",
+        title: "Cara ft. Idra RXX",
         date: "2026-11-06",
         music: "Prod. KidRxb",
         credits: [
