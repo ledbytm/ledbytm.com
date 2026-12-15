@@ -38,8 +38,7 @@
         <h1 class="band__title" id="teamTitle">Team TM <span class="prog" id="teamCount"></span></h1>
         <span class="band__note">Foto in arrivo</span>
       </div>
-      <p class="team__intro">Le persone dietro ai videoclip di LedByTM: dalla direzione alle riprese, dalla produzione al montaggio. Apri una tessera per vedere a quali video ha lavorato.</p>
-      <div class="chips" id="teamFilter" role="group" aria-label="Filtra per reparto"></div>
+      <p class="team__intro">Le persone dietro ai videoclip di LedByTM: dalla direzione alle riprese, dalla produzione al montaggio. Apri una scheda per vedere a quali video ha lavorato.</p>
       <ul class="members" id="members"></ul>
     </section>
   </main>
@@ -50,6 +49,10 @@
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
     </button>
     <div class="pmodal__inner" id="pInner"></div>
+    <div class="pmodal__nav">
+      <button class="arrow" id="pPrev" aria-label="Persona precedente"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="arrow" id="pNext" aria-label="Persona successiva"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
   </dialog>
 
   <footer class="foot">

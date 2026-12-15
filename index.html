@@ -18,7 +18,7 @@
     if (/^#[a-z0-9-]+$/.test(location.hash) && !/^#(uscite|notizie|classifica|roster|bts|social|contatti)$/.test(location.hash)) location.replace("artisti.html" + location.hash);
   </script>
 </head>
-<body class="home">
+<body class="home has-subnav">
   <header class="nav">
     <a class="brand" href="./" aria-label="LedByTM home">
       <img src="assets/brand/logo.png" alt="" width="60" height="32">
@@ -39,8 +39,8 @@
   <nav class="subnav" aria-label="Sezioni della home">
     <a href="#uscite"><i>01</i>Uscite</a>
     <a href="#notizie"><i>02</i>Notizie</a>
-    <a href="#classifica"><i>03</i>I più visti</a>
-    <a href="#bts"><i>04</i>Dietro le quinte</a>
+    <a href="#classifica"><i>03</i><span class="subnav__long">I più visti</span><span class="subnav__short">Top 5</span></a>
+    <a href="#bts"><i>04</i><span class="subnav__long">Dietro le quinte</span><span class="subnav__short">BTS</span></a>
     <a href="#social"><i>05</i>Social</a>
     <a href="#contatti"><i>06</i>Contatti</a>
   </nav>

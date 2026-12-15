@@ -16,8 +16,6 @@
     var p = d.split("-");
     return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
   };
-  var DEPTS = [["tutti", "Tutti"], ["direzione", "Direzione"], ["camera", "Camera"], ["produzione", "Produzione"],
-    ["post", "Post"], ["suono", "Suono"], ["foto", "Foto"], ["comunicazione", "Comunicazione"]];
 
   /* i video a cui ha lavorato: cerca il nome nei crediti (solo artisti già sbloccati) */
   function videosOf(p) {
@@ -37,45 +35,32 @@
 
   /* ---------- Tessere ---------- */
   $("teamCount").innerHTML = "<b>" + pad(TEAM.length) + "</b><small>persone</small>";
+  /* tessera: foto, numero, nome, ruoli (orizzontale da computer, verticale da telefono) */
   $("members").innerHTML = TEAM.map(function (p, i) {
     var n = p._videos.length;
-    return '<li data-dept="' + esc(p.dept.join(" ")) + '" style="--k:' + i + '"><button class="member' + (p.founder ? " member--founder" : "") + '" data-i="' + i + '" aria-label="Apri la scheda di ' + esc(p.name) + '">' +
-      '<span class="member__top"><span class="member__no">TM' + pad(i + 1) + "</span>" +
-        '<span class="member__code">' + esc(p.code) + "</span></span>" +
+    return '<li style="--k:' + i + '"><button class="member" data-i="' + i + '" aria-label="Apri la scheda di ' + esc(p.name) + '">' +
       '<span class="member__pic">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="" loading="lazy">' : SIL) + "</span>" +
-      '<span class="member__name">' + esc(p.name) + "</span>" +
-      (p.sub ? '<span class="member__sub">' + esc(p.sub) + "</span>" : "") +
-      '<span class="member__role">' + esc(p.roles.join(" · ")) + "</span>" +
-      '<span class="member__count">' + (n ? n + " video" : "Video in arrivo") + "</span>" +
-      "</button></li>";
+      '<span class="member__body">' +
+        '<span class="member__no">' + pad(i + 1) + "</span>" +
+        '<span class="member__name">' + esc(p.name) + "</span>" +
+        (p.sub ? '<span class="member__sub">' + esc(p.sub) + "</span>" : "") +
+        '<span class="member__role">' + esc(p.roles.join(" · ")) + "</span>" +
+        '<span class="member__count">' + (n ? n + " video" : "Video in arrivo") + "</span>" +
+      "</span></button></li>";
   }).join("");
-
-  /* ---------- Filtro per reparto ---------- */
-  var used = {};
-  TEAM.forEach(function (p) { p.dept.forEach(function (d) { used[d] = true; }); });
-  $("teamFilter").innerHTML = DEPTS.filter(function (d) { return d[0] === "tutti" || used[d[0]]; }).map(function (d) {
-    return '<button type="button" data-dept="' + d[0] + '" aria-pressed="' + (d[0] === "tutti") + '">' + d[1] + "</button>";
-  }).join("");
-  $("teamFilter").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-dept]");
-    if (!b) return;
-    var d = b.dataset.dept;
-    $("teamFilter").querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
-    $("members").querySelectorAll("li").forEach(function (li) {
-      li.hidden = d !== "tutti" && (" " + li.dataset.dept + " ").indexOf(" " + d + " ") < 0;
-    });
-  });
 
   /* ---------- Scheda della persona ---------- */
   var modal = $("pmodal");
+  var cur = -1;
   function openPerson(i) {
+    i = (i + TEAM.length) % TEAM.length;
+    cur = i;
     var p = TEAM[i], vids = p._videos;
     $("pInner").innerHTML =
       '<div class="pmodal__id">' +
-        '<div class="pmodal__pic' + (p.founder ? " is-founder" : "") + '">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="">' : SIL) +
-          '<span class="pmodal__no">TM' + pad(i + 1) + "</span></div>" +
+        '<div class="pmodal__pic">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="">' : SIL) +
+          '<span class="pmodal__no">' + pad(i + 1) + "</span></div>" +
         '<div class="pmodal__text">' +
-          '<span class="member__code">' + esc(p.code) + "</span>" +
           '<h2 class="pmodal__name" id="pName">' + esc(p.name) + "</h2>" +
           (p.sub ? '<div class="pmodal__sub">' + esc(p.sub) + "</div>" : "") +
           '<div class="pmodal__roles">' + p.roles.map(function (r) { return "<span>" + esc(r) + "</span>"; }).join("") + "</div>" +
@@ -98,6 +83,9 @@
           }).join("") + "</div>"
         : '<p class="pmodal__empty">I video arrivano presto.</p>');
     modal.scrollTop = 0;
+    var inner = $("pInner");
+    inner.style.animation = "none"; void inner.offsetWidth; inner.style.animation = "";
+    if (modal.open) return;
     if (modal.showModal) modal.showModal(); else modal.setAttribute("open", "");
     document.body.classList.add("modal-open");
   }
@@ -111,6 +99,42 @@
     if (b) openPerson(+b.dataset.i);
   });
   $("pClose").addEventListener("click", closePerson);
+  /* frecce: persona precedente / successiva (anche con i tasti ← →) */
+  $("pPrev").addEventListener("click", function () { openPerson(cur - 1); });
+  $("pNext").addEventListener("click", function () { openPerson(cur + 1); });
+  document.addEventListener("keydown", function (e) {
+    if (!modal.open) return;
+    if (e.key === "ArrowLeft") openPerson(cur - 1);
+    if (e.key === "ArrowRight") openPerson(cur + 1);
+  });
+  /* da telefono, come nelle schede artisti: trascina giù per chiudere, a destra o sinistra per cambiare persona */
+  (function swipe() {
+    var x0, y0, mode, dx, dy;
+    modal.addEventListener("touchstart", function (e) {
+      if (e.touches.length > 1 || e.target.closest("iframe")) { mode = "off"; return; }
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = dy = 0; mode = null;
+    }, { passive: true });
+    modal.addEventListener("touchmove", function (e) {
+      if (mode === "off") return;
+      dx = e.touches[0].clientX - x0; dy = e.touches[0].clientY - y0;
+      if (!mode && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+        mode = Math.abs(dx) > Math.abs(dy) ? "x" : (dy > 0 && modal.scrollTop <= 0 ? "y" : "off");
+      }
+      if (mode === "y") modal.style.transform = "translateY(" + Math.max(0, dy) + "px)";
+      if (mode === "x") $("pInner").style.transform = "translateX(" + dx * .5 + "px)";
+    }, { passive: true });
+    modal.addEventListener("touchend", function () {
+      if (mode === "y") {
+        if (dy > 110) { modal.style.transition = "transform .25s ease"; modal.style.transform = "translateY(100%)"; setTimeout(function () { closePerson(); modal.style.transition = ""; modal.style.transform = ""; }, 240); }
+        else { modal.style.transition = "transform .25s ease"; modal.style.transform = ""; setTimeout(function () { modal.style.transition = ""; }, 260); }
+      }
+      if (mode === "x") {
+        $("pInner").style.transform = "";
+        if (Math.abs(dx) > 70) openPerson(cur + (dx < 0 ? 1 : -1));
+      }
+      mode = null;
+    });
+  })();
   /* clic fuori dalla scheda: si chiude */
   modal.addEventListener("click", function (e) {
     if (e.target === modal) { closePerson(); return; }

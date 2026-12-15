@@ -342,10 +342,6 @@
       if (s && !s.hidden && s.getBoundingClientRect().top <= y) cur = l;
     });
     subLinks.forEach(function (l) { if (l === cur) l.setAttribute("aria-current", "true"); else l.removeAttribute("aria-current"); });
-    if (cur && matchMedia("(max-width: 820px)").matches) {
-      var bar = cur.parentNode, x = cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2;
-      if (Math.abs(bar.scrollLeft - x) > 4) bar.scrollTo({ left: x, behavior: "smooth" });
-    }
   };
   var spyRaf = 0;
   window.addEventListener("scroll", function () { if (!spyRaf) spyRaf = requestAnimationFrame(function () { spyRaf = 0; spy(); }); }, { passive: true });

@@ -144,6 +144,7 @@
   function renderCard(a) {
     $("cardEmpty").hidden = true;
     var inner = $("cardInner");
+    inner.classList.remove("is-watching");
     inner.hidden = false;
     inner.style.animation = "none"; void inner.offsetWidth; inner.style.animation = "";
 
@@ -235,6 +236,8 @@
       c.replaceWith(tmp.firstChild);
     });
     card.classList.add("vcard--playing");
+    /* lo spazio in più sotto i video serve solo mentre se ne guarda uno */
+    $("cardInner").classList.add("is-watching");
     thumb.outerHTML =
       '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.id) + '?autoplay=1&rel=0&playsinline=1" title="' + esc(v.title) +
       '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
@@ -488,5 +491,33 @@
   /* senza un artista nel link si parte dalla scheda vuota con "Mi sento fortunato" */
   if (start >= 0) select(start, true);
   $("luckyBtn").addEventListener("click", function () { $("randomBtn").click(); });
+
+  /* scheda vuota: "indovina chi è", le sagome degli artisti del sito si alternano;
+     cliccandone una si scopre chi è e si apre la sua scheda */
+  (function guess() {
+    var pool = ARTISTS.map(function (a, i) { return { i: i, src: a.spriteStatic || a.sprite }; }).filter(function (x) { return x.src; });
+    var img = $("guessImg"), stage = $("guessStage"), name = $("guessName");
+    if (!pool.length || !img) return;
+    var still = matchMedia("(prefers-reduced-motion: reduce)");
+    var k = Math.floor(Math.random() * pool.length), busy = false, timer;
+    function show() {
+      img.src = pool[k].src;
+      stage.classList.remove("is-switch"); void stage.offsetWidth; stage.classList.add("is-switch");
+    }
+    function next() { if (busy || !$("cardInner").hidden) return; k = (k + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length; show(); }
+    show();
+    timer = setInterval(function () { if (!document.hidden && !still.matches) next(); }, 2600);
+    stage.addEventListener("click", function () {
+      if (busy) return;
+      busy = true;
+      var a = ARTISTS[pool[k].i];
+      stage.classList.add("is-revealed");
+      name.textContent = a.name;
+      setTimeout(function () {
+        clearInterval(timer);
+        select(pool[k].i, true, true);
+      }, 900);
+    });
+  })();
   window.addEventListener("hashchange", function () { var i = fromHash(); if (i >= 0 && i !== current) select(i, true); });
 })();
