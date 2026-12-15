@@ -131,7 +131,6 @@
   for (var h = HIST.length - 1; h >= 0 && HIST[h].top[0] === rank[0].v.id; h--) since = HIST[h].week;
   var today = new Date(), nowDay = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
   var weeksTop = since ? Math.floor((nowDay - day(since)) / (7 * 864e5)) + 1 : 1;
-  var sinceTxt = since ? new Date(day(since)).toLocaleDateString("it-IT", { day: "numeric", month: "long", timeZone: "UTC" }) : "";
   var move = function (id, pos) {
     if (!prevTop) return '<span class="move move--same" title="Prima settimana di classifica">=</span>';
     var was = prevTop.indexOf(id);
@@ -148,8 +147,7 @@
         '<img src="' + thumb(x.v.id, true) + '" data-id="' + esc(x.v.id) + '" alt="" loading="lazy" decoding="async">' +
         '<span class="fcard__rank">' + pad(k + 1, 2) + "</span>" +
         '<span class="fcard__trend">' + move(x.v.id, k) +
-          (k === 0 ? '<span class="fcard__streak">' + weeksTop + (weeksTop === 1 ? " settimana" : " settimane") + " al n.1" +
-            (sinceTxt && weeksTop > 1 ? "<small>dal " + esc(sinceTxt) + "</small>" : "") + "</span>" : "") +
+          (k === 0 ? '<span class="fcard__streak">' + weeksTop + (weeksTop === 1 ? " settimana" : " settimane") + " al n.1</span>" : "") +
         "</span>" +
         '<span class="fcard__text">' +
           '<span class="fcard__views">' + esc(fmtViews(viewsOf(x.v))) + " visualizzazioni</span>" +
@@ -184,39 +182,47 @@
   ARTISTS.forEach(function (a) { taken[a.number] = true; });
   var lockedNums = [];
   for (var n = 0; n < SLOTS; n++) if (!taken[n]) lockedNums.push(n);
-  var nLocked = Math.min(lockedNums.length, Math.floor(Math.random() * 3));
-  var picks = shuffle(ARTISTS.slice()).slice(0, 5 - nLocked).map(function (a) { return { a: a, n: a.number }; })
-    .concat(shuffle(lockedNums).slice(0, nLocked).map(function (n) { return { n: n }; }));
-  if (picks.length < 5) picks = picks.concat(shuffle(lockedNums.filter(function (n) { return !picks.some(function (p) { return p.n === n; }); })).slice(0, 5 - picks.length).map(function (n) { return { n: n }; }));
-  var crew = shuffle(picks).map(function (p) {
-    var a = p.a, n = p.n;
-    if (a) {
-      var img = a.spriteStatic || a.sprite;
-      return '<a class="ctile" href="' + artistLink(a) + '">' +
+  /* estrae 5 caselle e disegna la griglia; il tasto "Rimescola" la rigenera */
+  function rollCrew() {
+    var nLocked = Math.min(lockedNums.length, Math.floor(Math.random() * 3));
+    var picks = shuffle(ARTISTS.slice()).slice(0, 5 - nLocked).map(function (a) { return { a: a, n: a.number }; })
+      .concat(shuffle(lockedNums.slice()).slice(0, nLocked).map(function (n) { return { n: n }; }));
+    var crew = shuffle(picks).map(function (p, k) {
+      var a = p.a, n = p.n, d = ' style="--k:' + k + '"';
+      if (a) {
+        var img = a.spriteStatic || a.sprite;
+        return '<a class="ctile" href="' + artistLink(a) + '"' + d + ">" +
+          '<span class="ctile__num">' + pad(n) + "</span>" +
+          (img ? '<img src="' + esc(img) + '" data-anim="' + esc(a.sprite || "") + '" alt="" decoding="async">'
+               : (window.silhouetteSVG ? window.silhouetteSVG(n) : "")) +
+          '<span class="ctile__name">' + esc(a.name) + "</span></a>";
+      }
+      var teaser = (window.TEASERS || {})[n];
+      return '<div class="ctile ctile--locked" aria-hidden="true"' + d + ">" +
         '<span class="ctile__num">' + pad(n) + "</span>" +
-        (img ? '<img src="' + esc(img) + '" data-anim="' + esc(a.sprite || "") + '" alt="" loading="lazy" decoding="async">'
-             : (window.silhouetteSVG ? window.silhouetteSVG(n) : "")) +
-        '<span class="ctile__name">' + esc(a.name) + "</span></a>";
-    }
-    var teaser = (window.TEASERS || {})[n];
-    return '<div class="ctile ctile--locked" aria-hidden="true">' +
-      '<span class="ctile__num">' + pad(n) + "</span>" +
-      (teaser ? '<img class="ctile__teaser" src="' + esc(teaser) + '" alt="" loading="lazy" decoding="async">'
-              : (window.silhouetteSVG ? window.silhouetteSVG(n) : "")) +
-      '<span class="ctile__name">Soon</span></div>';
-  }).join("");
-  crew += '<a class="ctile ctile--all" href="artisti.html">' +
-    '<span class="ctile__allnum">' + SLOTS + "</span>" +
-    '<span class="ctile__alltext">Scoprili<br>tutti</span>' +
-    '<span class="ctile__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>';
-  $("crew").innerHTML = crew;
-  /* passando sopra, lo sprite si anima */
-  $("crew").querySelectorAll("img[data-anim]").forEach(function (im) {
-    if (!im.dataset.anim) return;
-    var still = im.src;
-    var box = im.closest(".ctile");
-    box.addEventListener("mouseenter", function () { im.src = im.dataset.anim; });
-    box.addEventListener("mouseleave", function () { im.src = still; });
+        (teaser ? '<img class="ctile__teaser" src="' + esc(teaser) + '" alt="" decoding="async">'
+                : (window.silhouetteSVG ? window.silhouetteSVG(n) : "")) +
+        '<span class="ctile__name">Soon</span></div>';
+    }).join("");
+    crew += '<a class="ctile ctile--all" href="artisti.html" style="--k:5">' +
+      '<img class="ctile__logo" src="assets/brand/logo.png" alt="" width="60" height="32">' +
+      '<span class="ctile__alltext">Scoprili<br>tutti</span>' +
+      '<span class="ctile__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>';
+    $("crew").innerHTML = crew;
+    /* passando sopra, lo sprite si anima */
+    $("crew").querySelectorAll("img[data-anim]").forEach(function (im) {
+      if (!im.dataset.anim) return;
+      var still = im.src;
+      var box = im.closest(".ctile");
+      box.addEventListener("mouseenter", function () { im.src = im.dataset.anim; });
+      box.addEventListener("mouseleave", function () { im.src = still; });
+    });
+  }
+  rollCrew();
+  $("reroll").addEventListener("click", function () {
+    var b = $("reroll");
+    b.classList.remove("is-spin"); void b.offsetWidth; b.classList.add("is-spin");
+    rollCrew();
   });
   $("homeProg").innerHTML = "<b>" + pad(ARTISTS.length, 2) + "</b><i>/" + SLOTS + "</i><small>sbloccati</small>";
 
