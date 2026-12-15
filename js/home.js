@@ -93,7 +93,7 @@
     return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric" }).replace(".", "");
   };
   var NEWS = (window.NEWS || []).slice().sort(function (x, y) { return String(y.date).localeCompare(String(x.date)); }).slice(0, 7);
-  $("news").innerHTML = NEWS.map(function (n, k) {
+  var newsCards = NEWS.map(function (n, k) {
     var a = bySlug[n.artist];
     var media = n.youtube
       ? '<button class="ncard__media" data-yt="' + esc(n.youtube) + '" aria-label="Guarda ' + esc(n.title) + '">'
@@ -110,7 +110,8 @@
           (a ? '<a href="' + artistLink(a) + '">' + esc(a.name) + "</a>" : "") +
           '<time datetime="' + esc(n.date) + '">' + esc(shortDate(n.date)) + "</time></div>" +
         '<h3 class="ncard__title">' + esc(n.title) + "</h3>" +
-        (n.text ? '<p class="ncard__text"><span>' + esc(n.text) + "</span></p>" : "") +
+        (n.text ? '<p class="ncard__text" id="nt' + k + '"><span>' + esc(n.text) + "</span></p>" : "") +
+        '<div class="ncard__actions">' +
         /* annuncio di un singolo o di un progetto: invito in evidenza a guardare il trailer */
         (n.trailer
           ? (n.youtube
@@ -118,16 +119,25 @@
               : '<a class="ncard__cta" href="' + esc(n.url) + '" target="_blank" rel="noopener">' + PLAY + "Guarda il trailer</a>")
           : '<a class="link ncard__src" href="' + esc(n.url) + '" target="_blank" rel="noopener">' +
               (/instagram\.com/.test(n.url) ? "Instagram" : "Guarda") + " " + ARROW + "</a>") +
+        /* notizie piccole: la descrizione si apre solo col tasto + */
+        (k >= 2 && n.text ? '<button class="ncard__more" type="button" aria-expanded="false" aria-controls="nt' + k + '" aria-label="Approfondisci"><span aria-hidden="true">+</span></button>' : "") +
+        "</div>" +
       "</div></article>";
-  }).join("");
+  });
+  /* le due più recenti grandi; le altre in colonna a lato (da telefono scorrono in orizzontale) */
+  $("news").innerHTML = newsCards.slice(0, 2).join("") +
+    (newsCards.length > 2 ? '<div class="news__side">' + newsCards.slice(2).join("") + "</div>" : "");
   if (!NEWS.length) $("notizie").hidden = true;
-  /* da telefono: un tocco sul testo apre e chiude la descrizione delle notizie in elenco */
+  /* tasto ▶ del trailer e tasto + per approfondire */
   $("news").addEventListener("click", function (e) {
     var cta = e.target.closest("[data-play]");
     if (cta) { cta.closest(".ncard").querySelector(".ncard__media").click(); return; }
-    var card = e.target.closest(".ncard:not(.ncard--lead)");
-    if (!card || e.target.closest("a, button") || matchMedia("(hover: hover)").matches) return;
-    card.classList.toggle("is-open");
+    var more = e.target.closest(".ncard__more");
+    if (!more) return;
+    var card = more.closest(".ncard"), open = !card.classList.contains("is-open");
+    card.classList.toggle("is-open", open);
+    more.setAttribute("aria-expanded", String(open));
+    more.setAttribute("aria-label", open ? "Chiudi" : "Approfondisci");
   });
 
   /* ---------- I più visti: classifica della settimana (js/ranking.js) ---------- */
@@ -153,13 +163,14 @@
       ? '<span class="move move--up" title="Sale di ' + d + '">▲ ' + d + "</span>"
       : '<span class="move move--down" title="Scende di ' + (-d) + '">▼ ' + (-d) + "</span>";
   };
+  var CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z" fill="currentColor"/></svg>';
   $("ranking").innerHTML = rank.map(function (x, k) {
     return '<article class="fcard' + (k < 1 ? " fcard--big" : "") + '">' +
       '<button class="fcard__media" data-id="' + esc(x.v.id) + '" aria-label="Guarda ' + esc(x.v.title) + '">' +
         '<img src="' + thumb(x.v.id, true) + '" data-id="' + esc(x.v.id) + '" alt="" loading="lazy" decoding="async">' +
         '<span class="fcard__rank">' + pad(k + 1, 2) + "</span>" +
         '<span class="fcard__trend">' + move(x.v.id, k) +
-          (k === 0 ? '<span class="fcard__streak">' + weeksTop + (weeksTop === 1 ? " settimana" : " settimane") + " al n.1</span>" : "") +
+          (k === 0 ? '<span class="fcard__streak">' + CROWN + "<b>" + weeksTop + "</b>" + (weeksTop === 1 ? "settimana" : "settimane") + " al n.1</span>" : "") +
         "</span>" +
         '<span class="fcard__text">' +
           '<span class="fcard__views">' + esc(fmtViews(viewsOf(x.v))) + " visualizzazioni</span>" +
@@ -203,11 +214,26 @@
   var lockedNums = [];
   for (var n = 0; n < SLOTS; n++) if (!taken[n]) lockedNums.push(n);
   /* estrae 5 caselle e disegna la griglia; il tasto "Rimescola" la rigenera */
-  function rollCrew() {
-    var nLocked = Math.min(lockedNums.length, Math.floor(Math.random() * 3));
-    var picks = shuffle(ARTISTS.slice()).slice(0, 5 - nLocked).map(function (a) { return { a: a, n: a.number }; })
-      .concat(shuffle(lockedNums.slice()).slice(0, nLocked).map(function (n) { return { n: n }; }));
-    var crew = shuffle(picks).map(function (p, k) {
+  /* tornando indietro alla home (es. dopo aver aperto un artista) si ritrovano le stesse 5 caselle */
+  var nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || {};
+  var isBack = nav.type === "back_forward";
+  if (isBack) document.documentElement.classList.add("is-back");
+  function rollCrew(keep) {
+    var picks;
+    if (keep) {
+      picks = keep.map(function (n) {
+        var a = ARTISTS.filter(function (x) { return x.number === n; })[0];
+        return a ? { a: a, n: n } : (lockedNums.indexOf(n) > -1 ? { n: n } : null);
+      }).filter(Boolean);
+      if (picks.length !== 5) picks = null;
+    }
+    if (!picks) {
+      var nLocked = Math.min(lockedNums.length, Math.floor(Math.random() * 3));
+      picks = shuffle(shuffle(ARTISTS.slice()).slice(0, 5 - nLocked).map(function (a) { return { a: a, n: a.number }; })
+        .concat(shuffle(lockedNums.slice()).slice(0, nLocked).map(function (n) { return { n: n }; })));
+    }
+    try { sessionStorage.setItem("crew", JSON.stringify(picks.map(function (p) { return p.n; }))); } catch (e) {}
+    var crew = picks.map(function (p, k) {
       var a = p.a, n = p.n, d = ' style="--k:' + k + '"';
       if (a) {
         var img = a.spriteStatic || a.sprite;
@@ -233,16 +259,26 @@
     $("crew").querySelectorAll(".ctile--locked").forEach(function (t, j) {
       t.style.setProperty("--d", (j * 2.3 + Math.random() * 3).toFixed(1) + "s");
     });
-    /* passando sopra, lo sprite si anima */
+    /* passando sopra col mouse, lo sprite si anima (da telefono no: al ritorno resterebbe "appeso") */
+    if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     $("crew").querySelectorAll("img[data-anim]").forEach(function (im) {
       if (!im.dataset.anim) return;
-      var still = im.src;
+      var still = im.getAttribute("src");
+      im.dataset.still = still;
       var box = im.closest(".ctile");
       box.addEventListener("mouseenter", function () { im.src = im.dataset.anim; });
       box.addEventListener("mouseleave", function () { im.src = still; });
     });
   }
-  rollCrew();
+  var saved = null;
+  try { saved = isBack && JSON.parse(sessionStorage.getItem("crew") || "null"); } catch (e) {}
+  rollCrew(saved || null);
+  /* tornando indietro alla home (cache del browser): sprite di nuovo fermi e visibili, animazioni d'ingresso già finite */
+  addEventListener("pageshow", function (e) {
+    if (!e.persisted) return;
+    $("crew").querySelectorAll("img[data-still]").forEach(function (im) { im.src = im.dataset.still; });
+    document.documentElement.classList.add("is-back");
+  });
   /* il numero e la scritta delle caselle bloccate "saltano": col mouse sopra o per 3 secondi al tocco */
   (function () {
     var still = matchMedia("(prefers-reduced-motion: reduce)");

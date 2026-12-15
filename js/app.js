@@ -320,7 +320,9 @@
   if (fromHome) document.body.classList.add("from-home");
   function closeSheet() {
     if (fromHome) {
-      /* torna al punto della home da cui sei partito; se manca, alla home */
+      /* torna al punto della home da cui sei partito; se manca, alla home.
+         Nel frattempo la pagina resta nascosta, così la griglia artisti non si vede di passaggio */
+      document.body.classList.add("is-leaving");
       var ref = document.referrer, home = location.origin + location.pathname.replace(/artisti\.html$/, "");
       if (ref && ref.split("#")[0].replace(/index\.html$/, "") === home && history.length > 1) history.back();
       else location.href = "./";
@@ -330,6 +332,12 @@
     if ($("cVideoList").querySelector("iframe")) renderCard(ARTISTS[current]); // ferma il video
   }
   $("cardClose").addEventListener("click", closeSheet);
+  /* tornando avanti su questa pagina dalla cronologia, la scheda riappare normale */
+  addEventListener("pageshow", function (e) {
+    if (!e.persisted) return;
+    document.body.classList.remove("is-leaving");
+    $("card").style.transition = ""; $("card").style.transform = "";
+  });
 
   /* Gesti da telefono sulla scheda:
      - trascinare giù (dalla cima) chiude la scheda e torna alla griglia
@@ -368,7 +376,7 @@
         if (dy > 120 || (fast && dy > 50)) {
           card.style.transition = "transform .3s var(--ease)";
           card.style.transform = "translateY(100%)";
-          setTimeout(function () { closeSheet(); reset(card); }, 300);
+          setTimeout(function () { closeSheet(); if (!fromHome) reset(card); }, 300);
         } else {
           card.style.transition = "transform .3s var(--ease)"; card.style.transform = "";
           setTimeout(function () { reset(card); }, 300);

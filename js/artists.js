@@ -372,6 +372,7 @@ window.ARTISTS = [
           ["Foto", "Gregorio Alessandrini"],
           ["Styling", "Omar Mansour"],
           ["Location", "September Park"],
+          ["Producer", "Nicolò Marcato, Alessandro Facca"],
           ["Produzione", "NRM, LedByTM"]
         ]
       },
