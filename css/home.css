@@ -92,11 +92,13 @@
 
 /* ---------- I più visti ---------- */
 /* classifica: 01 e 02 grandi, 03-05 sotto in tre colonne */
-.ranking { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); padding: 24px var(--side) 0; }
-.fcard { grid-column: span 2; min-width: 0; }
-.fcard--big { grid-column: span 3; }
-.fcard__media { aspect-ratio: 4 / 3; text-align: left; }
-.fcard--big .fcard__media { aspect-ratio: 1 / 1; }
+/* il n.1 grande a sinistra, dal 2 al 5 in una griglia 2x2 a destra */
+.ranking { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); padding: 24px var(--side) 0; }
+.fcard { min-width: 0; }
+.fcard--big { grid-row: span 2; display: flex; }
+.fcard__media { aspect-ratio: 16 / 10; text-align: left; }
+.fcard--big .fcard__media { aspect-ratio: auto; height: 100%; }
+.fcard--big .fcard__media img { position: absolute; inset: 0; }
 .fcard__media img.is-lb { scale: 1.34; }
 .fcard__media::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -104,7 +106,7 @@
 }
 .fcard__rank {
   position: absolute; left: clamp(18px, 2.4vw, 32px); top: clamp(14px, 2vw, 24px); z-index: 1;
-  font-size: clamp(56px, 8vw, 120px); font-weight: 900; line-height: .8; letter-spacing: -.06em; color: var(--white);
+  font-size: clamp(44px, 5.6vw, 84px); font-weight: 900; line-height: .8; letter-spacing: -.06em; color: var(--white);
 }
 .fcard__text {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
@@ -143,9 +145,9 @@
   display: inline-block; padding: 6px 10px; border-radius: 999px; background: var(--orange); color: var(--white);
   font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; line-height: 1;
 }
-.fcard__title { margin-top: 10px; font-size: clamp(28px, 3.4vw, 52px); font-weight: 900; text-transform: uppercase; line-height: .9; letter-spacing: -.04em; }
+.fcard__title { margin-top: 10px; font-size: clamp(24px, 2.6vw, 40px); font-weight: 900; text-transform: uppercase; line-height: .9; letter-spacing: -.04em; }
 .fcard__artist { margin-top: 8px; font-size: 16px; font-weight: 600; }
-.fcard__play { display: inline-flex; align-items: center; gap: 9px; margin-top: 18px; font-size: 15px; font-weight: 800; transition: color .2s; }
+.fcard__play { display: inline-flex; align-items: center; gap: 9px; margin-top: 12px; font-size: 15px; font-weight: 800; transition: color .2s; }
 .fcard__play svg { width: 12px; height: 12px; }
 .fcard__media:hover .fcard__play { color: var(--orange); }
 
@@ -209,7 +211,7 @@
   column-gap: clamp(24px, 3.5vw, 56px); padding: 24px var(--side) 0;
 }
 .ncard { min-width: 0; }
-.ncard--lead { grid-row: 1 / span 6; }
+.ncard--lead { grid-row: 1 / span 6; align-self: start; }
 .ncard:not(.ncard--lead) {
   display: grid; grid-template-columns: clamp(84px, 6.6vw, 104px) minmax(0, 1fr); gap: 16px; align-items: center;
   padding: 12px 0; border-bottom: var(--line);
@@ -245,7 +247,23 @@
 .ncard--lead .ncard__title { margin-top: 10px; font-size: clamp(24px, 2.4vw, 34px); font-weight: 900; line-height: 1.02; letter-spacing: -.03em; }
 .ncard__text { margin: 10px 0 0; font-size: 15px; line-height: 1.45; max-width: 52ch; }
 .ncard__src { margin-top: 6px; font-size: 14px; font-weight: 700; }
-.ncard:not(.ncard--lead) .ncard__text, .ncard:not(.ncard--lead) .ncard__src { display: none; }
+.ncard:not(.ncard--lead) .ncard__src { display: none; }
+/* notizie secondarie: al passaggio del cursore si ingrandiscono e mostrano la descrizione */
+.ncard:not(.ncard--lead) .ncard__text {
+  display: grid; grid-template-rows: 0fr; margin: 0; opacity: 0; font-size: 14px; line-height: 1.4;
+  transition: grid-template-rows .35s var(--ease), opacity .25s, margin .35s var(--ease);
+}
+.ncard:not(.ncard--lead) .ncard__text > span { overflow: hidden; }
+.ncard:not(.ncard--lead) { transition: grid-template-columns .35s var(--ease), padding .35s var(--ease); }
+.ncard:not(.ncard--lead) .ncard__title { transition: font-size .35s var(--ease), color .2s; }
+@media (hover: hover) {
+  .ncard:not(.ncard--lead):hover, .ncard:not(.ncard--lead):focus-within {
+    grid-template-columns: clamp(120px, 9.4vw, 148px) minmax(0, 1fr); padding-top: 16px; padding-bottom: 16px;
+  }
+  .ncard:not(.ncard--lead):nth-child(2):hover { padding-top: 4px; }
+  .ncard:not(.ncard--lead):hover .ncard__title, .ncard:not(.ncard--lead):focus-within .ncard__title { font-size: 19px; }
+  .ncard:not(.ncard--lead):hover .ncard__text, .ncard:not(.ncard--lead):focus-within .ncard__text { grid-template-rows: 1fr; opacity: 1; margin-top: 6px; }
+}
 
 /* ---------- Dietro le quinte ---------- */
 .rail--reels { grid-auto-columns: clamp(170px, 16vw, 240px); }
@@ -294,14 +312,19 @@
   .rail { grid-auto-columns: 78%; }
   .ranking { grid-template-columns: 1fr 1fr; gap: 12px; }
   .fcard, .fcard--big { grid-column: span 1; }
-  .fcard--big:first-child { grid-column: 1 / -1; }
-  .fcard--big:first-child .fcard__media { aspect-ratio: 4 / 5; }
-  .fcard__media, .fcard--big .fcard__media { aspect-ratio: 3 / 4; }
-  .fcard:not(:first-child) .fcard__rank { font-size: 44px; }
-  .fcard:not(:first-child) .fcard__title { font-size: 18px; margin-top: 6px; }
-  .fcard:not(:first-child) .fcard__views { font-size: 9px; letter-spacing: .06em; padding: 5px 7px; }
+  .fcard--big:first-child { grid-column: 1 / -1; grid-row: auto; display: block; }
+  .fcard--big .fcard__media { height: auto; }
+  .fcard--big .fcard__media img { position: static; }
+  .fcard--big:first-child .fcard__media { aspect-ratio: 4 / 3; }
+  .fcard__media, .fcard--big .fcard__media { aspect-ratio: 1 / 1; }
+  .fcard__views { white-space: nowrap; }
+  .fcard--big .fcard__rank { font-size: 52px; }
+  .fcard--big .fcard__title { font-size: 26px; }
+  .fcard:not(:first-child) .fcard__rank { font-size: 30px; }
+  .fcard:not(:first-child) .fcard__title { font-size: 15px; margin-top: 6px; }
+  .fcard:not(:first-child) .fcard__views { font-size: 8px; letter-spacing: .04em; padding: 4px 6px; }
   .fcard:not(:first-child) .fcard__artist { font-size: 13px; margin-top: 4px; }
-  .fcard:not(:first-child) .fcard__text { padding: 14px; }
+  .fcard:not(:first-child) .fcard__text { padding: 12px; }
   .fcard:not(:first-child) .fcard__trend { right: 10px; top: 12px; }
   .fcard:not(:first-child) .fcard__play { display: none; }
   .crew { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }

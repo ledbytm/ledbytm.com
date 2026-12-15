@@ -76,7 +76,7 @@
   });
 
   /* ---------- Ultime uscite (carosello) ---------- */
-  var latest = ALL.slice(1, 6);
+  var latest = ALL.slice(1, 7);
   $("rail").innerHTML = latest.map(function (x) {
     return '<article class="rcard">' +
       '<button class="rcard__thumb" data-id="' + esc(x.v.id) + '" aria-label="Guarda ' + esc(x.v.title) + '">' +
@@ -111,7 +111,7 @@
           (a ? '<a href="' + artistLink(a) + '">' + esc(a.name) + "</a>" : "") +
           '<time datetime="' + esc(n.date) + '">' + esc(shortDate(n.date)) + "</time></div>" +
         '<h3 class="ncard__title">' + esc(n.title) + "</h3>" +
-        (n.text ? '<p class="ncard__text">' + esc(n.text) + "</p>" : "") +
+        (n.text ? '<p class="ncard__text"><span>' + esc(n.text) + "</span></p>" : "") +
         '<a class="link ncard__src" href="' + esc(n.url) + '" target="_blank" rel="noopener">' +
           (/instagram\.com/.test(n.url) ? "Instagram" : "Guarda") + " " + ARROW + "</a>" +
       "</div></article>";
@@ -142,7 +142,7 @@
       : '<span class="move move--down" title="Scende di ' + (-d) + '">▼ ' + (-d) + "</span>";
   };
   $("ranking").innerHTML = rank.map(function (x, k) {
-    return '<article class="fcard' + (k < 2 ? " fcard--big" : "") + '">' +
+    return '<article class="fcard' + (k < 1 ? " fcard--big" : "") + '">' +
       '<button class="fcard__media" data-id="' + esc(x.v.id) + '" aria-label="Guarda ' + esc(x.v.title) + '">' +
         '<img src="' + thumb(x.v.id, true) + '" data-id="' + esc(x.v.id) + '" alt="" loading="lazy" decoding="async">' +
         '<span class="fcard__rank">' + pad(k + 1, 2) + "</span>" +
