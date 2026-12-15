@@ -3,118 +3,125 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>LedByTM — Archivio video</title>
-  <meta name="description" content="LedByTM: l'archivio dei videoclip. Scegli un artista e guarda i video.">
+  <title>LEDBYTM — Sito ufficiale</title>
+  <meta name="description" content="Il sito ufficiale di LedByTM: videoclip, notizie e artisti. Director Marco Trentin.">
   <meta name="theme-color" content="#000000">
-  <meta property="og:title" content="LedByTM — Archivio video">
-  <meta property="og:description" content="L'archivio dei videoclip.">
+  <meta property="og:site_name" content="LEDBYTM">
+  <meta property="og:title" content="LEDBYTM — Sito ufficiale">
+  <meta property="og:description" content="Videoclip, notizie e artisti. Director Marco Trentin.">
   <meta property="og:image" content="assets/brand/logo.png">
   <link rel="icon" type="image/png" href="assets/brand/favicon.png">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/home.css">
+  <script>
+    /* i vecchi link ledbytm.com/#artista portano alla scheda nella pagina artisti */
+    if (/^#[a-z0-9-]+$/.test(location.hash) && !/^#(uscite|notizie|classifica|bts)$/.test(location.hash)) location.replace("artisti.html" + location.hash);
+  </script>
 </head>
-<body>
+<body class="home">
   <header class="nav">
     <a class="brand" href="./" aria-label="LedByTM home">
       <img src="assets/brand/logo.png" alt="" width="60" height="32">
       <span class="brand__name">LEDBYTM</span>
     </a>
-    <dl class="stats" id="stats"></dl>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#uscite">Uscite</a>
+      <a href="#notizie">Notizie</a>
+      <a href="artisti.html">Artisti</a>
+    </nav>
   </header>
 
-  <main class="layout">
-    <!-- SCHEDA ARTISTA -->
-    <section class="card" id="card" aria-live="polite" aria-label="Scheda artista">
-      <button class="card__close" id="cardClose" aria-label="Chiudi scheda">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-      </button>
+  <main>
+    <!-- ULTIMA USCITA: a tutto schermo -->
+    <section class="hero-home" id="heroHome" aria-label="Ultima uscita"></section>
 
-      <div class="card__empty" id="cardEmpty">
-        <p>Scegli un artista.</p>
+    <!-- ULTIME USCITE -->
+    <section class="band" id="uscite" aria-labelledby="usciteTitle">
+      <div class="band__head">
+        <h2 class="band__title" id="usciteTitle">Ultime uscite</h2>
+        <div class="band__tools">
+          <a class="link" href="artisti.html">Tutti i video <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 9l6-6M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+          <span class="rail-nav">
+            <button class="arrow" data-rail="rail" data-dir="-1" aria-label="Indietro"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="arrow" data-rail="rail" data-dir="1" aria-label="Avanti"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </span>
+        </div>
       </div>
-
-      <article class="card__inner" id="cardInner" hidden>
-        <!-- versione compatta che resta in alto mentre scorri i video -->
-        <div class="mini" id="mini">
-          <div class="mini__bar">
-            <div class="mini__stage">
-              <img class="mini__sprite" id="mSprite" alt="">
-              <div class="mini__sprite mini__ghost" id="mGhost" hidden></div>
-            </div>
-            <span class="mini__num" id="mNum">000</span>
-            <span class="mini__name" id="mName"></span>
-            <button class="mini__cry" id="mCry" aria-label="Riproduci il suono" title="Riproduci il suono" hidden>
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            </button>
-          </div>
-        </div>
-        <div class="hero" id="hero">
-          <div class="stage">
-            <span class="stage__num" id="cNum" aria-hidden="true">000</span>
-            <div class="stage__floor" aria-hidden="true"></div>
-            <img class="sprite" id="cSprite" alt="" width="256" height="288">
-            <div class="sprite sprite--ghost" id="cGhost" aria-hidden="true" hidden></div>
-            <span class="stage__nav">
-                <button class="arrow" id="prevBtn" aria-label="Artista precedente">
-                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </button>
-                <button class="arrow" id="nextBtn" aria-label="Artista successivo">
-                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </button>
-              </span>
-            <button class="cry-btn" id="cryBtn" aria-label="Riproduci il suono" title="Riproduci il suono" hidden>
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            </button>
-          </div>
-
-          <div class="id">
-            <div class="id__eyebrow">
-              <span id="cVideos"></span>
-              <span class="dot" aria-hidden="true"></span>
-              <span id="cViews"></span>
-            </div>
-            <h1 class="id__name" id="cName"></h1>
-            <p class="id__desc" id="cDesc"></p>
-            <a class="id__handle" id="cHandle" target="_blank" rel="noopener"></a>
-
-            <div class="id__actions">
-              <a class="link" id="cChannel" target="_blank" rel="noopener">YouTube <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 9l6-6M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
-            </div>
-          </div>
-        </div>
-
-        <div class="videos-head">
-          <h2>Video <span id="cVideoCount"></span></h2>
-          <div class="vsort" id="vSort" role="group" aria-label="Ordina i video">
-            <button data-sort="new" aria-pressed="true">Più recenti</button>
-            <button data-sort="old" aria-pressed="false">Meno recenti</button>
-            <button data-sort="top" aria-pressed="false">Più popolari</button>
-          </div>
-        </div>
-        <div class="videos" id="cVideoList"></div>
-      </article>
+      <div class="rail" id="rail"></div>
     </section>
 
-    <!-- ARCHIVIO -->
-    <aside class="dex" aria-label="Archivio artisti">
-      <div class="dex__head">
-        <h2>Artisti <span class="prog" id="progText"></span></h2>
+    <!-- NOTIZIE -->
+    <section class="band" id="notizie" aria-labelledby="newsTitle">
+      <div class="band__head">
+        <h2 class="band__title" id="newsTitle">Notizie</h2>
       </div>
-      <div class="progress" id="progBar" aria-hidden="true"></div>
-      <div class="dex__bar">
-        <label class="search">
-          <span class="visually-hidden">Cerca artista</span>
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <input id="search" type="search" placeholder="Cerca" autocomplete="off">
-        </label>
-        <button class="link" id="randomBtn" title="Artista casuale"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 7h3.5c4 0 6 10 10 10H21M3 17h3.5c1.6 0 2.8-1.6 3.9-3.6M13.6 9.6C14.7 8.1 15.6 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Casuale</button>
+      <div class="news" id="news"></div>
+    </section>
+
+    <!-- I PIÙ VISTI: classifica della settimana -->
+    <section class="band" id="classifica" aria-labelledby="topTitle">
+      <div class="band__head">
+        <h2 class="band__title" id="topTitle">I più visti</h2>
+        <span class="band__note" id="rankNote"></span>
       </div>
-      <ul class="grid" id="grid" role="listbox" aria-label="Artisti"></ul>
-    </aside>
+      <div class="ranking" id="ranking"></div>
+    </section>
+
+    <!-- ARTISTI: 5 a caso a ogni visita -->
+    <section class="band" aria-labelledby="artTitle">
+      <div class="band__head">
+        <h2 class="band__title" id="artTitle">Artisti <span class="prog" id="homeProg"></span></h2>
+      </div>
+      <div class="crew" id="crew"></div>
+    </section>
+
+    <!-- DIETRO LE QUINTE + SOCIAL -->
+    <section class="band" id="bts" aria-labelledby="btsTitle">
+      <div class="band__head">
+        <h2 class="band__title" id="btsTitle">Dietro le quinte</h2>
+      </div>
+      <div class="rail rail--reels" id="reels"></div>
+      <div class="follow">
+        <a class="follow__item" href="https://www.instagram.com/ledbytm/" target="_blank" rel="noopener">
+          <span class="follow__k">Instagram</span><span class="follow__v">@ledbytm</span>
+          <span class="follow__d">Reel e backstage dai set</span>
+        </a>
+        <a class="follow__item" href="https://www.tiktok.com/@ledbytm" target="_blank" rel="noopener">
+          <span class="follow__k">TikTok</span><span class="follow__v">@ledbytm</span>
+          <span class="follow__d">I video BTS in verticale</span>
+        </a>
+        <a class="follow__item follow__item--play" href="https://open.spotify.com/playlist/77IZFxikH0IqnUpM5x17wp" target="_blank" rel="noopener">
+          <img src="assets/brand/playlist.jpg" alt="" width="300" height="300" loading="lazy">
+          <span class="follow__k">Playlist Spotify</span><span class="follow__v">2026 ™</span>
+          <span class="follow__d">Tutti i pezzi dei nostri video</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- NUMERI -->
+    <section class="numbers" id="numbers" aria-label="Numeri"></section>
+
   </main>
+
+  <footer class="foot">
+    <span class="foot__brand"><img src="assets/brand/logo.png" alt="" width="40" height="22"> LEDBYTM</span>
+    <nav class="foot__links" aria-label="Sezioni">
+      <a href="#uscite">Uscite</a>
+      <a href="#notizie">Notizie</a>
+      <a href="artisti.html">Artisti</a>
+      <a href="https://www.instagram.com/ledbytm/" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://www.tiktok.com/@ledbytm" target="_blank" rel="noopener">TikTok</a>
+      <a href="https://open.spotify.com/playlist/77IZFxikH0IqnUpM5x17wp" target="_blank" rel="noopener">Spotify</a>
+    </nav>
+    <span class="foot__note" id="footNote"></span>
+  </footer>
 
   <script src="js/artists.js"></script>
   <script src="js/views.js"></script>
+  <script src="js/ranking.js"></script>
+  <script src="js/news.js"></script>
+  <script src="js/bts.js"></script>
   <script src="js/silhouettes.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/home.js"></script>
 </body>
 </html>

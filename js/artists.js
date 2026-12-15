@@ -2,7 +2,7 @@
   ARCHIVIO ARTISTI
   Per aggiungere un artista copia un blocco { ... } e modificalo.
   - number: posizione nella griglia (0, 1, 2 ...)
-  - slug: nome per l'URL (minuscole, trattini) -> ledbytm.com/#slug
+  - slug: nome per l'URL (minuscole, trattini) -> ledbytm.com/artisti.html#slug
   - sprite / spriteStatic: GIF animata e PNG statico in assets/artists/<slug>/
     (se mancano si vede la sagoma bianca)
   - cry (facoltativo): breve suono .mp3 o .m4a che parte quando si clicca l'artista

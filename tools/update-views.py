@@ -20,3 +20,25 @@ out = ("/* Visualizzazioni YouTube per video. Generato da tools/update-views.py,
     json.dumps(datetime.date.today().isoformat()), json.dumps(views, indent=2))
 (root / "js/views.js").write_text(out)
 print("Totale:", sum(views.values()))
+
+# Classifica settimanale "I più visti" (js/ranking.js): una fotografia a settimana dei 10 video più visti.
+# Se l'ultima fotografia ha meno di 7 giorni viene aggiornata, altrimenti se ne aggiunge una nuova:
+# così la home confronta sempre la settimana in corso con quella prima.
+rank_file = root / "js/ranking.js"
+history = []
+if rank_file.exists():
+    m = re.search(r"window\.RANKING\s*=\s*(\[.*\]);", rank_file.read_text(), re.S)
+    if m:
+        history = json.loads(m.group(1))
+today = datetime.date.today()
+top = [vid for vid, _ in sorted(views.items(), key=lambda kv: -kv[1])[:10]]
+snap = {"week": today.isoformat(), "top": top}
+if history and (today - datetime.date.fromisoformat(history[-1]["week"])).days < 7:
+    snap["week"] = history[-1]["week"]
+    history[-1] = snap
+else:
+    history.append(snap)
+history = history[-52:]
+rank_file.write_text("/* Classifica settimanale dei video più visti. Generato da tools/update-views.py, non modificare a mano. */\n"
+                     "window.RANKING = " + json.dumps(history, indent=2) + ";\n")
+print("Classifica:", ", ".join(top[:5]))

@@ -1,0 +1,247 @@
+/* LedByTM — Home: ultima uscita, ultime uscite, i più visti, artisti, numeri.
+   Legge gli stessi dati dell'archivio (js/artists.js, js/views.js). */
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+  var pad = function (n, k) { return String(n).padStart(k || 3, "0"); };
+  var fmtDate = function (d) {
+    if (!d) return "";
+    var p = d.split("-");
+    return new Date(+p[0], (+p[1] || 1) - 1, +p[2] || 1).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
+  };
+  var VIEWS = window.VIEWS || {};
+  var viewsOf = function (v) { return VIEWS[v.id] || 0; };
+  var compact = new Intl.NumberFormat("it-IT", { notation: "compact", maximumFractionDigits: 1 });
+  var fmtViews = function (n) { return compact.format(n); };
+
+  var ARTISTS = (window.ARTISTS || []).slice().sort(function (a, b) { return a.number - b.number; });
+  var SLOTS = Math.max(window.DEX_SLOTS || 0, ARTISTS.reduce(function (m, a) { return Math.max(m, a.number + 1); }, 0));
+
+  /* tutti i video, dal più recente */
+  var ALL = [];
+  ARTISTS.forEach(function (a) { (a.videos || []).forEach(function (v) { ALL.push({ v: v, a: a }); }); });
+  ALL.sort(function (x, y) { return String(y.v.date || "").localeCompare(String(x.v.date || "")); });
+  if (!ALL.length) return;
+
+  var dirOf = function (v) {
+    return (v.credits || []).filter(function (c) { return /^(director|regia)$/i.test(c[0]); }).map(function (c) { return c[1]; }).join(", ");
+  };
+  var artistLink = function (a) { return "artisti.html#" + encodeURIComponent(a.slug); };
+  var meta = function (v) {
+    return [v.date ? "<span>" + esc(fmtDate(v.date)) + "</span>" : "",
+      viewsOf(v) ? "<b>" + esc(fmtViews(viewsOf(v))) + " visualizzazioni</b>" : ""].filter(Boolean).join('<i aria-hidden="true">•</i>');
+  };
+  var thumb = function (id, big) { return "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/" + (big ? "maxresdefault" : "hqdefault") + ".jpg"; };
+  var player = function (v) {
+    return '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.id) + '?autoplay=1&rel=0&playsinline=1" title="' + esc(v.title) +
+      '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+  };
+  var PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>';
+  var ARROW = '<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 9l6-6M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+
+  /* maxresdefault non esiste per tutti i video: YouTube risponde con un'immagine 120×90, allora si torna a hqdefault */
+  function fallbackThumbs(root) {
+    root.querySelectorAll("img[data-id]").forEach(function (img) {
+      /* hqdefault ha bande nere sopra e sotto: la classe is-lb le taglia */
+      var small = function () { img.src = thumb(img.dataset.id, false); img.classList.add("is-lb"); img.removeAttribute("data-id"); };
+      var fix = function () { if (img.naturalWidth && img.naturalWidth <= 120) small(); };
+      if (img.complete) fix(); else img.addEventListener("load", fix, { once: true });
+      img.addEventListener("error", small, { once: true });
+    });
+  }
+
+  /* ---------- Ultima uscita, a tutto schermo ---------- */
+  var top = ALL[0];
+  $("heroHome").innerHTML =
+    '<div class="hero-home__media"><img src="' + thumb(top.v.id, true) + '" data-id="' + esc(top.v.id) + '" alt="" fetchpriority="high"></div>' +
+    '<div class="hero-home__text">' +
+      '<span class="hero-home__eyebrow">Ultima uscita <i aria-hidden="true">•</i> <a href="' + artistLink(top.a) + '">' + esc(top.a.name) + "</a></span>" +
+      '<h1 class="hero-home__title">' + esc(top.v.title) + "</h1>" +
+      (top.v.music ? '<p class="hero-home__music">' + esc(top.v.music) + (dirOf(top.v) ? " <i aria-hidden=\"true\">•</i> Director " + esc(dirOf(top.v)) : "") + "</p>" : "") +
+      '<div class="hero-home__actions">' +
+        '<button class="hero-home__play" id="heroPlay">' + PLAY + "Guarda</button>" +
+        '<a class="link" href="' + artistLink(top.a) + '">Scheda artista ' + ARROW + "</a>" +
+      "</div>" +
+    "</div>";
+  fallbackThumbs($("heroHome"));
+  $("heroPlay").addEventListener("click", function () {
+    var hero = $("heroHome");
+    hero.classList.add("is-playing");
+    hero.querySelector(".hero-home__media").innerHTML = player(top.v);
+  });
+
+  /* ---------- Ultime uscite (carosello) ---------- */
+  var latest = ALL.slice(1, 6);
+  $("rail").innerHTML = latest.map(function (x) {
+    return '<article class="rcard">' +
+      '<button class="rcard__thumb" data-id="' + esc(x.v.id) + '" aria-label="Guarda ' + esc(x.v.title) + '">' +
+        '<img src="' + thumb(x.v.id, false) + '" alt="" loading="lazy" decoding="async">' +
+        '<span class="vcard__play">' + PLAY + "Guarda</span></button>" +
+      '<div class="rcard__title">' + esc(x.v.title) + "</div>" +
+      '<a class="rcard__artist" href="' + artistLink(x.a) + '">' + esc(x.a.name) + "</a>" +
+      '<div class="vcard__meta">' + meta(x.v) + "</div>" +
+      "</article>";
+  }).join("");
+
+  /* ---------- Notizie (js/news.js): le 7 più recenti, 1 grande + 6 ---------- */
+  var bySlug = {};
+  ARTISTS.forEach(function (a) { bySlug[a.slug] = a; });
+  var shortDate = function (d) {
+    var p = d.split("-");
+    return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric" }).replace(".", "");
+  };
+  var NEWS = (window.NEWS || []).slice().sort(function (x, y) { return String(y.date).localeCompare(String(x.date)); }).slice(0, 7);
+  $("news").innerHTML = NEWS.map(function (n, k) {
+    var a = bySlug[n.artist];
+    var media = n.youtube
+      ? '<button class="ncard__media" data-yt="' + esc(n.youtube) + '" aria-label="Guarda ' + esc(n.title) + '">'
+      : '<a class="ncard__media" href="' + esc(n.url) + '" target="_blank" rel="noopener" aria-label="' + esc(n.title) + ' su Instagram">';
+    return '<article class="ncard' + (k === 0 ? " ncard--lead" : "") + '">' +
+      media +
+        '<img src="' + esc(n.image) + '" alt="" loading="lazy" decoding="async">' +
+        '<span class="ncard__play" aria-hidden="true">' + PLAY + "</span>" +
+      (n.youtube ? "</button>" : "</a>") +
+      '<div class="ncard__body">' +
+        '<div class="ncard__kicker"><b>' + esc(n.tag || "News") + "</b>" +
+          (a ? '<a href="' + artistLink(a) + '">' + esc(a.name) + "</a>" : "") +
+          '<time datetime="' + esc(n.date) + '">' + esc(shortDate(n.date)) + "</time></div>" +
+        '<h3 class="ncard__title">' + esc(n.title) + "</h3>" +
+        (n.text ? '<p class="ncard__text">' + esc(n.text) + "</p>" : "") +
+        '<a class="link ncard__src" href="' + esc(n.url) + '" target="_blank" rel="noopener">' +
+          (/instagram\.com/.test(n.url) ? "Instagram" : "Guarda") + " " + ARROW + "</a>" +
+      "</div></article>";
+  }).join("");
+  if (!NEWS.length) $("notizie").hidden = true;
+
+  /* ---------- I più visti: classifica della settimana (js/ranking.js) ---------- */
+  var HIST = window.RANKING || [];
+  var rank = ALL.slice().sort(function (x, y) { return viewsOf(y.v) - viewsOf(x.v); }).slice(0, 5);
+  var prevTop = HIST.length > 1 ? HIST[HIST.length - 2].top.slice(0, 5) : null;
+  /* da quante settimane il n.1 è in cima */
+  var weeksTop = 0;
+  for (var h = HIST.length - 1; h >= 0 && HIST[h].top[0] === rank[0].v.id; h--) weeksTop++;
+  weeksTop = Math.max(weeksTop, 1);
+  var move = function (id, pos) {
+    if (!prevTop) return '<span class="move move--same" title="Prima settimana di classifica">=</span>';
+    var was = prevTop.indexOf(id);
+    if (was < 0) return '<span class="move move--new">New</span>';
+    var d = was - pos;
+    if (!d) return '<span class="move move--same" title="Posizione invariata">=</span>';
+    return d > 0
+      ? '<span class="move move--up" title="Sale di ' + d + '">▲ ' + d + "</span>"
+      : '<span class="move move--down" title="Scende di ' + (-d) + '">▼ ' + (-d) + "</span>";
+  };
+  $("ranking").innerHTML = rank.map(function (x, k) {
+    return '<article class="fcard' + (k < 2 ? " fcard--big" : "") + '">' +
+      '<button class="fcard__media" data-id="' + esc(x.v.id) + '" aria-label="Guarda ' + esc(x.v.title) + '">' +
+        '<img src="' + thumb(x.v.id, true) + '" data-id="' + esc(x.v.id) + '" alt="" loading="lazy" decoding="async">' +
+        '<span class="fcard__rank">' + pad(k + 1, 2) + "</span>" +
+        '<span class="fcard__trend">' + move(x.v.id, k) +
+          (k === 0 ? '<span class="fcard__streak">' + weeksTop + (weeksTop === 1 ? " settimana" : " settimane") + " al n.1</span>" : "") +
+        "</span>" +
+        '<span class="fcard__text">' +
+          '<span class="fcard__views">' + esc(fmtViews(viewsOf(x.v))) + " visualizzazioni</span>" +
+          '<span class="fcard__title">' + esc(x.v.title) + "</span>" +
+          '<span class="fcard__artist">' + esc(x.a.name) + "</span>" +
+          '<span class="fcard__play">' + PLAY + "Guarda</span>" +
+        "</span></button>" +
+      "</article>";
+  }).join("");
+  fallbackThumbs($("ranking"));
+  var wk = HIST.length ? HIST[HIST.length - 1].week : window.VIEWS_UPDATED;
+  if (wk) $("rankNote").textContent = "Classifica della settimana · " + shortDate(wk);
+
+  /* un clic sull'anteprima apre il video al suo posto */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest(".rcard__thumb, .fcard__media, button.ncard__media");
+    if (!b) return;
+    var id = b.dataset.id || b.dataset.yt;
+    var x = ALL.find(function (y) { return y.v.id === id; });
+    var box = document.createElement("div");
+    box.className = b.className.split(" ")[0] + " is-playing";
+    box.innerHTML = player(x ? x.v : { id: id, title: "" });
+    b.replaceWith(box);
+  });
+
+  /* ---------- Artisti: 5 a caso a ogni visita (al massimo 2 da sbloccare) + "Scoprili tutti" ---------- */
+  var shuffle = function (arr) {
+    for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+    return arr;
+  };
+  var taken = {};
+  ARTISTS.forEach(function (a) { taken[a.number] = true; });
+  var lockedNums = [];
+  for (var n = 0; n < SLOTS; n++) if (!taken[n]) lockedNums.push(n);
+  var nLocked = Math.min(lockedNums.length, Math.floor(Math.random() * 3));
+  var picks = shuffle(ARTISTS.slice()).slice(0, 5 - nLocked).map(function (a) { return { a: a, n: a.number }; })
+    .concat(shuffle(lockedNums).slice(0, nLocked).map(function (n) { return { n: n }; }));
+  if (picks.length < 5) picks = picks.concat(shuffle(lockedNums.filter(function (n) { return !picks.some(function (p) { return p.n === n; }); })).slice(0, 5 - picks.length).map(function (n) { return { n: n }; }));
+  var crew = shuffle(picks).map(function (p) {
+    var a = p.a, n = p.n;
+    if (a) {
+      var img = a.spriteStatic || a.sprite;
+      return '<a class="ctile" href="' + artistLink(a) + '">' +
+        '<span class="ctile__num">' + pad(n) + "</span>" +
+        (img ? '<img src="' + esc(img) + '" data-anim="' + esc(a.sprite || "") + '" alt="" loading="lazy" decoding="async">'
+             : (window.silhouetteSVG ? window.silhouetteSVG(n) : "")) +
+        '<span class="ctile__name">' + esc(a.name) + "</span></a>";
+    }
+    var teaser = (window.TEASERS || {})[n];
+    return '<div class="ctile ctile--locked" aria-hidden="true">' +
+      '<span class="ctile__num">' + pad(n) + "</span>" +
+      (teaser ? '<img class="ctile__teaser" src="' + esc(teaser) + '" alt="" loading="lazy" decoding="async">'
+              : (window.silhouetteSVG ? window.silhouetteSVG(n) : "")) +
+      '<span class="ctile__name">Soon</span></div>';
+  }).join("");
+  crew += '<a class="ctile ctile--all" href="artisti.html">' +
+    '<span class="ctile__allnum">' + SLOTS + "</span>" +
+    '<span class="ctile__alltext">Scoprili<br>tutti</span>' +
+    '<span class="ctile__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>';
+  $("crew").innerHTML = crew;
+  /* passando sopra, lo sprite si anima */
+  $("crew").querySelectorAll("img[data-anim]").forEach(function (im) {
+    if (!im.dataset.anim) return;
+    var still = im.src;
+    var box = im.closest(".ctile");
+    box.addEventListener("mouseenter", function () { im.src = im.dataset.anim; });
+    box.addEventListener("mouseleave", function () { im.src = still; });
+  });
+  $("homeProg").innerHTML = "<b>" + pad(ARTISTS.length, 2) + "</b><i>/" + SLOTS + "</i><small>sbloccati</small>";
+
+  /* ---------- Frecce dei caroselli ---------- */
+  document.querySelectorAll("[data-rail]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var r = $(btn.dataset.rail);
+      r.scrollBy({ left: +btn.dataset.dir * r.clientWidth * 0.8, behavior: "smooth" });
+    });
+  });
+
+  /* ---------- Dietro le quinte (js/bts.js) ---------- */
+  var REELS = (window.BTS || []).slice().sort(function (x, y) { return String(y.date).localeCompare(String(x.date)); });
+  $("reels").innerHTML = REELS.map(function (r) {
+    var a = bySlug[r.artist];
+    var src = /tiktok\.com/.test(r.url) ? "TikTok" : "Instagram";
+    return '<a class="reel" href="' + esc(r.url) + '" target="_blank" rel="noopener">' +
+      '<span class="reel__media"><img src="' + esc(r.image) + '" alt="" loading="lazy" decoding="async">' +
+        '<span class="ncard__play" aria-hidden="true">' + PLAY + "</span></span>" +
+      '<span class="reel__kicker"><b>' + src + "</b>" + (a ? esc(a.name) : "") + "</span>" +
+      '<span class="reel__title">' + esc(r.title) + "</span></a>";
+  }).join("");
+  $("reels").hidden = !REELS.length;
+
+  /* ---------- Numeri ---------- */
+  var totalViews = ALL.reduce(function (t, x) { return t + viewsOf(x.v); }, 0);
+  var num = function (val, label, main) {
+    return '<div class="numbers__item' + (main ? " numbers__item--main" : "") + '"><b>' + val + "</b><span>" + label + "</span></div>";
+  };
+  $("numbers").innerHTML =
+    num(fmtViews(totalViews), "visualizzazioni", true) +
+    num(ALL.length, "video") +
+    num(ARTISTS.length, ARTISTS.length === 1 ? "artista" : "artisti");
+  if (window.VIEWS_UPDATED) $("footNote").textContent = "Visualizzazioni YouTube aggiornate al " + fmtDate(window.VIEWS_UPDATED);
+})();
