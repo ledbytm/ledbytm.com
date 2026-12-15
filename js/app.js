@@ -131,8 +131,11 @@
         '<div class="vcard__title">' + esc(v.title) + "</div>" +
         (sub ? '<div class="vcard__sub">' + esc(sub) + "</div>" : "") +
         (v.music ? '<div class="vcard__sub vcard__music">' + esc(v.music) + "</div>" : "") +
-        (dirs.length ? '<div class="vcard__dir"><span>Director</span>' + esc(dirs.join(", ")) + "</div>" : "") +
-        (credits ? '<button class="vcard__more" aria-expanded="false"><span>Crediti</span><i aria-hidden="true"></i></button>' : "") +
+        /* riga finale: director a sinistra, tasto crediti a destra */
+        ((dirs.length || credits) ? '<div class="vcard__foot">' +
+          (dirs.length ? '<div class="vcard__dir"><span>Director</span>' + esc(dirs.join(", ")) + "</div>" : "<div></div>") +
+          (credits ? '<button class="vcard__more" aria-expanded="false"><span>Crediti</span><i aria-hidden="true"></i></button>' : "") +
+        "</div>" : "") +
         "</div></div>" +
       (credits ? '<dl class="credits">' + credits + "</dl>" : "") +
       "</article>";
