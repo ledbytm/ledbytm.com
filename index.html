@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="css/home.css">
   <script>
     /* i vecchi link ledbytm.com/#artista portano alla scheda nella pagina artisti */
-    if (/^#[a-z0-9-]+$/.test(location.hash) && !/^#(uscite|notizie|classifica|bts|social|contatti)$/.test(location.hash)) location.replace("artisti.html" + location.hash);
+    if (/^#[a-z0-9-]+$/.test(location.hash) && !/^#(uscite|notizie|classifica|roster|bts|social|contatti)$/.test(location.hash)) location.replace("artisti.html" + location.hash);
   </script>
 </head>
 <body class="home">
@@ -37,12 +37,12 @@
   </header>
   <!-- sezioni della home: la linea arancione segue quella che stai guardando -->
   <nav class="subnav" aria-label="Sezioni della home">
-    <a href="#uscite">Uscite</a>
-    <a href="#notizie">Notizie</a>
-    <a href="#classifica">I più visti</a>
-    <a href="#bts">Dietro le quinte</a>
-    <a href="#social">Social</a>
-    <a href="#contatti">Contatti</a>
+    <a href="#uscite"><i>01</i>Uscite</a>
+    <a href="#notizie"><i>02</i>Notizie</a>
+    <a href="#classifica"><i>03</i>I più visti</a>
+    <a href="#bts"><i>04</i>Dietro le quinte</a>
+    <a href="#social"><i>05</i>Social</a>
+    <a href="#contatti"><i>06</i>Contatti</a>
   </nav>
 
   <main>
@@ -68,7 +68,6 @@
     <section class="band" id="notizie" aria-labelledby="newsTitle">
       <div class="band__head">
         <h2 class="band__title" id="newsTitle">Notizie</h2>
-        <a class="link" href="https://www.instagram.com/ledbytm/" target="_blank" rel="noopener">Instagram <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 9l6-6M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
       </div>
       <div class="news" id="news"></div>
     </section>
@@ -83,7 +82,7 @@
     </section>
 
     <!-- ARTISTI: 5 a caso a ogni visita -->
-    <section class="band" aria-labelledby="artTitle">
+    <section class="band" id="roster" aria-labelledby="artTitle">
       <div class="band__head">
         <h2 class="band__title" id="artTitle">Artisti <span class="prog" id="homeProg"></span></h2>
         <button class="reroll" id="reroll" type="button" aria-label="Altri 5 artisti a caso">

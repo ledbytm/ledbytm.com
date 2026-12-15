@@ -60,20 +60,24 @@ a { color: inherit; }
 @media (max-width: 420px) { .brand__name { display: none; } }
 @media (max-width: 820px) { .nav__social { display: none; } }
 
-/* barra delle sezioni della home, sotto quella principale */
+/* barra delle sezioni della home, sotto quella principale:
+   numero + nome, la sezione in cui sei diventa una pillola arancione */
 .subnav {
-  position: sticky; top: 64px; z-index: 19; display: flex; justify-content: center; gap: clamp(22px, 3vw, 44px);
-  height: 44px; padding: 0 clamp(16px, 4vw, 48px); background: var(--black); border-bottom: var(--line);
+  position: sticky; top: 64px; z-index: 19; display: flex; align-items: center; justify-content: center; gap: 6px;
+  height: 48px; padding: 0 clamp(16px, 4vw, 48px); background: var(--black); border-bottom: var(--line);
   overflow-x: auto; scrollbar-width: none;
 }
 .subnav::-webkit-scrollbar { display: none; }
 .subnav a {
-  position: relative; display: flex; align-items: center; flex: none; white-space: nowrap;
-  font-size: 13px; font-weight: 600; text-decoration: none; transition: color .2s;
+  display: inline-flex; align-items: center; gap: 8px; flex: none; white-space: nowrap; padding: 7px 14px; border-radius: 999px;
+  font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; text-decoration: none;
+  transition: color .2s, background-color .25s;
 }
+.subnav a i { font-style: normal; font-size: 10px; letter-spacing: .04em; color: var(--orange); transition: color .2s; }
 .subnav a:hover { color: var(--orange); }
-.subnav a[aria-current]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--orange); }
-@media (max-width: 820px) { .subnav { top: 56px; justify-content: flex-start; gap: 22px; height: 42px; } }
+.subnav a[aria-current] { background: var(--orange); color: var(--white); }
+.subnav a[aria-current] i { color: var(--black); }
+@media (max-width: 820px) { .subnav { top: 56px; justify-content: flex-start; height: 46px; gap: 2px; } .subnav a { padding: 7px 12px; } }
 
 /* ---------- Piede ---------- */
 .foot {
@@ -97,7 +101,28 @@ a { color: inherit; }
 /* ---------- Scheda ---------- */
 .card { position: relative; min-width: 0; }
 .card__close { display: none; }
-.card__empty { min-height: 60vh; display: grid; place-items: center; font-size: 22px; font-weight: 700; }
+/* arrivando dalla home la scheda ha la X per tornare indietro anche da computer */
+@media (min-width: 821px) {
+  .from-home .card__close {
+    display: grid; place-items: center; position: absolute; z-index: 5; top: 12px; right: 12px;
+    width: 44px; height: 44px; border-radius: 999px; background: var(--black); color: var(--white);
+    box-shadow: inset 0 0 0 1px var(--white); transition: color .2s, box-shadow .2s;
+  }
+  .from-home .card__close:hover { color: var(--orange); box-shadow: inset 0 0 0 1px var(--orange); }
+}
+.card__empty { min-height: 60vh; display: grid; place-items: center; border: var(--line); border-radius: var(--r-lg); }
+.empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 40px 24px; }
+.empty__num { font-size: clamp(64px, 9vw, 140px); font-weight: 900; line-height: .8; letter-spacing: -.06em; color: var(--orange); animation: emptyBlink 3.2s steps(1) infinite; }
+@keyframes emptyBlink { 0%, 86%, 100% { opacity: 1; transform: none; } 88% { opacity: .2; transform: translateX(-4px) skewX(-10deg); } 90% { opacity: 1; transform: translateX(5px); } }
+.empty__title { margin: 26px 0 0; font-size: clamp(32px, 4vw, 60px); font-weight: 900; line-height: .9; letter-spacing: -.04em; text-transform: uppercase; }
+.empty__text { margin: 14px 0 0; font-size: 16px; line-height: 1.45; max-width: 34ch; }
+.empty__btn {
+  display: inline-flex; align-items: center; gap: 10px; margin-top: 26px; padding: 13px 22px; border-radius: 999px;
+  background: var(--orange); color: var(--white); font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  transition: background-color .2s, color .2s, transform .2s var(--ease);
+}
+.empty__btn:hover { background: var(--white); color: var(--black); transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .empty__num { animation: none; } }
 .card__inner { animation: rise .45s var(--ease) both; }
 /* anche con pochi video si può scorrere finché la scheda grande lascia il posto alla barra compatta */
 @media (min-width: 821px) { .card__inner { min-height: calc(var(--hero-h, 0px) + 100dvh - 150px); } }

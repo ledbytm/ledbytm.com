@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>LEDBYTM — Team</title>
-  <meta name="description" content="Il Team TM: le persone che lavorano ai videoclip di LedByTM.">
+  <meta name="description" content="Il Team TM: le persone che lavorano ai videoclip di LedByTM. Director Marco Trentin.">
   <meta name="theme-color" content="#000000">
   <meta property="og:site_name" content="LEDBYTM">
   <meta property="og:title" content="LEDBYTM — Team">
@@ -35,20 +35,22 @@
   <main class="team">
     <section class="band" aria-labelledby="teamTitle">
       <div class="band__head">
-        <h1 class="band__title" id="teamTitle">Team TM</h1>
-        <span class="band__note">Pagina in costruzione</span>
+        <h1 class="band__title" id="teamTitle">Team TM <span class="prog" id="teamCount"></span></h1>
+        <span class="band__note">Foto in arrivo</span>
       </div>
-      <p class="team__intro">Le persone che lavorano ai videoclip di LedByTM: dalle riprese al montaggio, dal colore alla produzione.</p>
-      <ul class="members">
-        <li class="member"><span class="member__pic" aria-hidden="true"><img src="assets/brand/logo.png" alt=""></span><span class="member__role">Director</span><span class="member__name">Marco Trentin</span></li>
-        <li class="member member--soon"><span class="member__pic" aria-hidden="true"></span><span class="member__role">In arrivo</span><span class="member__name">Presto</span></li>
-        <li class="member member--soon"><span class="member__pic" aria-hidden="true"></span><span class="member__role">In arrivo</span><span class="member__name">Presto</span></li>
-        <li class="member member--soon"><span class="member__pic" aria-hidden="true"></span><span class="member__role">In arrivo</span><span class="member__name">Presto</span></li>
-        <li class="member member--soon"><span class="member__pic" aria-hidden="true"></span><span class="member__role">In arrivo</span><span class="member__name">Presto</span></li>
-        <li class="member member--soon"><span class="member__pic" aria-hidden="true"></span><span class="member__role">In arrivo</span><span class="member__name">Presto</span></li>
-      </ul>
+      <p class="team__intro">Le persone dietro ai videoclip di LedByTM: dalla direzione alle riprese, dalla produzione al montaggio. Apri una tessera per vedere a quali video ha lavorato.</p>
+      <div class="chips" id="teamFilter" role="group" aria-label="Filtra per reparto"></div>
+      <ul class="members" id="members"></ul>
     </section>
   </main>
+
+  <!-- scheda della persona -->
+  <dialog class="pmodal" id="pmodal" aria-labelledby="pName">
+    <button class="pmodal__close" id="pClose" aria-label="Chiudi">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="pmodal__inner" id="pInner"></div>
+  </dialog>
 
   <footer class="foot">
     <span class="foot__brand"><img src="assets/brand/logo.png" alt="" width="40" height="22"> LEDBYTM</span>
@@ -63,6 +65,10 @@
     </nav>
     <span class="foot__note" id="footNote"></span>
   </footer>
+
+  <script src="js/artists.js"></script>
+  <script src="js/team.js"></script>
+  <script src="js/team-page.js"></script>
 
 </body>
 </html>

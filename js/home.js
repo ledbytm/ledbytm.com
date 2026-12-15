@@ -31,7 +31,8 @@
   var dirOf = function (v) {
     return (v.credits || []).filter(function (c) { return /^(director|regia)$/i.test(c[0]); }).map(function (c) { return c[1]; }).join(", ");
   };
-  var artistLink = function (a) { return "artisti.html#" + encodeURIComponent(a.slug); };
+  /* "?da=home": chiudendo la scheda si torna alla home, non alla pagina Artisti */
+  var artistLink = function (a) { return "artisti.html?da=home#" + encodeURIComponent(a.slug); };
   var thumb = function (id, big) { return "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/" + (big ? "maxresdefault" : "hqdefault") + ".jpg"; };
   var player = function (v) {
     return '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.id) + '?autoplay=1&rel=0&playsinline=1" title="' + esc(v.title) +
@@ -110,13 +111,20 @@
           '<time datetime="' + esc(n.date) + '">' + esc(shortDate(n.date)) + "</time></div>" +
         '<h3 class="ncard__title">' + esc(n.title) + "</h3>" +
         (n.text ? '<p class="ncard__text"><span>' + esc(n.text) + "</span></p>" : "") +
-        '<a class="link ncard__src" href="' + esc(n.url) + '" target="_blank" rel="noopener">' +
-          (/instagram\.com/.test(n.url) ? "Instagram" : "Guarda") + " " + ARROW + "</a>" +
+        /* annuncio di un singolo o di un progetto: invito in evidenza a guardare il trailer */
+        (n.trailer
+          ? (n.youtube
+              ? '<button class="ncard__cta" type="button" data-play>' + PLAY + "Guarda il trailer</button>"
+              : '<a class="ncard__cta" href="' + esc(n.url) + '" target="_blank" rel="noopener">' + PLAY + "Guarda il trailer</a>")
+          : '<a class="link ncard__src" href="' + esc(n.url) + '" target="_blank" rel="noopener">' +
+              (/instagram\.com/.test(n.url) ? "Instagram" : "Guarda") + " " + ARROW + "</a>") +
       "</div></article>";
   }).join("");
   if (!NEWS.length) $("notizie").hidden = true;
   /* da telefono: un tocco sul testo apre e chiude la descrizione delle notizie in elenco */
   $("news").addEventListener("click", function (e) {
+    var cta = e.target.closest("[data-play]");
+    if (cta) { cta.closest(".ncard").querySelector(".ncard__media").click(); return; }
     var card = e.target.closest(".ncard:not(.ncard--lead)");
     if (!card || e.target.closest("a, button") || matchMedia("(hover: hover)").matches) return;
     card.classList.toggle("is-open");
@@ -163,7 +171,15 @@
   }).join("");
   fallbackThumbs($("ranking"));
   var wk = full.length ? full[full.length - 1].week : window.VIEWS_UPDATED;
-  if (wk) $("rankNote").textContent = "Classifica della settimana · " + shortDate(wk);
+  /* Power Ranking · WEEK 51 '26: settimana dell'anno (ISO) dell'ultima classifica */
+  var isoWeek = function (d) {
+    var p = d.split("-"), t = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+    var wd = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - wd);
+    var y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    return { w: Math.ceil(((t - y0) / 864e5 + 1) / 7), y: t.getUTCFullYear() };
+  };
+  if (wk) { var iw = isoWeek(wk); $("rankNote").textContent = "Power Ranking · Week " + iw.w + " '" + String(iw.y).slice(2); }
 
   /* un clic sull'anteprima apre il video al suo posto */
   document.addEventListener("click", function (e) {
@@ -213,6 +229,10 @@
       '<span class="ctile__alltext">Scoprili<br>tutti</span>' +
       '<span class="ctile__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>';
     $("crew").innerHTML = crew;
+    /* caselle da sbloccare: lo stesso segnale disturbato della pagina artisti */
+    $("crew").querySelectorAll(".ctile--locked").forEach(function (t, j) {
+      t.style.setProperty("--d", (j * 2.3 + Math.random() * 3).toFixed(1) + "s");
+    });
     /* passando sopra, lo sprite si anima */
     $("crew").querySelectorAll("img[data-anim]").forEach(function (im) {
       if (!im.dataset.anim) return;
@@ -223,6 +243,59 @@
     });
   }
   rollCrew();
+  /* il numero e la scritta delle caselle bloccate "saltano": col mouse sopra o per 3 secondi al tocco */
+  (function () {
+    var still = matchMedia("(prefers-reduced-motion: reduce)");
+    var glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&$@!?", digits = "0123456789#%&$@";
+    var rnd = function (set, n) { var o = ""; for (var k = 0; k < n; k++) o += set[Math.floor(Math.random() * set.length)]; return o; };
+    function start(t) {
+      if (t._g) return;
+      var num = t.querySelector(".ctile__num"), nm = t.querySelector(".ctile__name");
+      var orig = num.dataset.n || (num.dataset.n = num.textContent);
+      t.classList.add("is-glitching");
+      t._g = setInterval(function () {
+        if (still.matches) return;
+        nm.textContent = rnd(glyphs, 3 + Math.floor(Math.random() * 4));
+        num.textContent = orig.split("").map(function (c) { return Math.random() < .5 ? c : rnd(digits, 1); }).join("");
+      }, 60);
+    }
+    function stop(t) {
+      if (!t._g) return;
+      clearInterval(t._g); t._g = null; clearTimeout(t._ge);
+      t.querySelector(".ctile__num").textContent = t.querySelector(".ctile__num").dataset.n;
+      t.querySelector(".ctile__name").textContent = "Soon";
+      t.classList.remove("is-glitching");
+    }
+    var canHover = matchMedia("(hover: hover) and (pointer: fine)");
+    var crewBox = $("crew");
+    crewBox.addEventListener("mouseover", function (e) {
+      var t = e.target.closest(".ctile--locked");
+      if (t && canHover.matches && !(e.relatedTarget && t.contains(e.relatedTarget))) start(t);
+    });
+    crewBox.addEventListener("mouseout", function (e) {
+      var t = e.target.closest(".ctile--locked");
+      if (t && !(e.relatedTarget && t.contains(e.relatedTarget))) stop(t);
+    });
+    crewBox.addEventListener("click", function (e) {
+      var t = e.target.closest(".ctile--locked");
+      if (!t || canHover.matches) return;
+      stop(t); start(t);
+      t._ge = setTimeout(function () { stop(t); }, 3000);
+    });
+    /* ogni tanto una scritta prova a decrittarsi da sola */
+    setInterval(function () {
+      if (still.matches || document.hidden) return;
+      var ts = crewBox.querySelectorAll(".ctile--locked:not(.is-glitching)");
+      if (!ts.length) return;
+      var t = ts[Math.floor(Math.random() * ts.length)], nm = t.querySelector(".ctile__name"), i = 0;
+      var id = setInterval(function () {
+        if (t._g) { clearInterval(id); return; }
+        nm.textContent = ++i < 14 ? rnd(glyphs, 3 + Math.floor(Math.random() * 4)) : "Soon";
+        nm.classList.toggle("is-decoding", i < 14);
+        if (i >= 14) clearInterval(id);
+      }, 55);
+    }, 1600);
+  })();
   $("reroll").addEventListener("click", function () {
     var b = $("reroll");
     b.classList.remove("is-spin"); void b.offsetWidth; b.classList.add("is-spin");

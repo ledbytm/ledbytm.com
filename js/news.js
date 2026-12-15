@@ -8,6 +8,7 @@
   - title / text: titolo ("X ha annunciato ...") e due righe da magazine
   - cover (facoltativo): copertina dell'uscita annunciata, in assets/covers/
   - url: link al post Instagram (o YouTube)
+  - trailer: true se è l'annuncio di un singolo o di un progetto (compare "Guarda il trailer")
   - youtube (facoltativo): ID YouTube, se il video è uscito anche lì si guarda direttamente in pagina
   - image: immagine in assets/news/
 */
@@ -19,6 +20,7 @@ window.NEWS = [
     title: "Khodi ha annunciato BLANK, il suo primo EP",
     text: "«Il mio primo ep è pronto»: Khodi lo annuncia con un video, il progetto si chiama BLANK.",
     url: "https://www.instagram.com/p/DgpfHnABhWg/",
+    trailer: true,
     image: "assets/news/DgpfHnABhWg.jpg"
   },
   {
@@ -28,6 +30,7 @@ window.NEWS = [
     title: "Idra RXX ha annunciato il suo primo concerto a Roma",
     text: "Il trailer del live arriva insieme all'annuncio: i biglietti del primo concerto di Idra RXX escono il 25 novembre alle 14.",
     url: "https://www.instagram.com/p/DgIB17FuxxE/",
+    trailer: true,
     image: "assets/news/DgIB17FuxxE.jpg"
   },
   {
@@ -37,6 +40,7 @@ window.NEWS = [
     title: "Idra RXX ha annunciato La Locandiera, il suo primo album",
     text: "Un trailer animato per presentare l'album d'esordio, fuori venerdì 20 novembre.",
     url: "https://www.instagram.com/p/Df4j5ocOc7k/",
+    trailer: true,
     youtube: "tv_TvrqPmy4",
     image: "assets/news/Df4j5ocOc7k.jpg",
     cover: "assets/covers/la-locandiera.jpg"
@@ -48,6 +52,7 @@ window.NEWS = [
     title: "Dagood ha annunciato DEMONIO - In attesa della grazia",
     text: "Il trailer del nuovo progetto, a due giorni dall'uscita di venerdì 30 ottobre.",
     url: "https://www.instagram.com/p/DfCe_J0ofj8/",
+    trailer: true,
     image: "assets/news/DfCe_J0ofj8.jpg",
     cover: "assets/covers/demonio.jpg"
   },
@@ -58,6 +63,7 @@ window.NEWS = [
     title: "Dagood ha annunciato NENA con twentyone",
     text: "Il primo capitolo di DEMONIO - In attesa della grazia: il singolo esce venerdì 9 ottobre a mezzanotte.",
     url: "https://www.instagram.com/p/DeMVrWGIeGO/",
+    trailer: true,
     image: "assets/news/DeMVrWGIeGO.jpg",
     cover: "assets/covers/nena.jpg"
   },
@@ -77,6 +83,7 @@ window.NEWS = [
     title: "Astro ha annunciato WAR, il suo nuovo album",
     text: "Il video che lo annuncia, due giorni prima dell'uscita: WAR è fuori venerdì 12 giugno all'1:00.",
     url: "https://www.instagram.com/p/DZZ5liZiPmG/",
+    trailer: true,
     image: "assets/news/DZZ5liZiPmG.jpg",
     cover: "assets/covers/war.jpg"
   }

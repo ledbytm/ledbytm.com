@@ -38,8 +38,17 @@
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
       </button>
 
+      <!-- prima apertura: nessun artista scelto -->
       <div class="card__empty" id="cardEmpty">
-        <p>Scegli un artista.</p>
+        <div class="empty">
+          <span class="empty__num" aria-hidden="true">???</span>
+          <h1 class="empty__title">Scegli un artista</h1>
+          <p class="empty__text">Seleziona un artista dalla lista per vedere i suoi videoclip.</p>
+          <button class="empty__btn" id="luckyBtn" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 7h3.5c4 0 6 10 10 10H21M3 17h3.5c1.6 0 2.8-1.6 3.9-3.6M13.6 9.6C14.7 8.1 15.6 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Mi sento fortunato
+          </button>
+        </div>
       </div>
 
       <article class="card__inner" id="cardInner" hidden>

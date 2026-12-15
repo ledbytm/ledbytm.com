@@ -312,7 +312,17 @@
 
   /* Foglio mobile */
   function openSheet() { document.body.classList.add("sheet-open"); $("card").scrollTop = 0; }
+  /* scheda aperta dalla home (artisti.html?da=home#slug): chiudendola si torna alla home */
+  var fromHome = /[?&]da=home\b/.test(location.search);
+  if (fromHome) document.body.classList.add("from-home");
   function closeSheet() {
+    if (fromHome) {
+      /* torna al punto della home da cui sei partito; se manca, alla home */
+      var ref = document.referrer, home = location.origin + location.pathname.replace(/artisti\.html$/, "");
+      if (ref && ref.split("#")[0].replace(/index\.html$/, "") === home && history.length > 1) history.back();
+      else location.href = "./";
+      return;
+    }
     document.body.classList.remove("sheet-open");
     if ($("cVideoList").querySelector("iframe")) renderCard(ARTISTS[current]); // ferma il video
   }
@@ -389,7 +399,7 @@
     card.addEventListener("touchcancel", end);
   })();
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && document.body.classList.contains("sheet-open")) closeSheet();
+    if (e.key === "Escape" && (fromHome || document.body.classList.contains("sheet-open"))) closeSheet();
   });
 
   /* ---------- Avvio ---------- */
@@ -475,7 +485,8 @@
     return ARTISTS.findIndex(function (a) { return a.slug === slug; });
   }
   var start = fromHash();
+  /* senza un artista nel link si parte dalla scheda vuota con "Mi sento fortunato" */
   if (start >= 0) select(start, true);
-  else if (!mobile.matches && nArt) select(0, false);
+  $("luckyBtn").addEventListener("click", function () { $("randomBtn").click(); });
   window.addEventListener("hashchange", function () { var i = fromHash(); if (i >= 0 && i !== current) select(i, true); });
 })();
