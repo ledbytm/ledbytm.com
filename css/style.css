@@ -191,7 +191,7 @@ a { color: inherit; }
 .vsort button { padding: 4px 0; font-size: 14px; font-weight: 500; border-bottom: 1px solid transparent; transition: color .2s, border-color .2s; }
 .vsort button:hover { color: var(--orange); }
 .vsort button[aria-pressed="true"] { color: var(--orange); border-bottom-color: var(--orange); font-weight: 700; }
-.videos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 28px; margin-top: 28px; align-items: start; }
+.videos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 60px 32px; margin-top: 28px; align-items: start; }
 
 .vcard { min-width: 0; }
 .vcard__thumb {
@@ -512,7 +512,7 @@ button.tile:hover img { animation: tileHop .5s var(--ease); }
   .mini__name { font-size: 22px; }
   .id__name { font-size: 15vw; }
   .id__nav { margin-left: 0; }
-  .videos { grid-template-columns: 1fr; gap: 32px; }
+  .videos { grid-template-columns: 1fr; gap: 64px; }
   .credits { margin-left: var(--indent); }
 }
 
