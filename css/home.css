@@ -1,12 +1,5 @@
 /* LedByTM — Home (si appoggia a style.css: stessi colori, font, link e frecce) */
 .home { --side: clamp(16px, 4vw, 48px); }
-.home .nav__links { margin: 0 0 0 auto; }
-/* icone social nella barra (solo da computer) */
-.nav__social { display: flex; align-items: center; gap: 14px; margin-left: clamp(20px, 2.4vw, 36px); padding-left: clamp(20px, 2.4vw, 36px); border-left: var(--line); height: 24px; }
-.nav__social a { display: grid; place-items: center; width: 22px; height: 22px; transition: color .2s; }
-.nav__social a:hover { color: var(--orange); }
-.nav__social svg { width: 100%; height: 100%; }
-@media (max-width: 820px) { .nav__social { display: none; } }
 
 /* ---------- Ultima uscita, a tutto schermo ---------- */
 .hero-home {
@@ -140,7 +133,8 @@
 .fcard:not(.fcard--big) .fcard__title { margin-top: 8px; font-size: clamp(16px, 1.45vw, 22px); line-height: 1; letter-spacing: -.02em; }
 .fcard:not(.fcard--big) .fcard__artist { margin-top: 5px; font-size: 13px; }
 .fcard:not(.fcard--big) .fcard__play { margin-top: 10px; font-size: 13px; }
-.band__note { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+/* tutto quello che sta a destra dei titoli ha lo stesso stile */
+.band__note, .band__head .link, .reroll { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .fcard__views {
   display: inline-block; padding: 6px 10px; border-radius: 999px; background: var(--orange); color: var(--white);
   font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; line-height: 1;
@@ -186,7 +180,7 @@
 .crew .ctile { animation: rise .45s calc(var(--k, 0) * 60ms) var(--ease) both; }
 .reroll {
   display: inline-flex; align-items: center; gap: 8px; padding: 6px 0;
-  font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; transition: color .2s;
+  transition: color .2s;
 }
 .reroll:hover { color: var(--orange); }
 .reroll svg { transition: transform .5s var(--ease); }
@@ -289,17 +283,6 @@
 .follow__item:hover { color: var(--orange); }
 .follow__item:hover .follow__go { transform: translate(2px, -2px); }
 
-/* ---------- Piede ---------- */
-.foot {
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 32px;
-  margin-top: clamp(64px, 9vw, 120px); padding: 28px var(--side) calc(28px + env(safe-area-inset-bottom)); border-top: var(--line);
-  font-size: 13px;
-}
-.foot__brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 900; font-size: 15px; letter-spacing: .02em; }
-.foot__brand img { width: 40px; height: auto; }
-.foot__links { display: flex; flex-wrap: wrap; gap: 10px 24px; }
-.foot__links a { font-weight: 600; text-decoration: none; }
-.foot__links a:hover { color: var(--orange); }
 
 /* ---------- Telefono ---------- */
 @media (max-width: 820px) {

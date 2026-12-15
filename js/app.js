@@ -33,7 +33,6 @@
     var dt = new Date(+p[0], (+p[1] || 1) - 1, +p[2] || 1);
     return dt.toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
   };
-  var totalVideos = ARTISTS.reduce(function (t, a) { return t + a.videos.length; }, 0);
 
   /* visualizzazioni (js/views.js) */
   var VIEWS = window.VIEWS || {};
@@ -41,7 +40,6 @@
   var sumViews = function (vids) { return vids.reduce(function (t, v) { return t + viewsOf(v); }, 0); };
   var compact = new Intl.NumberFormat("it-IT", { notation: "compact", maximumFractionDigits: 1 });
   var fmtViews = function (n) { return compact.format(n); };
-  var totalViews = ARTISTS.reduce(function (t, a) { return t + sumViews(a.videos); }, 0);
 
   /* ---------- Griglia ---------- */
   var grid = $("grid");
@@ -464,11 +462,7 @@
     }, 1400);
   })();
   var nArt = ARTISTS.length;
-  var stat = function (val, label, cls) { return '<div class="stat' + (cls ? " " + cls : "") + '"><dt>' + label + "</dt><dd>" + val + "</dd></div>"; };
-  $("stats").innerHTML =
-    (totalViews ? stat(fmtViews(totalViews), "visualizzazioni", "stat--main") : "") +
-    stat(totalVideos, "video") + stat(nArt, nArt === 1 ? "artista" : "artisti");
-  if (window.VIEWS_UPDATED) $("stats").title = "Visualizzazioni YouTube aggiornate al " + fmtDate(window.VIEWS_UPDATED);
+  if (window.VIEWS_UPDATED && $("footNote")) $("footNote").textContent = "Visualizzazioni YouTube aggiornate al " + fmtDate(window.VIEWS_UPDATED);
   $("progText").innerHTML = "<b>" + String(nArt).padStart(2, "0") + "</b><i>/" + SLOTS + "</i><small>sbloccati</small>";
   var have = {};
   ARTISTS.forEach(function (a) { have[a.number] = true; });
