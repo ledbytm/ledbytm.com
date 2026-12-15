@@ -229,6 +229,24 @@ a { color: inherit; }
   margin: 16px 0 0 var(--indent); padding: 14px 0 0; border-top: 1px solid var(--white);
   display: grid; grid-template-columns: 9em 1fr; gap: 6px 16px; font-size: 13px;
 }
+/* crediti chiusi finché non si preme "Crediti" */
+.vcard:not(.is-open) .credits { display: none; }
+.vcard.is-open .credits { animation: rise .3s var(--ease) both; }
+.vcard__more {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 4px 0;
+  font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--white);
+  transition: color .2s;
+}
+.vcard__more:hover { color: var(--orange); }
+/* "+" che diventa "−" */
+.vcard__more i { position: relative; width: 9px; height: 9px; }
+.vcard__more i::before, .vcard__more i::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: currentColor;
+  transition: transform .25s var(--ease);
+}
+.vcard__more i::after { transform: rotate(90deg); }
+.vcard__more[aria-expanded="true"] { color: var(--orange); }
+.vcard__more[aria-expanded="true"] i::after { transform: rotate(0deg); }
 .credits dt { font-weight: 500; }
 .credits dd { margin: 0; font-weight: 700; }
 

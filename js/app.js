@@ -131,7 +131,9 @@
         '<div class="vcard__title">' + esc(v.title) + "</div>" +
         (sub ? '<div class="vcard__sub">' + esc(sub) + "</div>" : "") +
         (v.music ? '<div class="vcard__sub vcard__music">' + esc(v.music) + "</div>" : "") +
-        (dirs.length ? '<div class="vcard__dir"><span>Director</span>' + esc(dirs.join(", ")) + "</div>" : "") + "</div></div>" +
+        (dirs.length ? '<div class="vcard__dir"><span>Director</span>' + esc(dirs.join(", ")) + "</div>" : "") +
+        (credits ? '<button class="vcard__more" aria-expanded="false"><span>Crediti</span><i aria-hidden="true"></i></button>' : "") +
+        "</div></div>" +
       (credits ? '<dl class="credits">' + credits + "</dl>" : "") +
       "</article>";
   }
@@ -184,7 +186,9 @@
 
     var many = ARTISTS.length > 1;
     $("prevBtn").hidden = $("nextBtn").hidden = !many;
-    $(mobile.matches ? "card" : "cVideoList").scrollTop = 0;
+    /* ogni scheda riparte dall'alto: sprite, nome e descrizione */
+    if (mobile.matches) $("card").scrollTop = 0;
+    else window.scrollTo({ top: 0, behavior: "instant" });
     updateMini();
   }
 
@@ -203,6 +207,15 @@
     videoSort = b.dataset.sort;
     this.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
     if (ARTISTS[current]) renderVideos(ARTISTS[current]);
+  });
+
+  /* crediti nascosti di base: il tasto li apre e li chiude */
+  $("cVideoList").addEventListener("click", function (e) {
+    var more = e.target.closest(".vcard__more");
+    if (!more) return;
+    var open = more.getAttribute("aria-expanded") !== "true";
+    more.setAttribute("aria-expanded", open);
+    more.closest(".vcard").classList.toggle("is-open", open);
   });
 
   $("cVideoList").addEventListener("click", function (e) {
@@ -301,6 +314,77 @@
     if ($("cVideoList").querySelector("iframe")) renderCard(ARTISTS[current]); // ferma il video
   }
   $("cardClose").addEventListener("click", closeSheet);
+
+  /* Gesti da telefono sulla scheda:
+     - trascinare giù (dalla cima) chiude la scheda e torna alla griglia
+     - scorrere a destra / sinistra passa all'artista precedente / successivo (solo quelli sbloccati) */
+  (function () {
+    var card = $("card"), inner = $("cardInner");
+    var x0, y0, dx, dy, mode, t0;
+    function reset(el) { el.style.transition = ""; el.style.transform = ""; el.style.opacity = ""; }
+    card.addEventListener("touchstart", function (e) {
+      if (!mobile.matches || e.touches.length > 1 || e.target.closest("iframe, .vcard__more")) { mode = "off"; return; }
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = dy = 0; mode = null; t0 = Date.now();
+    }, { passive: true });
+    card.addEventListener("touchmove", function (e) {
+      if (mode === "off" || x0 == null) return;
+      dx = e.touches[0].clientX - x0; dy = e.touches[0].clientY - y0;
+      if (!mode) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        if (Math.abs(dx) > Math.abs(dy) * 1.2 && ARTISTS.length > 1) mode = "x";
+        else if (dy > 0 && card.scrollTop <= 0) mode = "down";
+        else { mode = "off"; return; }
+      }
+      e.preventDefault();
+      if (mode === "down") {
+        card.style.transition = "none";
+        card.style.transform = "translateY(" + Math.max(0, dy) + "px)";
+      } else {
+        inner.style.transition = "none";
+        inner.style.transform = "translateX(" + dx * 0.9 + "px)";
+        inner.style.opacity = String(1 - Math.min(Math.abs(dx) / 500, .5));
+      }
+    }, { passive: false });
+    function end() {
+      if (!mode || mode === "off") { x0 = null; return; }
+      var fast = Date.now() - t0 < 300;
+      if (mode === "down") {
+        if (dy > 120 || (fast && dy > 50)) {
+          card.style.transition = "transform .3s var(--ease)";
+          card.style.transform = "translateY(100%)";
+          setTimeout(function () { closeSheet(); reset(card); }, 300);
+        } else {
+          card.style.transition = "transform .3s var(--ease)"; card.style.transform = "";
+          setTimeout(function () { reset(card); }, 300);
+        }
+      } else {
+        var go = Math.abs(dx) > 80 || (fast && Math.abs(dx) > 40);
+        if (go) {
+          var d = dx < 0 ? 1 : -1;
+          inner.style.transition = "transform .18s ease-in, opacity .18s ease-in";
+          inner.style.transform = "translateX(" + (dx < 0 ? -110 : 110) + "%)"; inner.style.opacity = "0";
+          setTimeout(function () {
+            step(d);
+            /* il nuovo artista entra dal lato opposto */
+            inner.style.animation = "none";
+            inner.style.transition = "none";
+            inner.style.transform = "translateX(" + (d > 0 ? 40 : -40) + "%)"; inner.style.opacity = "0";
+            void inner.offsetWidth;
+            inner.style.transition = "transform .28s var(--ease), opacity .28s var(--ease)";
+            inner.style.transform = ""; inner.style.opacity = "";
+            setTimeout(function () { reset(inner); }, 300);
+          }, 180);
+        } else {
+          inner.style.transition = "transform .25s var(--ease), opacity .25s var(--ease)";
+          inner.style.transform = ""; inner.style.opacity = "";
+          setTimeout(function () { reset(inner); }, 260);
+        }
+      }
+      x0 = null; mode = null;
+    }
+    card.addEventListener("touchend", end);
+    card.addEventListener("touchcancel", end);
+  })();
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && document.body.classList.contains("sheet-open")) closeSheet();
   });
