@@ -115,7 +115,8 @@
   /* ---------- Scheda artista ---------- */
   function videoCard(v, k) {
     /* riga 1: data · visualizzazioni; riga 2: chi ha prodotto il beat */
-    var sub = [fmtDate(v.date), viewsOf(v) ? fmtViews(viewsOf(v)) + " visualizzazioni" : ""].filter(Boolean).join("  ·  ");
+    var sub = [v.date ? "<span>" + esc(fmtDate(v.date)) + "</span>" : "",
+      viewsOf(v) ? "<b>" + esc(fmtViews(viewsOf(v))) + " visualizzazioni</b>" : ""].filter(Boolean).join('<i aria-hidden="true">•</i>');
     /* il director va in evidenza; la produzione non si mostra (è sempre nostra) */
     var isDir = function (c) { return /^(director|regia)$/i.test(c[0]); };
     var isProd = function (c) { return /^(produzione|production)$/i.test(c[0]); };
@@ -129,8 +130,9 @@
         '<span class="vcard__play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Guarda</span></button>' +
       '<div class="vcard__body"><span class="vcard__icon">' + String(k + 1).padStart(2, "0") + "</span><div>" +
         '<div class="vcard__title">' + esc(v.title) + "</div>" +
-        (sub ? '<div class="vcard__sub">' + esc(sub) + "</div>" : "") +
-        (v.music ? '<div class="vcard__sub vcard__music">' + esc(v.music) + "</div>" : "") +
+        /* i prod stanno attaccati al titolo; data e visualizzazioni sotto, come etichetta */
+        (v.music ? '<div class="vcard__music">' + esc(v.music) + "</div>" : "") +
+        (sub ? '<div class="vcard__meta">' + sub + "</div>" : "") +
         /* riga finale: director a sinistra, tasto crediti a destra */
         ((dirs.length || credits) ? '<div class="vcard__foot">' +
           (dirs.length ? '<div class="vcard__dir"><span>Director</span>' + esc(dirs.join(", ")) + "</div>" : "<div></div>") +
