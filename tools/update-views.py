@@ -5,15 +5,37 @@ import re, json, datetime, pathlib, urllib.request
 
 root = pathlib.Path(__file__).resolve().parent.parent
 ids = re.findall(r'id:\s*"([\w-]{11})"', (root / "js/artists.js").read_text())
-views = {}
-for vid in dict.fromkeys(ids):
-    req = urllib.request.Request("https://www.youtube.com/watch?v=" + vid,
-                                 headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "en-US"})
-    html = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "ignore")
-    m = re.search(r'"viewCount":"(\d+)"', html)
+# valori della volta prima: se YouTube non risponde per un video si tiene quello vecchio
+old = {}
+views_file = root / "js/views.js"
+if views_file.exists():
+    m = re.search(r"window\.VIEWS\s*=\s*(\{.*?\});", views_file.read_text(), re.S)
     if m:
-        views[vid] = int(m.group(1))
-    print(vid, views.get(vid, "non trovato"))
+        old = json.loads(m.group(1))
+
+views, failed = {}, []
+for vid in dict.fromkeys(ids):
+    n = None
+    try:
+        req = urllib.request.Request("https://www.youtube.com/watch?v=" + vid,
+                                     headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "en-US"})
+        html = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "ignore")
+        m = re.search(r'"viewCount":"(\d+)"', html)
+        if m:
+            n = int(m.group(1))
+    except Exception as e:
+        print(vid, "errore:", e)
+    if n is None:
+        failed.append(vid)
+        if vid in old:
+            n = old[vid]
+    if n is not None:
+        views[vid] = max(n, old.get(vid, 0))  # le visualizzazioni non scendono mai
+    print(vid, n if n is not None else "non trovato")
+
+# se YouTube ha bloccato quasi tutte le richieste non si tocca niente
+if len(failed) > len(ids) / 2:
+    raise SystemExit("YouTube non ha risposto per %d video su %d: nessun file aggiornato." % (len(failed), len(dict.fromkeys(ids))))
 
 out = ("/* Visualizzazioni YouTube per video. Generato da tools/update-views.py, non modificare a mano. */\n"
        "window.VIEWS_UPDATED = %s;\nwindow.VIEWS = %s;\n") % (

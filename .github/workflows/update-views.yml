@@ -1,0 +1,39 @@
+# Ogni lunedì mattina: aggiorna le visualizzazioni YouTube (js/views.js) e la classifica settimanale
+# dei più visti (js/ranking.js), poi fa commit e push: Vercel ripubblica il sito da solo.
+# Si può lanciare anche a mano da GitHub: Actions → "Aggiorna visualizzazioni" → Run workflow.
+name: Aggiorna visualizzazioni
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"   # lunedì alle 6:00 UTC (7:00 in Italia d'inverno, 8:00 d'estate)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-views
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Leggi visualizzazioni e aggiorna la classifica
+        run: python3 tools/update-views.py
+      - name: Pubblica se qualcosa è cambiato
+        run: |
+          if git diff --quiet -- js/views.js js/ranking.js; then
+            echo "Nessun cambiamento."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/views.js js/ranking.js
+          git commit -m "Visualizzazioni e classifica aggiornate al $(date -u +%Y-%m-%d)"
+          git push
