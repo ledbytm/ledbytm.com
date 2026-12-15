@@ -121,6 +121,8 @@
   font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
   text-shadow: 0 1px 8px rgb(0 0 0 / .6);
 }
+.fcard__streak { text-align: right; }
+.fcard__streak small { display: block; margin-top: 3px; font-size: 10px; color: var(--orange); }
 .fcard:not(.fcard--big) .fcard__rank { font-size: clamp(44px, 5vw, 80px); }
 .fcard:not(.fcard--big) .fcard__title { font-size: clamp(22px, 2.2vw, 34px); }
 .band__note { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }

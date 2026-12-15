@@ -60,7 +60,9 @@ if history and (today - datetime.date.fromisoformat(history[-1]["week"])).days <
     history[-1] = snap
 else:
     history.append(snap)
-history = history[-52:]
+# si tengono le ultime 52 settimane; le voci "seed" (aggiunte a mano: da quando un video è al n.1) restano sempre
+seeds = [x for x in history if x.get("seed")]
+history = seeds + [x for x in history if not x.get("seed")][-52:]
 rank_file.write_text("/* Classifica settimanale dei video più visti. Generato da tools/update-views.py, non modificare a mano. */\n"
                      "window.RANKING = " + json.dumps(history, indent=2) + ";\n")
 print("Classifica:", ", ".join(top[:5]))

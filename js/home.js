@@ -121,11 +121,17 @@
   /* ---------- I più visti: classifica della settimana (js/ranking.js) ---------- */
   var HIST = window.RANKING || [];
   var rank = ALL.slice().sort(function (x, y) { return viewsOf(y.v) - viewsOf(x.v); }).slice(0, 5);
-  var prevTop = HIST.length > 1 ? HIST[HIST.length - 2].top.slice(0, 5) : null;
-  /* da quante settimane il n.1 è in cima */
-  var weeksTop = 0;
-  for (var h = HIST.length - 1; h >= 0 && HIST[h].top[0] === rank[0].v.id; h--) weeksTop++;
-  weeksTop = Math.max(weeksTop, 1);
+  /* settimana precedente: l'ultima fotografia completa prima di quella in corso
+     (le voci "seed" segnano solo da quando un video è al n.1, aggiunte a mano) */
+  var full = HIST.filter(function (x) { return !x.seed && x.top.length >= 5; });
+  var prevTop = full.length > 1 ? full[full.length - 2].top.slice(0, 5) : null;
+  /* da quando il n.1 è in cima: la prima fotografia di fila con lo stesso n.1 */
+  var day = function (d) { var p = d.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]); };
+  var since = null;
+  for (var h = HIST.length - 1; h >= 0 && HIST[h].top[0] === rank[0].v.id; h--) since = HIST[h].week;
+  var today = new Date(), nowDay = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  var weeksTop = since ? Math.floor((nowDay - day(since)) / (7 * 864e5)) + 1 : 1;
+  var sinceTxt = since ? new Date(day(since)).toLocaleDateString("it-IT", { day: "numeric", month: "long", timeZone: "UTC" }) : "";
   var move = function (id, pos) {
     if (!prevTop) return '<span class="move move--same" title="Prima settimana di classifica">=</span>';
     var was = prevTop.indexOf(id);
@@ -142,7 +148,8 @@
         '<img src="' + thumb(x.v.id, true) + '" data-id="' + esc(x.v.id) + '" alt="" loading="lazy" decoding="async">' +
         '<span class="fcard__rank">' + pad(k + 1, 2) + "</span>" +
         '<span class="fcard__trend">' + move(x.v.id, k) +
-          (k === 0 ? '<span class="fcard__streak">' + weeksTop + (weeksTop === 1 ? " settimana" : " settimane") + " al n.1</span>" : "") +
+          (k === 0 ? '<span class="fcard__streak">' + weeksTop + (weeksTop === 1 ? " settimana" : " settimane") + " al n.1" +
+            (sinceTxt && weeksTop > 1 ? "<small>dal " + esc(sinceTxt) + "</small>" : "") + "</span>" : "") +
         "</span>" +
         '<span class="fcard__text">' +
           '<span class="fcard__views">' + esc(fmtViews(viewsOf(x.v))) + " visualizzazioni</span>" +
@@ -153,7 +160,7 @@
       "</article>";
   }).join("");
   fallbackThumbs($("ranking"));
-  var wk = HIST.length ? HIST[HIST.length - 1].week : window.VIEWS_UPDATED;
+  var wk = full.length ? full[full.length - 1].week : window.VIEWS_UPDATED;
   if (wk) $("rankNote").textContent = "Classifica della settimana · " + shortDate(wk);
 
   /* un clic sull'anteprima apre il video al suo posto */
