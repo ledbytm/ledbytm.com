@@ -354,8 +354,8 @@ window.ARTISTS = [
     name: "Idra RXX",
     handle: "@idra.rxx",
     description: "",
-    // sprite: "assets/artists/idra-rxx/sprite.gif",   // da aggiungere: finché manca si vede la sagoma
-    // spriteStatic: "assets/artists/idra-rxx/sprite.png",
+    sprite: "assets/artists/idra-rxx/sprite.gif",
+    spriteStatic: "assets/artists/idra-rxx/sprite.png",
     links: {
       instagram: "https://www.instagram.com/idra.rxx/",
       youtube: "https://www.youtube.com/@IDRARxx"
