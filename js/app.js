@@ -120,7 +120,9 @@
     var isProd = function (c) { return /^(produzione|production)$/i.test(c[0]); };
     var dirs = (v.credits || []).filter(isDir).map(function (c) { return c[1]; });
     var credits = (v.credits || []).filter(function (c) { return !isDir(c) && !isProd(c); }).map(function (c) {
-      return "<dt>" + esc(c[0]) + "</dt><dd>" + esc(c[1]) + "</dd>";
+      /* ogni nome resta su una riga: si va a capo solo tra un nome e l'altro */
+      var names = String(c[1]).split(/, /).map(function (n) { return '<span class="nw">' + esc(n) + "</span>"; }).join(", ");
+      return "<dt>" + esc(c[0]) + "</dt><dd>" + names + "</dd>";
     }).join("");
     return '<article class="vcard" data-v="' + k + '">' +
       '<button class="vcard__thumb" aria-label="Guarda ' + esc(v.title) + '">' +
@@ -484,12 +486,8 @@
   })();
   var nArt = ARTISTS.length;
   if (window.VIEWS_UPDATED && $("footNote")) $("footNote").textContent = "Visualizzazioni YouTube aggiornate al " + fmtDate(window.VIEWS_UPDATED);
-  $("progText").innerHTML = "<b>" + String(nArt).padStart(2, "0") + "</b><i>/" + SLOTS + "</i><small>sbloccati</small>";
-  var have = {};
-  ARTISTS.forEach(function (a) { have[a.number] = true; });
-  var segs = "";
-  for (var q = 0; q < SLOTS; q++) segs += '<i' + (have[q] ? ' class="on"' : ' style="--d:' + ((q * 1.3) % 3).toFixed(1) + 's"') + "></i>";
-  $("progBar").innerHTML = segs;
+  /* niente "10/17": il roster non ha una fine, ne arrivano sempre altri */
+  $("progText").innerHTML = "<b>" + String(nArt).padStart(2, "0") + '</b><small><i class="prog__dot" aria-hidden="true"></i>altri in arrivo</small>';
 
   function fromHash() {
     var slug = decodeURIComponent(location.hash.slice(1));

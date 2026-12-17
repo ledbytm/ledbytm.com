@@ -1,7 +1,7 @@
 /*
   NOTIZIE (home)
   Freestyle su Instagram, annunci, trailer: cose che non stanno nella scheda dell'artista.
-  La home mostra le 7 più recenti (2 grandi + 5 in elenco), dalla più nuova. Per aggiungerne una copia un blocco { ... }:
+  La home mostra le 6 più recenti (2 grandi + 4 a lato), dalla più nuova. Per aggiungerne una copia un blocco { ... }:
   - date: AAAA-MM-GG (giorno del post)
   - artist: lo slug dell'artista in js/artists.js
   - tag: Freestyle, Trailer, Album, Singolo, Live, Annuncio...
@@ -41,7 +41,6 @@ window.NEWS = [
     text: "Un trailer animato per presentare l'album d'esordio, fuori venerdì 20 novembre.",
     url: "https://www.instagram.com/p/Df4j5ocOc7k/",
     trailer: true,
-    youtube: "tv_TvrqPmy4",
     image: "assets/news/Df4j5ocOc7k.jpg",
     cover: "assets/covers/la-locandiera.jpg"
   },

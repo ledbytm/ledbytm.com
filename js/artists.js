@@ -7,7 +7,7 @@
     (se mancano si vede la sagoma bianca)
   - cry (facoltativo): breve suono .mp3 o .m4a che parte quando si clicca l'artista
   - videos: ID di YouTube (la parte dopo "watch?v="), data di uscita AAAA-MM-GG
-    e crediti come coppie ["Ruolo", "Nome"]. L'ordine lo calcola il sito dalla data.
+    e crediti come coppie ["Ruolo", "Nome"], con i ruoli in inglese (Director, DP, 1st AC, Photographer...). L'ordine lo calcola il sito dalla data.
   - le visualizzazioni stanno in js/views.js: per aggiornarle lancia
     python3 tools/update-views.py
 */
@@ -31,7 +31,7 @@ window.ARTISTS = [
       },
       {
         id: "sOXDsnxq40c", title: "DataBank", date: "2026-03-06", music: "Prod. Ddusi",
-        credits: [["Director", "Marco Trentin"], ["DOP", "Piero Vinci"], ["VFX", "Renaldo Tarko"], ["Styling", "Poison Studio"]]
+        credits: [["Director", "Marco Trentin"], ["DP", "Piero Vinci"], ["VFX", "Renaldo Tarko"], ["Styling", "Poison Studio"]]
       },
       {
         id: "hsFhJZ15Le0", title: "440", date: "2026-03-27", music: "Prod. Ddusi",
@@ -39,7 +39,7 @@ window.ARTISTS = [
       },
       {
         id: "ej67o7LkgPo", title: "Soldi e stress", date: "2026-05-08", music: "Prod. Blssd",
-        credits: [["Director", "Marco Trentin"], ["Drone e VHS", "Drew Arts"], ["Styling", "Poison Studio"]]
+        credits: [["Director", "Marco Trentin"], ["Drone & VHS", "Drew Arts"], ["Styling", "Poison Studio"]]
       },
       {
         id: "Rs5OZ5Q8aVE", title: "Pop e perc", date: "2026-06-26", music: "Prod. Ddusi, Jaily",
@@ -47,7 +47,7 @@ window.ARTISTS = [
       },
       {
         id: "XiWjtpIpyvM", title: "Hai mai?", date: "2026-08-28", music: "Prod. Ddusi, Eddie",
-        credits: [["Director", "Marco Trentin"], ["DOP", "Giorgio Zambrano"], ["Ass. DOP", "Francesco Sassaro"], ["Styling", "Lea Busoni, Motivated Styling"]]
+        credits: [["Director", "Marco Trentin"], ["DP", "Giorgio Zambrano"], ["Assistant DP", "Francesco Sassaro"], ["Styling", "Lea Busoni, Motivated Styling"]]
       },
       {
         id: "gHUZQ8gfSUY", title: "Polo Emporio feat. Flaco G", date: "2026-09-18", music: "Prod. Eddie, Blssd",
@@ -75,7 +75,7 @@ window.ARTISTS = [
         music: "Prod. CuBeatz, KIID, Sadturs",
         credits: [
           ["Director", "Marco Trentin"],
-          ["Shot", "Piero Vinci"],
+          ["Camera Operator", "Piero Vinci"],
           ["Art Direction", "Sabrina Salem"],
           ["Executive Direction", "Samuel Beraldi"]
         ]
@@ -114,13 +114,13 @@ window.ARTISTS = [
         credits: [
           ["Director", "Marco Trentin"],
           ["DP", "Francesco Sassaro"],
-          ["Ex. Producer", "Samuel Beraldi"],
-          ["Producers", "Lorenzo Tanzarella, Nicolò Marcato, Alessandro Facca"],
+          ["Executive Producer", "Samuel Beraldi"],
+          ["Producer", "Lorenzo Tanzarella, Nicolò Marcato, Alessandro Facca"],
           ["1st AC", "Luca Monaro"],
-          ["VFX e Compositing", "Mario Stabile"],
+          ["VFX & Compositing", "Mario Stabile"],
           ["3D", "fvcknyco"],
           ["AI", "Prod Tekvision"],
-          ["Produzione", "LedByTM x No Regular Music"]
+          ["Production", "LedByTM x No Regular Music"]
         ]
       }
     ]
@@ -148,7 +148,7 @@ window.ARTISTS = [
           ["DP", "Giorgio Zambrano"],
           ["VHS", "Francesco Sassaro"],
           ["Drone", "Drew Arts"],
-          ["Fotografo", "Wassupeffe"]
+          ["Photographer", "Wassupeffe"]
         ]
       }
     ]
@@ -175,12 +175,12 @@ window.ARTISTS = [
         credits: [
           ["Director", "Marco Trentin"],
           ["DP", "Giorgio Zambrano"],
-          ["Ass. DP", "Francesco Sassaro"],
+          ["Assistant DP", "Francesco Sassaro"],
           ["Camera Operator", "Piero Vinci"],
           ["1st AC", "Weapty"],
-          ["Fotografo", "Wassupeffe"],
+          ["Photographer", "Wassupeffe"],
           ["Styling", "Andri Dalla"],
-          ["Produzione", "The Hills"]
+          ["Production", "The Hills"]
         ]
       },
       {
@@ -215,7 +215,7 @@ window.ARTISTS = [
         credits: [
           ["Director", "Marco Trentin"],
           ["Color", "Marco Trentin"],
-          ["Edit, VFX e AI", "yohdistro"],
+          ["Editing, VFX & AI", "yohdistro"],
           ["Styling", "Motivated Styling"]
         ]
       },
@@ -286,7 +286,7 @@ window.ARTISTS = [
         date: "2026-06-19",
         credits: [
           ["Director", "Marco Trentin"],
-          ["Location e diamonds", "Rodrigo Risivi"],
+          ["Location & Diamonds", "Rodrigo Risivi"],
           ["Executive Producer", "Samuel Beraldi"]
         ]
       },
@@ -297,16 +297,16 @@ window.ARTISTS = [
         credits: [
           ["Director", "Marco Trentin"],
           ["Executive Producer", "Matteo Stefani"],
-          ["DOP", "Daviko Toriya"],
-          ["Producers", "Arianna Pera, Alessandro Guida"],
+          ["DP", "Daviko Toriya"],
+          ["Producer", "Arianna Pera, Alessandro Guida"],
           ["Operator", "Ludovico Paiella"],
           ["1st AC", "Elena Grassi"],
           ["Gaffer", "David di Tullio"],
           ["Styling", "Ginevra Polverelli, Marco Mundo"],
-          ["Editing e Color", "Marco Trentin"],
+          ["Editor & Colorist", "Marco Trentin"],
           ["VFX", "Mario Stabile"],
-          ["Backstage", "Federico Caraffa"],
-          ["Produzione", "Borotalco.tv"]
+          ["BTS", "Federico Caraffa"],
+          ["Production", "Borotalco.tv"]
         ]
       },
       {
@@ -321,8 +321,8 @@ window.ARTISTS = [
           ["1st AD", "Riccardo Paolino"],
           ["Gaffer", "David di Tullio"],
           ["Styling", "Omar Mansour, Silvia Sorrentini"],
-          ["Direzione e coordinamento", "Samuel Beraldi"],
-          ["Produzione", "Borotalco.tv"]
+          ["Direction & Coordination", "Samuel Beraldi"],
+          ["Production", "Borotalco.tv"]
         ]
       },
       {
@@ -332,18 +332,18 @@ window.ARTISTS = [
         credits: [
           ["Director", "Marco Trentin"],
           ["Executive Producer", "Matteo Stefani"],
-          ["Direttore Esecutivo", "Samuel Beraldi"],
-          ["DOP", "Ludovico Paiella"],
+          ["Executive Director", "Samuel Beraldi"],
+          ["DP", "Ludovico Paiella"],
           ["Producer", "Alessandro Guida"],
           ["1st AD", "Lorenzo Dellapasqua"],
           ["1st AC", "Elena Grasso"],
           ["Gaffer", "David Di Tullio"],
           ["Drone", "Marcello Rinaldi"],
           ["Styling", "Roberta Blasarin"],
-          ["Make Up", "Miriam Frappetta"],
-          ["Editor e Colorist", "Marco Trentin"],
+          ["Make-up", "Miriam Frappetta"],
+          ["Editor & Colorist", "Marco Trentin"],
           ["VFX", "NOEM"],
-          ["Produzione", "Borotalco.tv"]
+          ["Production", "Borotalco.tv"]
         ]
       }
     ]
@@ -369,11 +369,11 @@ window.ARTISTS = [
           ["Director", "Marco Trentin"],
           ["DP", "Francesco Sassaro, Giorgio Zambrano"],
           ["VFX", "Tekvision"],
-          ["Foto", "Gregorio Alessandrini"],
+          ["Photographer", "Gregorio Alessandrini"],
           ["Styling", "Omar Mansour"],
           ["Location", "September Park"],
           ["Producer", "Nicolò Marcato, Alessandro Facca"],
-          ["Produzione", "NRM, LedByTM"]
+          ["Production", "NRM, LedByTM"]
         ]
       },
       {
@@ -383,8 +383,8 @@ window.ARTISTS = [
         credits: [
           ["Director", "Marco Trentin"],
           ["DP", "Mattia Carvelli"],
-          ["Direttore esecutivo", "Samuel Beraldi"],
-          ["Supporto produzione", "Lorenzo Tanzarella, Vrag"]
+          ["Executive Director", "Samuel Beraldi"],
+          ["Production Support", "Lorenzo Tanzarella, Vrag"]
         ]
       },
       {
@@ -404,8 +404,8 @@ window.ARTISTS = [
         date: "2026-12-11",
         credits: [
           ["Creative Direction", "Marco Trentin"],
-          ["AI video e edit", "Tekvision"],
-          ["Produzione", "LedByTM"]
+          ["AI Video & Editing", "Tekvision"],
+          ["Production", "LedByTM"]
         ]
       }
     ]
@@ -431,7 +431,7 @@ window.ARTISTS = [
         credits: [
           ["Director", "Andrea Calvitti, Francesco Sassaro, Marco Trentin"],
           ["1st AC", "Giorgio Zambrano"],
-          ["Foto", "Midi"],
+          ["Photographer", "Midi"],
           ["GFX", "1Volpe, sonobolo"]
         ]
       }

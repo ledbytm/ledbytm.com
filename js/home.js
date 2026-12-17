@@ -85,14 +85,14 @@
       "</article>";
   }).join("");
 
-  /* ---------- Notizie (js/news.js): le 7 più recenti, 2 grandi + 5 in elenco ---------- */
+  /* ---------- Notizie (js/news.js): le 6 più recenti, 2 grandi + 4 a lato (alte quanto le grandi) ---------- */
   var bySlug = {};
   ARTISTS.forEach(function (a) { bySlug[a.slug] = a; });
   var shortDate = function (d) {
     var p = d.split("-");
     return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric" }).replace(".", "");
   };
-  var NEWS = (window.NEWS || []).slice().sort(function (x, y) { return String(y.date).localeCompare(String(x.date)); }).slice(0, 7);
+  var NEWS = (window.NEWS || []).slice().sort(function (x, y) { return String(y.date).localeCompare(String(x.date)); }).slice(0, 6);
   var newsCards = NEWS.map(function (n, k) {
     var a = bySlug[n.artist];
     var media = n.youtube
@@ -120,7 +120,7 @@
           : '<a class="link ncard__src" href="' + esc(n.url) + '" target="_blank" rel="noopener">' +
               (/instagram\.com/.test(n.url) ? "Instagram" : "Guarda") + " " + ARROW + "</a>") +
         /* notizie piccole: la descrizione si apre solo col tasto + */
-        (k >= 2 && n.text ? '<button class="ncard__more" type="button" aria-expanded="false" aria-controls="nt' + k + '" aria-label="Approfondisci"><span aria-hidden="true">+</span></button>' : "") +
+        (k >= 2 && n.text ? '<button class="vcard__more ncard__more" type="button" aria-expanded="false" aria-controls="nt' + k + '"><span>Leggi</span><i aria-hidden="true"></i></button>' : "") +
         "</div>" +
       "</div></article>";
   });
@@ -137,18 +137,26 @@
     var card = more.closest(".ncard"), open = !card.classList.contains("is-open");
     card.classList.toggle("is-open", open);
     more.setAttribute("aria-expanded", String(open));
-    more.setAttribute("aria-label", open ? "Chiudi" : "Approfondisci");
   });
 
   /* ---------- I più visti: classifica della settimana (js/ranking.js) ---------- */
   var HIST = window.RANKING || [];
-  var rank = ALL.slice().sort(function (x, y) { return viewsOf(y.v) - viewsOf(x.v); }).slice(0, 5);
+  var day = function (d) { var p = d.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]); };
+  /* Power Ranking: conta le visualizzazioni fatte nelle ultime 4 settimane (non quelle di sempre).
+     Base = la fotografia settimanale di circa 4 settimane fa; finché non ce n'è una così vecchia
+     si usa la più vecchia disponibile (almeno 1 settimana), e se non c'è nemmeno quella le visualizzazioni totali */
+  var now = window.VIEWS_UPDATED ? day(window.VIEWS_UPDATED) : Date.now();
+  var snaps = HIST.filter(function (x) { return x.views && day(x.week) <= now - 7 * 864e5; });
+  var old4 = snaps.filter(function (x) { return day(x.week) <= now - 28 * 864e5; });
+  var base = old4.length ? old4[old4.length - 1] : snaps[0];
+  var span = base ? Math.min(4, Math.round((now - day(base.week)) / (7 * 864e5))) : 0;
+  var gainOf = function (v) { return base ? Math.max(0, viewsOf(v) - (base.views[v.id] || 0)) : viewsOf(v); };
+  var rank = ALL.slice().sort(function (x, y) { return gainOf(y.v) - gainOf(x.v) || viewsOf(y.v) - viewsOf(x.v); }).slice(0, 5);
   /* settimana precedente: l'ultima fotografia completa prima di quella in corso
      (le voci "seed" segnano solo da quando un video è al n.1, aggiunte a mano) */
   var full = HIST.filter(function (x) { return !x.seed && x.top.length >= 5; });
   var prevTop = full.length > 1 ? full[full.length - 2].top.slice(0, 5) : null;
   /* da quando il n.1 è in cima: la prima fotografia di fila con lo stesso n.1 */
-  var day = function (d) { var p = d.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]); };
   var since = null;
   for (var h = HIST.length - 1; h >= 0 && HIST[h].top[0] === rank[0].v.id; h--) since = HIST[h].week;
   var today = new Date(), nowDay = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
@@ -173,7 +181,9 @@
           (k === 0 ? '<span class="fcard__streak">' + CROWN + "<b>" + weeksTop + "</b>" + (weeksTop === 1 ? "settimana" : "settimane") + " al n.1</span>" : "") +
         "</span>" +
         '<span class="fcard__text">' +
-          '<span class="fcard__views">' + esc(fmtViews(viewsOf(x.v))) + " visualizzazioni</span>" +
+          '<span class="fcard__views">' + (base
+            ? "+" + esc(fmtViews(gainOf(x.v))) + " in " + span + (span === 1 ? " settimana" : " settimane")
+            : esc(fmtViews(viewsOf(x.v))) + " visualizzazioni") + "</span>" +
           '<span class="fcard__title">' + esc(x.v.title) + "</span>" +
           '<span class="fcard__artist">' + esc(x.a.name) + "</span>" +
           '<span class="fcard__play">' + PLAY + "Guarda</span>" +
@@ -191,6 +201,7 @@
     return { w: Math.ceil(((t - y0) / 864e5 + 1) / 7), y: t.getUTCFullYear() };
   };
   if (wk) { var iw = isoWeek(wk); $("rankNote").textContent = "Power Ranking · Week " + iw.w + " '" + String(iw.y).slice(2); }
+  $("rankNote").title = base ? "Visualizzazioni fatte nelle ultime " + span + " settimane" : "Visualizzazioni totali (lo storico delle 4 settimane si sta riempiendo)";
 
   /* un clic sull'anteprima apre il video al suo posto */
   document.addEventListener("click", function (e) {
@@ -337,7 +348,7 @@
     b.classList.remove("is-spin"); void b.offsetWidth; b.classList.add("is-spin");
     rollCrew();
   });
-  $("homeProg").innerHTML = "<b>" + pad(ARTISTS.length, 2) + "</b><i>/" + SLOTS + "</i><small>sbloccati</small>";
+  $("homeProg").innerHTML = "<b>" + pad(ARTISTS.length, 2) + '</b><small><i class="prog__dot" aria-hidden="true"></i>altri in arrivo</small>';
 
   /* ---------- Frecce dei caroselli ---------- */
   document.querySelectorAll("[data-rail]").forEach(function (btn) {
@@ -360,15 +371,13 @@
   }).join("");
   $("reels").hidden = !REELS.length;
 
-  /* ---------- Numeri ---------- */
+  /* ---------- Numeri: le visualizzazioni totali, in alto a destra nella barra ---------- */
   var totalViews = ALL.reduce(function (t, x) { return t + viewsOf(x.v); }, 0);
-  var num = function (val, label, main) {
-    return '<div class="numbers__item' + (main ? " numbers__item--main" : "") + '"><b>' + val + "</b><span>" + label + "</span></div>";
-  };
-  $("numbers").innerHTML =
-    num(fmtViews(totalViews), "visualizzazioni", true) +
-    num(ALL.length, "video") +
-    num(ARTISTS.length, ARTISTS.length === 1 ? "artista" : "artisti");
+  if (totalViews) {
+    $("navStat").innerHTML = "<b>" + esc(fmtViews(totalViews)) + "</b> views";
+    $("navStat").title = "Visualizzazioni YouTube di tutti i nostri video";
+    $("navStat").hidden = false;
+  }
   /* ---------- Barra delle sezioni: la linea arancione segue la sezione che stai guardando ---------- */
   var subLinks = [].slice.call(document.querySelectorAll(".subnav a"));
   var spy = function () {

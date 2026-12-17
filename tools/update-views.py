@@ -43,7 +43,8 @@ out = ("/* Visualizzazioni YouTube per video. Generato da tools/update-views.py,
 (root / "js/views.js").write_text(out)
 print("Totale:", sum(views.values()))
 
-# Classifica settimanale "I più visti" (js/ranking.js): una fotografia a settimana dei 10 video più visti.
+# Classifica settimanale "I più visti" (js/ranking.js): una fotografia a settimana dei 10 video più visti
+# nelle ultime 4 settimane, con le visualizzazioni di quel giorno (servono a calcolare le settimane dopo).
 # Se l'ultima fotografia ha meno di 7 giorni viene aggiornata, altrimenti se ne aggiunge una nuova:
 # così la home confronta sempre la settimana in corso con quella prima.
 rank_file = root / "js/ranking.js"
@@ -53,10 +54,24 @@ if rank_file.exists():
     if m:
         history = json.loads(m.group(1))
 today = datetime.date.today()
-top = [vid for vid, _ in sorted(views.items(), key=lambda kv: -kv[1])[:10]]
-snap = {"week": today.isoformat(), "top": top}
+# Power Ranking: conta le visualizzazioni fatte nelle ultime 4 settimane. Ogni fotografia si salva le
+# visualizzazioni di tutti i video; la base è quella di circa 4 settimane fa (o la più vecchia, se lo storico
+# è più corto, purché di almeno 7 giorni). Senza base si usano le visualizzazioni totali.
+def age(x): return (today - datetime.date.fromisoformat(x["week"])).days
+snaps = [x for x in history if x.get("views") and age(x) >= 7]
+old4 = [x for x in snaps if age(x) >= 28]
+base = old4[-1] if old4 else (snaps[0] if snaps else None)
+def gain(kv):
+    vid, n = kv
+    return max(0, n - base["views"].get(vid, 0)) if base else n
+top = [vid for vid, _ in sorted(views.items(), key=lambda kv: (-gain(kv), -kv[1]))[:10]]
+snap = {"week": today.isoformat(), "top": top, "views": views}
 if history and (today - datetime.date.fromisoformat(history[-1]["week"])).days < 7:
     snap["week"] = history[-1]["week"]
+    # la fotografia della settimana tiene le visualizzazioni del giorno in cui è stata fatta:
+    # sono la base per contare le 4 settimane successive
+    if history[-1].get("views"):
+        snap["views"] = history[-1]["views"]
     history[-1] = snap
 else:
     history.append(snap)
