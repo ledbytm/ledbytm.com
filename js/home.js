@@ -70,7 +70,19 @@
     var hero = $("heroHome");
     hero.classList.add("is-playing");
     hero.querySelector(".hero-home__media").innerHTML = player(top.v);
+    fitHeroVideo();
   });
+  /* il video si adatta allo spazio che resta sopra al titolo: tutto in una schermata */
+  function fitHeroVideo() {
+    var box = $("heroHome").querySelector(".hero-home__media"), f = box && box.querySelector("iframe");
+    if (!f) return;
+    var cs = getComputedStyle(box);
+    var w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var h = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    var fw = Math.max(0, Math.min(w, h * 16 / 9));
+    f.style.width = Math.round(fw) + "px"; f.style.height = Math.round(fw * 9 / 16) + "px";
+  }
+  addEventListener("resize", fitHeroVideo);
 
   /* ---------- Ultime uscite (carosello) ---------- */
   var latest = ALL.slice(1, 9);
@@ -142,7 +154,7 @@
   /* ---------- I più visti: classifica della settimana (js/ranking.js) ---------- */
   var HIST = window.RANKING || [];
   var day = function (d) { var p = d.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]); };
-  /* Power Ranking: conta le visualizzazioni fatte nelle ultime 4 settimane (non quelle di sempre).
+  /* Power Ranking: i 5 video con più visualizzazioni fatte negli ultimi 28 giorni (i numeri non si mostrano).
      Base = la fotografia settimanale di circa 4 settimane fa; finché non ce n'è una così vecchia
      si usa la più vecchia disponibile (almeno 1 settimana), e se non c'è nemmeno quella le visualizzazioni totali */
   var now = window.VIEWS_UPDATED ? day(window.VIEWS_UPDATED) : Date.now();
@@ -181,9 +193,7 @@
           (k === 0 ? '<span class="fcard__streak">' + CROWN + "<b>" + weeksTop + "</b>" + (weeksTop === 1 ? "settimana" : "settimane") + " al n.1</span>" : "") +
         "</span>" +
         '<span class="fcard__text">' +
-          '<span class="fcard__views">' + (base
-            ? "+" + esc(fmtViews(gainOf(x.v))) + " in " + span + (span === 1 ? " settimana" : " settimane")
-            : esc(fmtViews(viewsOf(x.v))) + " visualizzazioni") + "</span>" +
+
           '<span class="fcard__title">' + esc(x.v.title) + "</span>" +
           '<span class="fcard__artist">' + esc(x.a.name) + "</span>" +
           '<span class="fcard__play">' + PLAY + "Guarda</span>" +
@@ -201,7 +211,7 @@
     return { w: Math.ceil(((t - y0) / 864e5 + 1) / 7), y: t.getUTCFullYear() };
   };
   if (wk) { var iw = isoWeek(wk); $("rankNote").textContent = "Power Ranking · Week " + iw.w + " '" + String(iw.y).slice(2); }
-  $("rankNote").title = base ? "Visualizzazioni fatte nelle ultime " + span + " settimane" : "Visualizzazioni totali (lo storico delle 4 settimane si sta riempiendo)";
+  $("rankNote").title = "I video più visti negli ultimi 28 giorni";
 
   /* un clic sull'anteprima apre il video al suo posto */
   document.addEventListener("click", function (e) {
@@ -215,7 +225,7 @@
     b.replaceWith(box);
   });
 
-  /* ---------- Artisti: 5 a caso a ogni visita (al massimo 2 da sbloccare) + "Scoprili tutti" ---------- */
+  /* ---------- Artisti: 5 a caso a ogni visita (al massimo 2 da sbloccare) + "Tutto il roster" ---------- */
   var shuffle = function (arr) {
     for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
     return arr;
@@ -263,7 +273,7 @@
     }).join("");
     crew += '<a class="ctile ctile--all" href="artisti.html" style="--k:5">' +
       '<img class="ctile__logo" src="assets/brand/logo.png" alt="" width="60" height="32">' +
-      '<span class="ctile__alltext">Scoprili<br>tutti</span>' +
+      '<span class="ctile__alltext">Tutto il<br>roster</span>' +
       '<span class="ctile__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>';
     $("crew").innerHTML = crew;
     /* caselle da sbloccare: lo stesso segnale disturbato della pagina artisti */
@@ -348,7 +358,7 @@
     b.classList.remove("is-spin"); void b.offsetWidth; b.classList.add("is-spin");
     rollCrew();
   });
-  $("homeProg").innerHTML = "<b>" + pad(ARTISTS.length, 2) + '</b><small><i class="prog__dot" aria-hidden="true"></i>altri in arrivo</small>';
+  $("homeProg").innerHTML = window.arcadeProg ? window.arcadeProg(ARTISTS.length) : "";
 
   /* ---------- Frecce dei caroselli ---------- */
   document.querySelectorAll("[data-rail]").forEach(function (btn) {
@@ -371,13 +381,6 @@
   }).join("");
   $("reels").hidden = !REELS.length;
 
-  /* ---------- Numeri: le visualizzazioni totali, in alto a destra nella barra ---------- */
-  var totalViews = ALL.reduce(function (t, x) { return t + viewsOf(x.v); }, 0);
-  if (totalViews) {
-    $("navStat").innerHTML = "<b>" + esc(fmtViews(totalViews)) + "</b> views";
-    $("navStat").title = "Visualizzazioni YouTube di tutti i nostri video";
-    $("navStat").hidden = false;
-  }
   /* ---------- Barra delle sezioni: la linea arancione segue la sezione che stai guardando ---------- */
   var subLinks = [].slice.call(document.querySelectorAll(".subnav a"));
   var spy = function () {

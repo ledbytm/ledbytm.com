@@ -487,7 +487,7 @@
   var nArt = ARTISTS.length;
   if (window.VIEWS_UPDATED && $("footNote")) $("footNote").textContent = "Visualizzazioni YouTube aggiornate al " + fmtDate(window.VIEWS_UPDATED);
   /* niente "10/17": il roster non ha una fine, ne arrivano sempre altri */
-  $("progText").innerHTML = "<b>" + String(nArt).padStart(2, "0") + '</b><small><i class="prog__dot" aria-hidden="true"></i>altri in arrivo</small>';
+  $("progText").innerHTML = window.arcadeProg ? window.arcadeProg(nArt) : "";
 
   function fromHash() {
     var slug = decodeURIComponent(location.hash.slice(1));
