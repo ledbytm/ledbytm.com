@@ -68,7 +68,8 @@
           '<span class="hitem__thumb"><img src="' + thumb(x.v.id, false) + '" alt="" loading="lazy" decoding="async">' +
             "</span>" +
           '<span class="hitem__text"><span class="hitem__title">' + esc(x.v.title) + '</span>' +
-          '<span class="hitem__artist">' + esc(x.a.name) + "</span></span></button>";
+          '<span class="hitem__artist">' + esc(x.a.name) + "</span>" +
+          (x.v.date ? '<span class="hitem__date">' + esc(fmtDate(x.v.date)) + "</span>" : "") + "</span></button>";
       }).join("") +
       '<a class="hero-home__all" href="artisti.html">Tutti i video ' + ARROW + "</a>" +
     "</div>" +
@@ -85,7 +86,8 @@
     $("heroText").innerHTML =
       '<span class="hero-home__eyebrow">' + (x === top ? "Ultima uscita" : "Uscita") + ' <i aria-hidden="true">•</i> <a href="' + artistLink(x.a) + '">' + esc(x.a.name) + "</a></span>" +
       '<h1 class="hero-home__title">' + esc(x.v.title) + "</h1>" +
-      (x.v.music ? '<p class="hero-home__music">' + esc(x.v.music) + "</p>" : "");
+      (x.v.music ? '<p class="hero-home__music">' + esc(x.v.music) + "</p>" : "") +
+      (x.v.date ? '<p class="hero-home__date">' + esc(fmtDate(x.v.date)) + "</p>" : "");
     $("heroBack").hidden = x === top;
     $("heroLabel").hidden = x !== top;
     $("uscite").querySelectorAll(".hitem").forEach(function (b) { b.classList.toggle("is-current", b.dataset.id === x.v.id); });
@@ -208,23 +210,20 @@
       : '<span class="move move--down" title="Scende di ' + (-d) + '">▼ ' + (-d) + "</span>";
   };
   var CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z" fill="currentColor"/></svg>';
+  /* tre livelli: il n.1 grande, il n.2 accanto più piccolo, dal 3 al 5 sotto in fila. Si guardano tutti */
   $("ranking").innerHTML = rank.map(function (x, k) {
-    /* solo il n.1 si guarda: dal 2 al 5 sono anteprime ferme */
-    var tag = k === 0 ? "button" : "div";
-    return '<article class="fcard' + (k < 1 ? " fcard--big" : "") + '">' +
-      (k === 0 ? '<button class="fcard__media" data-id="' + esc(x.v.id) + '" aria-label="Guarda ' + esc(x.v.title) + '">'
-               : '<div class="fcard__media">') +
+    return '<article class="fcard fcard--r' + (k + 1) + (k < 1 ? " fcard--big" : k > 1 ? " fcard--sm" : "") + '">' +
+      '<button class="fcard__media" data-id="' + esc(x.v.id) + '" aria-label="Guarda ' + esc(x.v.title) + '">' +
         '<img src="' + thumb(x.v.id, true) + '" data-id="' + esc(x.v.id) + '" alt="" loading="lazy" decoding="async">' +
         '<span class="fcard__rank">' + pad(k + 1, 2) + "</span>" +
         '<span class="fcard__trend">' + move(x.v.id, k) +
           (k === 0 ? '<span class="fcard__streak" title="' + weeksTop + (weeksTop === 1 ? " settimana" : " settimane") + ' al n.1">' + CROWN + "<b>" + weeksTop + "</b><span>" + (weeksTop === 1 ? "settimana" : "settimane") + " al n.1</span></span>" : "") +
         "</span>" +
         '<span class="fcard__text">' +
-
           '<span class="fcard__title">' + esc(x.v.title) + "</span>" +
           '<span class="fcard__artist">' + esc(x.a.name) + "</span>" +
-          (k === 0 ? '<span class="fcard__play">' + PLAY + "Guarda</span>" : "") +
-        "</span></" + tag + ">" +
+          '<span class="fcard__play">' + PLAY + "Guarda</span>" +
+        "</span></button>" +
       "</article>";
   }).join("");
   fallbackThumbs($("ranking"));
@@ -248,11 +247,14 @@
     var x = ALL.find(function (y) { return y.v.id === id; });
     var box = document.createElement("div");
     box.className = b.className.split(" ")[0] + " is-playing";
+    /* da telefono le posizioni piccole, quando partono, prendono tutta la riga */
+    var card = b.closest(".fcard");
+    if (card) card.classList.add("is-on");
     box.innerHTML = player(x ? x.v : { id: id, title: "" });
     b.replaceWith(box);
   });
 
-  /* ---------- Artisti: 5 a caso a ogni visita (al massimo 2 da sbloccare) + "Tutto il roster" ---------- */
+  /* ---------- Roster: 5 artisti a caso a ogni visita (al massimo 2 da sbloccare) ---------- */
   var shuffle = function (arr) {
     for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
     return arr;
@@ -298,11 +300,7 @@
                 : (window.silhouetteSVG ? window.silhouetteSVG(n) : "")) +
         '<span class="ctile__name">Soon</span></div>';
     }).join("");
-    /* "Tutto il roster" accanto ai 5, solo testo: al Roll resta fermo, cambiano solo le 5 caselle */
-    var all = $("crew").querySelector(".ctile--all");
-    if (all) all.insertAdjacentHTML("beforebegin", crew);
-    else $("crew").innerHTML = crew + '<a class="ctile ctile--all" href="artisti.html" style="--k:5">' +
-      '<span class="ctile__alltext"><small>Tutto il</small><b>Roster</b></span></a>';
+    $("crew").innerHTML = crew;
     /* caselle da sbloccare: lo stesso segnale disturbato della pagina artisti */
     $("crew").querySelectorAll(".ctile--locked").forEach(function (t, j) {
       t.style.setProperty("--d", (j * 2.3 + Math.random() * 3).toFixed(1) + "s");
@@ -376,9 +374,7 @@
     b.classList.remove("is-spin"); void b.offsetWidth; b.classList.add("is-spin");
     var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     crewEl.classList.remove("is-still");
-    var allTile = crewEl.querySelector(".ctile--all");
-    if (allTile) allTile.classList.add("is-fixed");
-    var old = crewEl.querySelectorAll(".ctile:not(.ctile--all)");
+    var old = crewEl.querySelectorAll(".ctile");
     old.forEach(function (t) { t.classList.add("is-out"); });
     setTimeout(function () {
       old.forEach(function (t) { t.remove(); });
@@ -407,6 +403,13 @@
   }).join("");
   $("reels").hidden = !REELS.length;
   fadeEdges($("reels"));
+  /* se i video entrano tutti nella larghezza, si distribuiscono fino al bordo destro (stessa grandezza) e le frecce spariscono */
+  var spread = function () {
+    var r = $("reels"), fits = r.scrollWidth <= r.clientWidth + 2;
+    r.classList.toggle("is-spread", fits);
+    document.querySelector('[data-rail="reels"]').parentNode.hidden = fits;
+  };
+  spread(); addEventListener("resize", spread);
 
   /* ---------- Barra delle sezioni: la linea arancione segue la sezione che stai guardando ---------- */
   var subLinks = [].slice.call(document.querySelectorAll(".subnav a"));
