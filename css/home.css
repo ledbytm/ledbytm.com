@@ -13,12 +13,34 @@
 /* anteprima 16:9 sopra e titolo sotto, tutto in una schermata. Premendo Guarda il video prende
    il posto dell'anteprima nello stesso riquadro: niente cambia dimensione */
 .hero-home {
-  position: relative; display: flex; flex-direction: column; align-items: stretch;
+  position: relative; display: grid; grid-template-columns: minmax(0, 2.7fr) minmax(250px, 1fr); gap: calc(var(--gap) * 1.6);
   height: calc(100svh - 64px); min-height: 520px; max-height: 1100px; overflow: hidden;
+  padding: var(--fib-head) var(--side) 0;
 }
+/* a sinistra l'ultima uscita: anteprima 16:9 e titolo sotto */
+.hero-home__main { order: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .hero-home__media {
-  flex: 1 1 0; min-height: 0; display: grid; place-items: center; padding: var(--fib-head) var(--side) 0;
+  flex: 1 1 0; min-height: 0; display: grid; place-items: center; padding: 0;
 }
+/* a destra le 5 uscite precedenti, in colonna */
+.hero-home__list { order: 2; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-height: 0; padding-bottom: 13px; }
+.hero-home__label, .hero-home__all { font-size: var(--t-s); font-weight: 800; letter-spacing: var(--caps); text-transform: uppercase; }
+.hero-home__all { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); text-decoration: none; transition: color var(--dur-f); }
+.hero-home__all:hover { color: var(--fg); }
+.hitem {
+  flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 1fr); gap: 14px; align-items: center;
+  text-align: left; border-radius: var(--r-sm); transition: background var(--dur-f);
+}
+.hitem__thumb { position: relative; display: block; aspect-ratio: 16 / 9; max-height: 100%; overflow: hidden; border-radius: var(--r-sm); background: var(--ink); }
+.hitem__thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-s) var(--ease); }
+.hitem:hover .hitem__thumb img { transform: scale(1.05); }
+.hitem__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.hitem__title {
+  font-size: var(--t-b); font-weight: 900; font-stretch: condensed; text-transform: uppercase; letter-spacing: -.02em; line-height: 1;
+  color: var(--ink); overflow-wrap: anywhere;
+}
+.hitem__artist { font-size: var(--t-s); font-weight: 700; }
+.hitem.is-current .hitem__thumb { box-shadow: 0 0 0 3px var(--accent); }
 .hero-home__frame {
   position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
   border-radius: var(--r-md); background: var(--ink); padding: 0; animation: heroIn var(--dur-s) var(--ease) both;
@@ -31,7 +53,7 @@
 @keyframes heroIn { from { transform: scale(.98); opacity: 0; } }
 .hero-home__text {
   flex: none; display: flex; flex-direction: column; align-items: center; text-align: center;
-  max-width: 1200px; margin: 0 auto; padding: var(--fib-head) var(--side) 13px;
+  max-width: 1200px; margin: 0 auto; padding: var(--fib-head) 0 13px;
   animation: rise var(--dur-s) var(--dur-f) var(--ease) both;
 }
 .hero-home__eyebrow {
@@ -204,7 +226,7 @@
   content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: repeating-linear-gradient(to bottom, transparent 0 2px, rgb(140 80 15 / .1) 2px 3px);
 }
-.ctile--locked img, .ctile--locked svg { animation: cGlitch 6s infinite var(--d, 0s); }
+.ctile--locked img, .ctile--locked svg { animation: none; }
 .ctile--locked.is-glitching img, .ctile--locked.is-glitching svg { animation: cGlitchHard .9s steps(1) infinite; }
 .ctile--locked.is-glitching::after {
   background: repeating-linear-gradient(to bottom, transparent 0 1px, rgb(140 80 15 / .14) 1px 3px);
@@ -242,25 +264,23 @@
 .is-back .crew .ctile { animation: none; }
 /* Roll come una slot machine: le caselle si girano via una dopo l'altra, le nuove arrivano girando dall'altro lato */
 .crew { perspective: 1200px; }
-.crew .ctile.is-out { animation: flipOut .26s calc(var(--k, 0) * 40ms) cubic-bezier(.5, 0, .9, .4) forwards; pointer-events: none; }
+.crew.is-still .ctile { animation: none; }
 .crew.is-rolling .ctile { animation: flipIn .55s calc(var(--k, 0) * 90ms) var(--ease) both; }
+.crew .ctile.is-out { animation: flipOut .26s calc(var(--k, 0) * 40ms) cubic-bezier(.5, 0, .9, .4) forwards; pointer-events: none; }
 @keyframes flipOut { to { transform: rotateY(90deg) scale(.92); opacity: 0; } }
 @keyframes flipIn {
   0% { transform: rotateY(-90deg) scale(.92); opacity: 0; }
   60% { transform: rotateY(14deg) scale(1.02); opacity: 1; }
   100% { transform: none; opacity: 1; }
 }
-.ctile__num.is-rolling { color: var(--accent); }
-.ctile--locked .ctile__num.is-rolling { color: var(--fg); }
 @media (prefers-reduced-motion: reduce) { .crew .ctile.is-out, .crew.is-rolling .ctile { animation: none; } }
-/* sotto: Roll e il tasto per tutto il roster, due pillole piccole */
-.crew__foot { display: flex; justify-content: center; align-items: center; gap: 10px; padding: var(--fib-head) var(--side) 0; }
-.reroll {
-  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 999px;
-  background: var(--accent); color: var(--ink); transition: transform var(--dur-f) var(--ease), background var(--dur-f);
+/* sotto: Roll e Tutto il roster, solo scritte (niente cornice) */
+.crew__foot { display: flex; justify-content: center; align-items: center; gap: 34px; padding: var(--fib-head) var(--side) 0; }
+.reroll, .crew__foot .pill {
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0; border-radius: 0;
+  background: none; box-shadow: none; color: var(--ink); transform: none; transition: color var(--dur-f);
 }
-.reroll:hover { transform: translateY(-2px); }
-.reroll:active { transform: scale(.96); }
+.reroll:hover, .crew__foot .pill:hover { background: none; color: var(--fg); transform: none; }
 .reroll svg { transition: transform var(--dur-s) var(--ease); }
 .reroll.is-spin svg { animation: spin var(--dur-s) var(--ease); }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -471,7 +491,12 @@ body.modal-open { overflow: hidden; }
 @media (max-width: 820px) {
   /* da telefono l'ultima uscita riempie esattamente la prima schermata (tra la barra in alto e quella in basso):
      sotto non spunta niente a metà */
-  .hero-home { height: calc(100svh - 56px - var(--dock) - env(safe-area-inset-bottom)); min-height: 460px; max-height: none; }
+  .hero-home { display: flex; flex-direction: column; height: auto; max-height: none; min-height: 0; padding: 0; overflow: visible; }
+  .hero-home__main { height: calc(100svh - 56px - var(--dock) - env(safe-area-inset-bottom)); min-height: 460px; }
+  /* da telefono le 5 uscite stanno sotto, in elenco */
+  .hero-home__list { gap: 13px; padding: var(--fib-section) var(--side) 0; }
+  .hitem { flex: none; grid-template-columns: 42% minmax(0, 1fr); }
+  .hitem__thumb { max-height: none; }
   .band__title { font-size: var(--t-xl); }
   .home main > section { scroll-margin-top: 64px; }
   /* da telefono anteprima e titolo stanno insieme al centro dello schermo */
@@ -479,7 +504,7 @@ body.modal-open { overflow: hidden; }
   /* da telefono l'anteprima è da bordo a bordo e alta quanto lo spazio sopra al titolo: il video parte nello stesso riquadro */
   .hero-home__frame { height: 100%; aspect-ratio: auto; border-radius: 0; }
   /* quando parte il video il riquadro torna 16:9 e video e titolo stanno insieme al centro: niente nero in mezzo */
-  .hero-home.is-playing { justify-content: center; }
+  .hero-home.is-playing .hero-home__main { justify-content: center; }
   .hero-home.is-playing .hero-home__media { flex: none; }
   .hero-home.is-playing .hero-home__frame { height: auto; aspect-ratio: 16 / 9; }
   .hero-home__frame .ncard__play { width: 64px; }

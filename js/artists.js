@@ -322,7 +322,7 @@ window.ARTISTS = [
     ]
   },
   {
-    number: 20,
+    number: 10,
     slug: "idra-rxx",
     name: "Idra RXX",
     handle: "@idra.rxx",
@@ -447,11 +447,38 @@ window.ARTISTS = [
       // youtube: ""
     },
     videos: []
+  },
+  {
+    number: 18,
+    slug: "over-lapa",
+    name: "Over Lapa",
+    handle: "@over_lapa",
+    description: "",
+    sprite: "assets/artists/over-lapa/sprite.gif",
+    spriteStatic: "assets/artists/over-lapa/sprite.png",
+    links: {
+      instagram: "https://www.instagram.com/over_lapa/",
+      youtube: "https://www.youtube.com/@Lapa_OVER"
+    },
+    videos: [
+      {
+        id: "k1jMkJPH8rs",
+        title: "DOPE",
+        date: "2026-06-26",
+        credits: [
+          ["Director", "Marco Trentin"],
+          ["Art Director", "Stefano Rielli"],
+          ["DP", "Francesco Sassaro"],
+          ["1st AC", "Luca Monaro"],
+          ["Drone", "Drew Arts"]
+        ]
+      }
+    ]
   }
 ];
 
-/* Caselle totali della griglia (000 … 023); quelle vuote sono "Coming soon" */
-window.DEX_SLOTS = 24;
+/* Caselle totali della griglia (000 … 019); quelle vuote sono "Coming soon" */
+window.DEX_SLOTS = 20;
 
 /* Sagome degli artisti nascosti (numero → immagine già trasformata in sagoma bianca).
    Non mettere mai qui lo sprite originale né il nome: il file è pubblico. */

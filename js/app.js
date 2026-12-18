@@ -69,10 +69,6 @@
           "</div></li>";
       }
     }
-    /* chiude l'ultima riga con il logo */
-    var rest = (3 - SLOTS % 3) % 3 || 3;
-    html += '<li class="grid__logo" style="grid-column: span ' + rest + '" aria-hidden="true">' +
-      '<img src="assets/brand/logo-light.png" alt=""></li>';
     grid.innerHTML = html;
   }
 

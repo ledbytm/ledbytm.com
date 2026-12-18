@@ -52,51 +52,66 @@
     });
   }
 
-  /* ---------- Ultima uscita: anteprima e titolo in una schermata ---------- */
-  /* toccando l'anteprima il video parte nello stesso riquadro: nessuna misura cambia. Il nome dell'artista porta alla sua scheda */
-  var top = ALL[0];
-  $("heroHome").innerHTML =
-    '<div class="hero-home__media"><button class="hero-home__frame" id="heroFrame" type="button" aria-label="Guarda ' + esc(top.v.title) + '">' +
-      '<img src="' + thumb(top.v.id, true) + '" data-id="' + esc(top.v.id) + '" alt="" fetchpriority="high">' +
-      '<span class="ncard__play" aria-hidden="true">' + PLAY + "</span></button></div>" +
-    '<div class="hero-home__text">' +
-      '<span class="hero-home__eyebrow">Ultima uscita <i aria-hidden="true">•</i> <a href="' + artistLink(top.a) + '">' + esc(top.a.name) + "</a></span>" +
-      '<h1 class="hero-home__title">' + esc(top.v.title) + "</h1>" +
-      (top.v.music ? '<p class="hero-home__music">' + esc(top.v.music) + "</p>" : "") +
-    "</div>";
-  fallbackThumbs($("heroHome"));
+  /* ---------- Ultima uscita a sinistra, le 5 uscite precedenti in colonna a destra ---------- */
+  /* toccando l'anteprima il video parte nello stesso riquadro; toccando un'uscita della colonna
+     quella prende il posto grande e parte. Il nome dell'artista porta alla sua scheda */
+  var top = ALL[0], shown = top;
+  var latest = ALL.slice(1, 6);
+  $("uscite").innerHTML =
+    '<div class="hero-home__list" aria-label="Ultime uscite">' +
+      '<div class="hero-home__label">Ultime uscite</div>' +
+      latest.map(function (x) {
+        return '<button class="hitem" type="button" data-id="' + esc(x.v.id) + '" aria-label="Guarda ' + esc(x.v.title) + '">' +
+          '<span class="hitem__thumb"><img src="' + thumb(x.v.id, false) + '" alt="" loading="lazy" decoding="async"></span>' +
+          '<span class="hitem__text"><span class="hitem__title">' + esc(x.v.title) + '</span>' +
+          '<span class="hitem__artist">' + esc(x.a.name) + "</span></span></button>";
+      }).join("") +
+      '<a class="hero-home__all" href="artisti.html">Tutti i video ' + ARROW + "</a>" +
+    "</div>" +
+    '<div class="hero-home__main"><div class="hero-home__media"><button class="hero-home__frame" id="heroFrame" type="button"></button></div>' +
+    '<div class="hero-home__text" id="heroText"></div></div>';
+  function showMain(x, play) {
+    shown = x;
+    var f = $("heroFrame");
+    f.classList.remove("is-on"); $("uscite").classList.remove("is-playing");
+    f.setAttribute("aria-label", "Guarda " + x.v.title);
+    f.innerHTML = '<img src="' + thumb(x.v.id, true) + '" data-id="' + esc(x.v.id) + '" alt=""' + (x === top ? ' fetchpriority="high"' : "") + ">" +
+      '<span class="ncard__play" aria-hidden="true">' + PLAY + "</span>";
+    $("heroText").innerHTML =
+      '<span class="hero-home__eyebrow">' + (x === top ? "Ultima uscita" : "Uscita") + ' <i aria-hidden="true">•</i> <a href="' + artistLink(x.a) + '">' + esc(x.a.name) + "</a></span>" +
+      '<h1 class="hero-home__title">' + esc(x.v.title) + "</h1>" +
+      (x.v.music ? '<p class="hero-home__music">' + esc(x.v.music) + "</p>" : "");
+    $("uscite").querySelectorAll(".hitem").forEach(function (b) { b.classList.toggle("is-current", b.dataset.id === x.v.id); });
+    fallbackThumbs($("heroFrame"));
+    if (play) playHero();
+  }
   function playHero() {
     var f = $("heroFrame");
     if (f.classList.contains("is-on")) return;
-    f.classList.add("is-on"); $("heroHome").classList.add("is-playing");
-    f.innerHTML = player(top.v);
+    f.classList.add("is-on"); $("uscite").classList.add("is-playing");
+    f.innerHTML = player(shown.v);
   }
   $("heroFrame").addEventListener("click", playHero);
+  $("uscite").querySelector(".hero-home__list").addEventListener("click", function (e) {
+    var b = e.target.closest(".hitem");
+    if (!b) return;
+    var x = ALL.find(function (y) { return y.v.id === b.dataset.id; });
+    showMain(x, true);
+    if (matchMedia("(max-width: 820px)").matches) $("uscite").scrollIntoView({ behavior: "smooth" });
+  });
+  showMain(top, false);
   /* il riquadro 16:9 prende tutto lo spazio che resta sopra al titolo */
   function fitHero() {
-    var box = $("heroHome").querySelector(".hero-home__media"), f = $("heroFrame");
+    var box = $("uscite").querySelector(".hero-home__media"), f = $("heroFrame");
     var cs = getComputedStyle(box);
     var w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     var h = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     /* da telefono il riquadro non si allunga: è largo quanto lo schermo */
-    if (getComputedStyle(box).flexGrow === "0") { f.style.width = ""; return; }
+    if (cs.flexGrow === "0") { f.style.width = ""; return; }
     f.style.width = Math.round(Math.max(0, Math.min(w, h * 16 / 9))) + "px";
   }
   fitHero();
   addEventListener("resize", fitHero);
-
-  /* ---------- Ultime uscite (carosello) ---------- */
-  var latest = ALL.slice(1, 9);
-  $("rail").innerHTML = latest.map(function (x) {
-    return '<article class="rcard">' +
-      '<button class="rcard__thumb" data-id="' + esc(x.v.id) + '" aria-label="Guarda ' + esc(x.v.title) + '">' +
-        '<img src="' + thumb(x.v.id, false) + '" alt="" loading="lazy" decoding="async">' +
-        '<span class="vcard__play">' + PLAY + "Guarda</span></button>" +
-      '<div class="rcard__body">' +
-        '<div class="rcard__title">' + esc(x.v.title) + "</div>" +
-        '<a class="rcard__artist" href="' + artistLink(x.a) + '">' + esc(x.a.name) + "</a>" +
-      "</div></article>";
-  }).join("");
 
   /* ---------- Notizie (js/news.js): le 6 più recenti, 2 grandi + 4 a lato (alte quanto le grandi) ---------- */
   var bySlug = {};
@@ -338,22 +353,8 @@
       stop(t); start(t);
       t._ge = setTimeout(function () { stop(t); }, 3000);
     });
-    /* ogni tanto una scritta prova a decrittarsi da sola */
-    setInterval(function () {
-      if (still.matches || document.hidden) return;
-      var ts = crewBox.querySelectorAll(".ctile--locked:not(.is-glitching)");
-      if (!ts.length) return;
-      var t = ts[Math.floor(Math.random() * ts.length)], nm = t.querySelector(".ctile__name"), i = 0;
-      var id = setInterval(function () {
-        if (t._g) { clearInterval(id); return; }
-        nm.textContent = ++i < 14 ? rnd(glyphs, 3 + Math.floor(Math.random() * 4)) : "Soon";
-        nm.classList.toggle("is-decoding", i < 14);
-        if (i >= 14) clearInterval(id);
-      }, 55);
-    }, 1600);
   })();
-  /* Roll come una slot machine: le caselle si girano una dopo l'altra, i numeri scorrono
-     e si fermano sul nuovo artista */
+  /* Roll: le caselle si girano una dopo l'altra e arrivano le nuove; poi tutto resta fermo */
   var rolling = false;
   $("reroll").addEventListener("click", function () {
     if (rolling) return;
@@ -361,19 +362,13 @@
     var b = $("reroll"), crewEl = $("crew");
     b.classList.remove("is-spin"); void b.offsetWidth; b.classList.add("is-spin");
     var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    crewEl.classList.remove("is-still");
     crewEl.querySelectorAll(".ctile").forEach(function (t) { t.classList.add("is-out"); });
     setTimeout(function () {
       crewEl.classList.add("is-rolling");
       rollCrew();
-      if (!reduce) crewEl.querySelectorAll(".ctile").forEach(function (t, k) {
-        var num = t.querySelector(".ctile__num"), fin = num.textContent, stopAt = Date.now() + 380 + k * 90;
-        num.classList.add("is-rolling");
-        var id = setInterval(function () {
-          if (Date.now() >= stopAt) { clearInterval(id); num.textContent = fin; num.classList.remove("is-rolling"); return; }
-          num.textContent = String(Math.floor(Math.random() * SLOTS)).padStart(3, "0");
-        }, 50);
-      });
-      setTimeout(function () { crewEl.classList.remove("is-rolling"); rolling = false; }, 950);
+      /* finito il giro le caselle restano ferme */
+      setTimeout(function () { crewEl.classList.remove("is-rolling"); crewEl.classList.add("is-still"); rolling = false; }, 950);
     }, reduce ? 0 : 360);
   });
 
@@ -394,7 +389,7 @@
       '<span class="reel__title">' + esc(r.title) + "</span></a>";
   }).join("");
   $("reels").hidden = !REELS.length;
-  fadeEdges($("rail"), true); fadeEdges($("reels"));
+  fadeEdges($("reels"));
 
   /* ---------- Barra delle sezioni: la linea arancione segue la sezione che stai guardando ---------- */
   var subLinks = [].slice.call(document.querySelectorAll(".subnav a"));
