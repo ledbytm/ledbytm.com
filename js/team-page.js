@@ -107,7 +107,8 @@
     if (e.key === "ArrowLeft") openPerson(cur - 1);
     if (e.key === "ArrowRight") openPerson(cur + 1);
   });
-  /* da telefono, come nelle schede artisti: a destra o sinistra per cambiare persona, con la stessa animazione */
+  /* da telefono, come nelle schede artisti: trascina giù (dalla cima) per chiudere,
+     a destra o sinistra per cambiare persona, con le stesse animazioni */
   (function swipe() {
     var inner = $("pInner"), x0, y0, mode, dx, dy, t0;
     function reset() { inner.style.transition = ""; inner.style.transform = ""; inner.style.opacity = ""; }
@@ -120,17 +121,29 @@
       dx = e.touches[0].clientX - x0; dy = e.touches[0].clientY - y0;
       if (!mode) {
         if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-        mode = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "off";
+        mode = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : (dy > 0 && modal.scrollTop <= 0 ? "down" : "off");
         if (mode === "off") return;
       }
       e.preventDefault();
+      if (mode === "down") {
+        modal.style.transition = "none";
+        modal.style.transform = "translateY(" + Math.max(0, dy) + "px)";
+        return;
+      }
       inner.style.transition = "none";
       inner.style.transform = "translateX(" + dx * 0.9 + "px)";
       inner.style.opacity = String(1 - Math.min(Math.abs(dx) / 500, .5));
     }, { passive: false });
     function end() {
-      if (mode !== "x") { x0 = null; mode = null; return; }
       var fast = Date.now() - t0 < 300;
+      if (mode === "down") {
+        var shut = dy > 120 || (fast && dy > 50);
+        modal.style.transition = "transform var(--dur-m) var(--ease)";
+        modal.style.transform = shut ? "translateY(100%)" : "";
+        setTimeout(function () { if (shut) closePerson(); modal.style.transition = ""; modal.style.transform = ""; }, 350);
+        x0 = null; mode = null; return;
+      }
+      if (mode !== "x") { x0 = null; mode = null; return; }
       if (Math.abs(dx) > 80 || (fast && Math.abs(dx) > 40)) {
         var d = dx < 0 ? 1 : -1;
         inner.style.transition = "transform var(--dur-f) ease-in, opacity var(--dur-f) ease-in";

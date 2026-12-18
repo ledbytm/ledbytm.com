@@ -342,6 +342,7 @@
   });
 
   /* Gesti da telefono sulla scheda:
+     - trascinare giù (dalla cima) chiude la scheda
      - scorrere a destra / sinistra passa all'artista precedente / successivo (solo quelli sbloccati) */
   (function () {
     var card = $("card"), inner = $("cardInner");
@@ -357,10 +358,14 @@
       if (!mode) {
         if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
         if (Math.abs(dx) > Math.abs(dy) * 1.2 && ARTISTS.length > 1) mode = "x";
+        else if (dy > 0 && card.scrollTop <= 0) mode = "down";
         else { mode = "off"; return; }
       }
       e.preventDefault();
-      {
+      if (mode === "down") {
+        card.style.transition = "none";
+        card.style.transform = "translateY(" + Math.max(0, dy) + "px)";
+      } else {
         inner.style.transition = "none";
         inner.style.transform = "translateX(" + dx * 0.9 + "px)";
         inner.style.opacity = String(1 - Math.min(Math.abs(dx) / 500, .5));
@@ -369,7 +374,16 @@
     function end() {
       if (!mode || mode === "off") { x0 = null; return; }
       var fast = Date.now() - t0 < 300;
-      {
+      if (mode === "down") {
+        if (dy > 120 || (fast && dy > 50)) {
+          card.style.transition = "transform var(--dur-m) var(--ease)";
+          card.style.transform = "translateY(100%)";
+          setTimeout(function () { closeSheet(); if (!fromHome) reset(card); }, 350);
+        } else {
+          card.style.transition = "transform var(--dur-m) var(--ease)"; card.style.transform = "";
+          setTimeout(function () { reset(card); }, 350);
+        }
+      } else {
         var go = Math.abs(dx) > 80 || (fast && Math.abs(dx) > 40);
         if (go) {
           var d = dx < 0 ? 1 : -1;
