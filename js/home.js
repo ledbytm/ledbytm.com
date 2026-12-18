@@ -120,7 +120,18 @@
     var need = probe.getBoundingClientRect().width, size = parseFloat(getComputedStyle(probe).fontSize);
     probe.remove();
     var avail = t.parentNode.clientWidth;
-    if (need > avail) t.style.fontSize = Math.max(18, Math.floor(size * avail / need * 0.98)) + "px";
+    if (need > avail) t.style.fontSize = Math.max(18, Math.floor(size * avail / need * 0.96)) + "px";
+    /* anche le righe piccole (uscita · artista, produzione, director) si stringono invece di essere tagliate */
+    [].forEach.call(t.parentNode.children, function (el) {
+      if (el === t) return;
+      el.style.fontSize = "";
+      [].forEach.call(el.querySelectorAll("a"), function (x) { x.style.fontSize = ""; });
+      var k = el.scrollWidth > avail ? avail / el.scrollWidth * 0.98 : 1;
+      if (k < 1) {
+        el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * k) + "px";
+        [].forEach.call(el.querySelectorAll("a"), function (x) { x.style.fontSize = (parseFloat(getComputedStyle(x).fontSize) * k) + "px"; });
+      }
+    });
   }
   function playHero() {
     var f = $("heroFrame");
@@ -142,6 +153,7 @@
   function fitHero() {
     var hero = $("uscite"), panel = hero.querySelector(".hero-home__panel"), main = hero.querySelector(".hero-home__main"), list = hero.querySelector(".hero-home__list"), f = $("heroFrame");
     var text = $("heroText");
+    hero.style.height = ""; hero.style.minHeight = "";
     if (matchMedia("(max-width: 820px)").matches) { f.style.width = ""; text.style.width = ""; list.style.height = ""; panel.style.gridTemplateColumns = ""; return; } /* telefono */
     var cs = getComputedStyle(panel);
     var h = panel.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - text.offsetHeight;
@@ -149,13 +161,17 @@
     var inner = panel.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(cs.columnGap);
     var listMin = Math.min(390, Math.max(300, inner * .26));
     var w = Math.round(Math.max(0, Math.min(inner - listMin, h * 16 / 9)));
-    /* la riga del titolo è larga quanto il video: le views finiscono sul bordo del video */
     /* la riga del titolo è larga quanto il video: le views finiscono sul bordo destro del video */
     f.style.width = w + "px"; text.style.width = w + "px";
     fitTitle();
     panel.style.gridTemplateColumns = w + "px minmax(0, 560px)";
+    /* schermi alti e stretti: il video non riempie l'altezza, allora il pannello si stringe attorno al contenuto
+       (niente vuoti sotto al titolo né colonna più lunga del video) */
+    var avail = panel.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    var full = Math.round(w * 9 / 16) + text.offsetHeight;
+    if (full < avail - 2) { hero.style.minHeight = "0"; hero.style.height = (hero.clientHeight - (avail - full)) + "px"; avail = full; }
     /* la colonna è alta quanto tutto il pannello: dalla cima del video al fondo del titolo */
-    list.style.height = (panel.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) + "px";
+    list.style.height = avail + "px";
   }
   fitHero();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHero);
