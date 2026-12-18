@@ -150,7 +150,8 @@
     var listMin = Math.min(390, Math.max(300, inner * .26));
     var w = Math.round(Math.max(0, Math.min(inner - listMin, h * 16 / 9)));
     /* la riga del titolo è larga quanto il video: le views finiscono sul bordo del video */
-    f.style.width = w + "px"; text.style.width = w + "px";
+    /* la riga del titolo sporge di metà dello spazio tra video e colonna: le views stanno un po' più a destra del video */
+    f.style.width = w + "px"; text.style.width = (w + Math.round(parseFloat(cs.columnGap) / 2)) + "px";
     fitTitle();
     panel.style.gridTemplateColumns = w + "px minmax(0, 560px)";
     /* la colonna è alta quanto tutto il pannello: dalla cima del video al fondo del titolo */
