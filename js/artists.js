@@ -191,6 +191,15 @@ window.ARTISTS = [
         credits: [
           ["Director", "Marco Trentin"]
         ]
+      },
+      {
+        id: "zpO8HWJJeAQ",
+        title: "HARDER BETTER FASTER STRONGER FREESTYLE",
+        date: "2026-12-17",
+        music: "Prod. Young Miles",
+        credits: [
+          ["Director", "LedByTM, Tommaso Vicentini"]
+        ]
       }
     ]
   },
@@ -433,6 +442,30 @@ window.ARTISTS = [
           ["1st AC", "Giorgio Zambrano"],
           ["Photographer", "Midi"],
           ["GFX", "1Volpe, sonobolo"]
+        ]
+      }
+    ]
+  },
+  {
+    number: 14,
+    slug: "ddusi",
+    name: "Ddusi",
+    handle: "@bigddusi",
+    description: "",
+    // sprite: "assets/artists/ddusi/sprite.gif",   // da aggiungere: finché manca si vede la sagoma
+    // spriteStatic: "assets/artists/ddusi/sprite.png",
+    links: {
+      instagram: "https://www.instagram.com/bigddusi/",
+      youtube: "https://www.youtube.com/@ddusiofficial"
+    },
+    videos: [
+      {
+        id: "-3HMPctAjcs",
+        title: "INFUSO",
+        date: "2026-12-17",
+        music: "Prod. Ddusi, Breezy",
+        credits: [
+          ["Director", "Marco Trentin, NOEM"]
         ]
       }
     ]

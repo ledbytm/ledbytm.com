@@ -26,5 +26,7 @@ window.VIEWS = {
   "60LmwziI9qU": 114780,
   "tv_TvrqPmy4": 9944,
   "kEcj2c8mo6k": 6322,
-  "RI27iqpqJEQ": 37939
+  "RI27iqpqJEQ": 37939,
+  "zpO8HWJJeAQ": 123,
+  "-3HMPctAjcs": 4720
 };

@@ -52,37 +52,45 @@
     });
   }
 
-  /* ---------- Ultima uscita, a tutto schermo ---------- */
+  /* ---------- Ultima uscita: anteprima e titolo in una schermata ---------- */
+  /* premendo Guarda il video parte nello stesso riquadro dell'anteprima: nessuna misura cambia */
   var top = ALL[0];
   $("heroHome").innerHTML =
-    '<div class="hero-home__media"><img src="' + thumb(top.v.id, true) + '" data-id="' + esc(top.v.id) + '" alt="" fetchpriority="high"></div>' +
+    '<div class="hero-home__media"><button class="hero-home__frame" id="heroFrame" type="button" aria-label="Guarda ' + esc(top.v.title) + '">' +
+      '<img src="' + thumb(top.v.id, true) + '" data-id="' + esc(top.v.id) + '" alt="" fetchpriority="high">' +
+      '<span class="ncard__play" aria-hidden="true">' + PLAY + "</span></button></div>" +
     '<div class="hero-home__text">' +
       '<span class="hero-home__eyebrow">Ultima uscita <i aria-hidden="true">•</i> <a href="' + artistLink(top.a) + '">' + esc(top.a.name) + "</a></span>" +
       '<h1 class="hero-home__title">' + esc(top.v.title) + "</h1>" +
       (top.v.music ? '<p class="hero-home__music">' + esc(top.v.music) + (dirOf(top.v) ? " <i aria-hidden=\"true\">•</i> Director " + esc(dirOf(top.v)) : "") + "</p>" : "") +
       '<div class="hero-home__actions">' +
-        '<button class="hero-home__play" id="heroPlay">' + PLAY + "Guarda</button>" +
+        '<button class="hero-home__play" id="heroPlay" type="button" aria-pressed="false">' + PLAY + "<span>Guarda</span></button>" +
         '<a class="link" href="' + artistLink(top.a) + '">Scheda artista ' + ARROW + "</a>" +
       "</div>" +
     "</div>";
   fallbackThumbs($("heroHome"));
-  $("heroPlay").addEventListener("click", function () {
-    var hero = $("heroHome");
-    hero.classList.add("is-playing");
-    hero.querySelector(".hero-home__media").innerHTML = player(top.v);
-    fitHeroVideo();
-  });
-  /* il video si adatta allo spazio che resta sopra al titolo: tutto in una schermata */
-  function fitHeroVideo() {
-    var box = $("heroHome").querySelector(".hero-home__media"), f = box && box.querySelector("iframe");
-    if (!f) return;
+  function playHero() {
+    var f = $("heroFrame");
+    if (f.classList.contains("is-on")) return;
+    f.classList.add("is-on");
+    f.innerHTML = player(top.v);
+    $("heroPlay").setAttribute("aria-pressed", "true");
+    $("heroPlay").querySelector("span").textContent = "In riproduzione";
+  }
+  $("heroPlay").addEventListener("click", playHero);
+  $("heroFrame").addEventListener("click", playHero);
+  /* il riquadro 16:9 prende tutto lo spazio che resta sopra al titolo */
+  function fitHero() {
+    var box = $("heroHome").querySelector(".hero-home__media"), f = $("heroFrame");
     var cs = getComputedStyle(box);
     var w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     var h = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-    var fw = Math.max(0, Math.min(w, h * 16 / 9));
-    f.style.width = Math.round(fw) + "px"; f.style.height = Math.round(fw * 9 / 16) + "px";
+    /* da telefono il riquadro non si allunga: è largo quanto lo schermo */
+    if (getComputedStyle(box).flexGrow === "0") { f.style.width = ""; return; }
+    f.style.width = Math.round(Math.max(0, Math.min(w, h * 16 / 9))) + "px";
   }
-  addEventListener("resize", fitHeroVideo);
+  fitHero();
+  addEventListener("resize", fitHero);
 
   /* ---------- Ultime uscite (carosello) ---------- */
   var latest = ALL.slice(1, 9);
@@ -190,7 +198,7 @@
         '<img src="' + thumb(x.v.id, true) + '" data-id="' + esc(x.v.id) + '" alt="" loading="lazy" decoding="async">' +
         '<span class="fcard__rank">' + pad(k + 1, 2) + "</span>" +
         '<span class="fcard__trend">' + move(x.v.id, k) +
-          (k === 0 ? '<span class="fcard__streak">' + CROWN + "<b>" + weeksTop + "</b>" + (weeksTop === 1 ? "settimana" : "settimane") + " al n.1</span>" : "") +
+          (k === 0 ? '<span class="fcard__streak" title="' + weeksTop + (weeksTop === 1 ? " settimana" : " settimane") + ' al n.1">' + CROWN + "<b>" + weeksTop + "</b><span>" + (weeksTop === 1 ? "settimana" : "settimane") + " al n.1</span></span>" : "") +
         "</span>" +
         '<span class="fcard__text">' +
 

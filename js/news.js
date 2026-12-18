@@ -14,6 +14,26 @@
 */
 window.NEWS = [
   {
+    date: "2026-12-17",
+    artist: "ddusi",
+    tag: "Singolo",
+    title: "Ddusi ha pubblicato Infuso",
+    text: "Il nuovo singolo di Ddusi esce su Steel Music, prodotto da Ddusi insieme a Breezy. Il video lo firmano Marco Trentin e NOEM: lo trovi anche nella sua scheda, tra gli artisti.",
+    url: "https://www.youtube.com/watch?v=-3HMPctAjcs",
+    youtube: "-3HMPctAjcs",
+    image: "https://i.ytimg.com/vi/-3HMPctAjcs/maxresdefault.jpg"
+  },
+  {
+    date: "2026-12-17",
+    artist: "artie-5ive",
+    tag: "Freestyle",
+    title: "Artie 5ive ha pubblicato Harder Better Faster Stronger",
+    text: "Un freestyle sul beat di Young Miles, fuori su Steel Music con l'hashtag #ASPETTANDOVITTORIA. Il video è diretto da LedByTM e Tommaso Vicentini.",
+    url: "https://www.youtube.com/watch?v=zpO8HWJJeAQ",
+    youtube: "zpO8HWJJeAQ",
+    image: "https://i.ytimg.com/vi/zpO8HWJJeAQ/maxresdefault.jpg"
+  },
+  {
     date: "2026-12-07",
     artist: "khodi",
     tag: "EP",
