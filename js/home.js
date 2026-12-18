@@ -456,45 +456,6 @@
     }, reduce ? 0 : 420);
   });
 
-  /* ---------- Record: quattro frasi scritte dai dati dei video (il più visto, il più veloce, l'artista con più video, il primo).
-     Ogni frase ha la miniatura del suo video; toccandola il video parte nel riquadro grande in cima ---------- */
-  (function () {
-    var box = $("recList");
-    if (!box) return;
-    var today = new Date();
-    var age = function (v) { var p = String(v.date || "").split("-"); return p.length < 3 ? 0 : Math.floor((today - new Date(+p[0], p[1] - 1, +p[2])) / 864e5); };
-    var nf = new Intl.NumberFormat("it-IT");
-    var byViews = ALL.slice().sort(function (x, y) { return viewsOf(y.v) - viewsOf(x.v); });
-    var most = byViews[0];
-    var fast = ALL.filter(function (x) { return x !== most && age(x.v) >= 7; })
-      .sort(function (x, y) { return viewsOf(y.v) / age(y.v) - viewsOf(x.v) / age(x.v); })[0];
-    var crew = ARTISTS.slice().sort(function (a, b) { return (b.videos || []).length - (a.videos || []).length; })[0];
-    var crewTop = ALL.filter(function (x) { return x.a === crew; }).sort(function (x, y) { return viewsOf(y.v) - viewsOf(x.v); })[0];
-    var first = ALL[ALL.length - 1];
-    var month = function (d) { var p = d.split("-"); return new Date(+p[0], p[1] - 1, 1).toLocaleDateString("it-IT", { month: "long", year: "numeric" }); };
-    var T = function (x) { return "<mark>" + esc(x.v.title) + "</mark>"; };
-    var rows = [];
-    if (most && viewsOf(most.v)) rows.push([most, "Il più visto", T(most) + " di " + esc(most.a.name) + " ha superato <b>" + esc(fmtViews(viewsOf(most.v))) + "</b> di views."]);
-    if (fast && viewsOf(fast.v)) rows.push([fast, "Il più veloce", T(fast) + " corre: <b>" + esc(nf.format(Math.round(viewsOf(fast.v) / age(fast.v)))) + "</b> views al giorno da quando è uscito."]);
-    if (crew && crewTop) rows.push([crewTop, "La crew", "Con <mark>" + esc(crew.name) + "</mark> abbiamo girato <b>" + (crew.videos || []).length + "</b> videoclip, più che con chiunque altro."]);
-    if (first && first.v.date) rows.push([first, "Il primo", "Tutto è partito da " + T(first) + " di " + esc(first.a.name) + ", a <b>" + esc(month(first.v.date)) + "</b>."]);
-    box.innerHTML = rows.map(function (r, k) {
-      return '<li><button class="rec" type="button" data-id="' + esc(r[0].v.id) + '" aria-label="Guarda ' + esc(r[0].v.title) + '">' +
-        '<span class="rec__num">' + pad(k + 1, 2) + '<small>' + esc(r[1]) + "</small></span>" +
-        '<span class="rec__text">' + r[2] + "</span>" +
-        '<span class="rec__thumb"><img src="' + thumb(r[0].v.id, false) + '" alt="" loading="lazy" decoding="async"><span class="ncard__play" aria-hidden="true">' + PLAY + "</span></span>" +
-        "</button></li>";
-    }).join("");
-    box.addEventListener("click", function (e) {
-      var b = e.target.closest(".rec");
-      if (!b) return;
-      var x = ALL.find(function (y) { return y.v.id === b.dataset.id; });
-      if (!x) return;
-      $("uscite").scrollIntoView({ behavior: "smooth" });
-      showMain(x, true);
-    });
-  })();
-
   /* ---------- Frecce dei caroselli ---------- */
   document.querySelectorAll("[data-rail]").forEach(function (btn) {
     btn.addEventListener("click", function () {
