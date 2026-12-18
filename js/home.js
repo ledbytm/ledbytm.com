@@ -113,13 +113,14 @@
     if (!t) return;
     t.style.fontSize = "";
     if (matchMedia("(max-width: 820px)").matches) return;
-    /* spazio libero per le info: la riga meno lo sprite, le views e gli spazi tra loro */
-    var row = $("heroText"), cs = getComputedStyle(row), gap = parseFloat(cs.columnGap) || 0, used = 0, n = 0;
-    [].forEach.call(row.children, function (c) { if (!c.classList.contains("hero-home__words") && c.offsetWidth) { used += c.offsetWidth; n++; } });
-    var avail = row.clientWidth - used - gap * n;
-    var size = parseFloat(getComputedStyle(t).fontSize), min = 28;
-    if (t.scrollWidth > avail) { size = Math.max(min, Math.floor(size * avail / t.scrollWidth)); t.style.fontSize = size + "px"; }
-    while (t.scrollWidth > avail && size > min) { size -= 1; t.style.fontSize = size + "px"; }
+    /* larghezza vera del titolo su una riga, misurata su una copia fuori schermo con lo stesso stile */
+    var probe = t.cloneNode(true);
+    probe.style.cssText = "position:absolute;visibility:hidden;left:-9999px;top:0;width:auto;max-width:none;overflow:visible;white-space:nowrap";
+    t.parentNode.appendChild(probe);
+    var need = probe.getBoundingClientRect().width, size = parseFloat(getComputedStyle(probe).fontSize);
+    probe.remove();
+    var avail = t.parentNode.clientWidth;
+    if (need > avail) t.style.fontSize = Math.max(18, Math.floor(size * avail / need * 0.98)) + "px";
   }
   function playHero() {
     var f = $("heroFrame");
@@ -156,6 +157,7 @@
     list.style.height = (panel.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) + "px";
   }
   fitHero();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHero);
   window.fitHeroNow = fitHero;
   addEventListener("resize", fitHero);
 
