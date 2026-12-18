@@ -578,12 +578,7 @@ button.tile[aria-selected="true"]:hover .tile__num, button.tile[aria-selected="t
 }
 /* sprite nascosto: sempre come sagoma bianca, mai a colori */
 .tile__teaser { filter: brightness(0); image-rendering: pixelated; image-rendering: crisp-edges; }
-/* sagome dagli sprite veri: un po' più piccole, appoggiate alla stessa base */
-.tile .tile__teaser {
-  --h: calc(100% - 2 * var(--p) - var(--head) - var(--gap));
-  top: calc(var(--p) + var(--head) + var(--gap) + var(--h) * .15);
-  height: calc(var(--h) * .85);
-}
+/* sagome dagli sprite veri: stessa altezza e stessa base degli sprite, così tutte le caselle hanno la stessa scala */
 .tile--locked .tile__ghost, .tile--locked .tile__teaser { animation: glitch 6s infinite var(--d, 0s); }
 /* segnale che "salta": col mouse sopra (finché resta) o al tocco da telefono (3 secondi) */
 /* cursor: pointer serve anche perché iPhone invii il tocco */

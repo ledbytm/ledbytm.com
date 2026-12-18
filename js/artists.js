@@ -520,5 +520,7 @@ window.TEASERS = {
   2: "assets/teasers/283c31e0.png",
   10: "assets/teasers/79a455c4.png",
   17: "assets/teasers/0e26125f.png",
-  82: "assets/teasers/5d84aa1c.png"
+  21: "assets/teasers/5746f31c.png",
+  82: "assets/teasers/5d84aa1c.png",
+  99: "assets/teasers/c301a545.png"
 };
