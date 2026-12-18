@@ -20,7 +20,6 @@
   var fmtViews = function (n) { return compact.format(n); };
 
   var ARTISTS = (window.ARTISTS || []).slice().sort(function (a, b) { return a.number - b.number; });
-  var SLOTS = Math.max(window.DEX_SLOTS || 0, ARTISTS.reduce(function (m, a) { return Math.max(m, a.number + 1); }, 0));
 
   /* tutti i video, dal più recente */
   var ALL = [];
@@ -260,8 +259,8 @@
   };
   var taken = {};
   ARTISTS.forEach(function (a) { taken[a.number] = true; });
-  var lockedNums = [];
-  for (var n = 0; n < SLOTS; n++) if (!taken[n]) lockedNums.push(n);
+  /* caselle da sbloccare: solo i numeri elencati in js/artists.js */
+  var lockedNums = (window.LOCKED || []).filter(function (n) { return !taken[n]; });
   /* estrae 5 caselle e disegna la griglia; il tasto "Rimescola" la rigenera */
   /* tornando indietro alla home (es. dopo aver aperto un artista) si ritrovano le stesse 5 caselle */
   var nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || {};

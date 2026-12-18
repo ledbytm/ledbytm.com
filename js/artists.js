@@ -1,7 +1,7 @@
 /*
   ARCHIVIO ARTISTI
   Per aggiungere un artista copia un blocco { ... } e modificalo.
-  - number: posizione nella griglia (0, 1, 2 ...)
+  - number: il numero dell'artista (000 … 099); la griglia li mette in ordine
   - slug: nome per l'URL (minuscole, trattini) -> ledbytm.com/artisti.html#slug
   - sprite / spriteStatic: GIF animata e PNG statico in assets/artists/<slug>/
     (se mancano si vede la sagoma bianca)
@@ -83,7 +83,7 @@ window.ARTISTS = [
     ]
   },
   {
-    number: 3,
+    number: 97,
     slug: "lito",
     name: "Lito",
     handle: "@itslitobaby",
@@ -126,7 +126,7 @@ window.ARTISTS = [
     ]
   },
   {
-    number: 4,
+    number: 45,
     slug: "melons",
     name: "Melons",
     handle: "@melonselpejorrr",
@@ -322,7 +322,7 @@ window.ARTISTS = [
     ]
   },
   {
-    number: 10,
+    number: 20,
     slug: "idra-rxx",
     name: "Idra RXX",
     handle: "@idra.rxx",
@@ -384,7 +384,7 @@ window.ARTISTS = [
     ]
   },
   {
-    number: 12,
+    number: 51,
     slug: "headows",
     name: "Headows",
     handle: "@headowss",
@@ -411,7 +411,7 @@ window.ARTISTS = [
     ]
   },
   {
-    number: 14,
+    number: 4,
     slug: "ddusi",
     name: "Ddusi",
     handle: "@bigddusi",
@@ -435,7 +435,7 @@ window.ARTISTS = [
     ]
   },
   {
-    number: 17,
+    number: 49,
     slug: "davidd",
     name: "Davìdd",
     handle: "",
@@ -449,7 +449,7 @@ window.ARTISTS = [
     videos: []
   },
   {
-    number: 18,
+    number: 9,
     slug: "over-lapa",
     name: "Over Lapa",
     handle: "@over_lapa",
@@ -477,8 +477,9 @@ window.ARTISTS = [
   }
 ];
 
-/* Caselle totali della griglia (000 … 019); quelle vuote sono "Coming soon" */
-window.DEX_SLOTS = 20;
+/* Caselle ancora da sbloccare: solo il numero, mai il nome (il file è pubblico).
+   La griglia mostra gli artisti e queste caselle, in ordine di numero */
+window.LOCKED = [2, 10, 15, 16, 21, 82, 99];
 
 /* Sagome degli artisti nascosti (numero → immagine già trasformata in sagoma bianca).
    Non mettere mai qui lo sprite originale né il nome: il file è pubblico. */

@@ -14,9 +14,12 @@
     a.videos = (a.videos || []).slice().sort(function (x, y) { return String(x.date || "").localeCompare(String(y.date || "")); });
   });
 
-  var maxNum = ARTISTS.reduce(function (m, a) { return Math.max(m, a.number); }, 0);
-  /* righe sempre complete con 3 o 4 colonne: multipli di 12 */
-  var SLOTS = Math.max(window.DEX_SLOTS || 0, maxNum + 1); /* caselle 000 … SLOTS-1 */
+  /* caselle della griglia: i numeri degli artisti e quelli ancora da sbloccare (js/artists.js), in ordine */
+  var taken = {};
+  ARTISTS.forEach(function (a) { taken[a.number] = true; });
+  var NUMS = ARTISTS.map(function (a) { return a.number; })
+    .concat((window.LOCKED || []).filter(function (n) { return !taken[n]; }))
+    .sort(function (a, b) { return a - b; });
   var $ = function (id) { return document.getElementById(id); };
   var mobile = window.matchMedia("(max-width: 860px)");
   var current = -1;
@@ -47,7 +50,7 @@
     var byNum = {};
     ARTISTS.forEach(function (a, i) { byNum[a.number] = i; });
     var html = "";
-    for (var n = 0; n < SLOTS; n++) {
+    NUMS.forEach(function (n) {
       var i = byNum[n], a = ARTISTS[i];
       if (a) {
         html += '<li><button class="tile" role="option" aria-selected="false" data-i="' + i + '" title="' + esc(a.name) + '">' +
@@ -68,7 +71,7 @@
           '<span class="tile__soon">Soon</span>' +
           "</div></li>";
       }
-    }
+    });
     grid.innerHTML = html;
   }
 
