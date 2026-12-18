@@ -68,7 +68,7 @@
   function playHero() {
     var f = $("heroFrame");
     if (f.classList.contains("is-on")) return;
-    f.classList.add("is-on");
+    f.classList.add("is-on"); $("heroHome").classList.add("is-playing");
     f.innerHTML = player(top.v);
   }
   $("heroFrame").addEventListener("click", playHero);
@@ -127,13 +127,12 @@
   $("news").innerHTML = newsCards.slice(0, 2).join("") +
     (newsCards.length > 2 ? '<div class="news__side">' + newsCards.slice(2).join("") + "</div>" : "");
   if (!NEWS.length) $("notizie").hidden = true;
-  /* caroselli: sfumatura ai bordi solo dove una card esce dallo schermo */
+  /* caroselli: sfumatura sul bordo destro finché ci sono altre card da scorrere */
   window.fadeEdges = function (el) {
     if (!el || el._fade) return;
     el._fade = true; el.classList.add("fader");
     var edges = function () {
       var max = el.scrollWidth - el.clientWidth;
-      el.classList.toggle("fade-l", el.scrollLeft > 2);
       el.classList.toggle("fade-r", el.scrollLeft < max - 2);
     };
     el.addEventListener("scroll", edges, { passive: true });
@@ -271,10 +270,11 @@
                 : (window.silhouetteSVG ? window.silhouetteSVG(n) : "")) +
         '<span class="ctile__name">Soon</span></div>';
     }).join("");
-    crew += '<a class="ctile ctile--all" href="artisti.html" style="--k:5">' +
-      '<span class="ctile__alltext"><small>Tutto il</small><b>Roster</b></span>' +
-      '</a>';
-    $("crew").innerHTML = crew;
+    /* "Tutto il roster" resta fermo: al Roll cambiano solo le 5 caselle */
+    var all = $("crew").querySelector(".ctile--all");
+    if (all) { all.classList.add("is-fixed"); all.insertAdjacentHTML("beforebegin", crew); }
+    else $("crew").innerHTML = crew + '<a class="ctile ctile--all" href="artisti.html" style="--k:5">' +
+      '<span class="ctile__alltext"><small>Tutto il</small><b>Roster</b></span></a>';
     /* caselle da sbloccare: lo stesso segnale disturbato della pagina artisti */
     $("crew").querySelectorAll(".ctile--locked").forEach(function (t, j) {
       t.style.setProperty("--d", (j * 2.3 + Math.random() * 3).toFixed(1) + "s");
@@ -355,7 +355,10 @@
   $("reroll").addEventListener("click", function () {
     var b = $("reroll");
     b.classList.remove("is-spin"); void b.offsetWidth; b.classList.add("is-spin");
-    rollCrew();
+    /* le caselle vecchie sfumano via, poi entrano le nuove */
+    var old = $("crew").querySelectorAll(".ctile:not(.ctile--all)");
+    old.forEach(function (t) { t.classList.add("is-out"); });
+    setTimeout(function () { old.forEach(function (t) { t.remove(); }); rollCrew(); }, 220);
   });
 
   /* ---------- Frecce dei caroselli ---------- */
