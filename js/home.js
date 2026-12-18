@@ -73,9 +73,8 @@
           '<span class="hitem__artist">' + esc(x.a.name) + "</span>" +
           (x.v.date ? '<span class="hitem__date">' + esc(fmtDate(x.v.date)) + "</span>" : "") + "</span></button>";
       }).join("") +
-      /* come il tasto Roll: cerchio teal con la freccia e accanto il testo */
-      '<a class="hero-home__all" href="artisti.html"><span class="hero-home__alldot">' + ARROW + '</span>' +
-        '<span class="hero-home__alltext">Tutti i video<small>' + ALL.length + " videoclip</small></span></a>" +
+      /* un tasto pieno teal con dentro la scritta e il numero dei video */
+      '<a class="hero-home__all" href="artisti.html"><span>Tutti i video</span><small>' + ALL.length + " videoclip</small></a>" +
     "</div>" +
     '<div class="hero-home__main"><div class="hero-home__media"><button class="hero-home__frame" id="heroFrame" type="button"></button></div>' +
     '<div class="hero-home__text" id="heroText"></div></div></div>';
@@ -104,8 +103,18 @@
     $("heroLabel").hidden = x !== top;
     $("uscite").querySelectorAll(".hitem").forEach(function (b) { b.classList.toggle("is-current", b.dataset.id === x.v.id); });
     fallbackThumbs($("heroFrame"));
+    fitTitle();
     if (play) playHero();
     if (window.fitHeroNow) fitHeroNow();
+  }
+  /* il titolo sta sempre su una riga: se è lungo si rimpicciolisce, così la riga sotto al video è sempre alta uguale */
+  function fitTitle() {
+    var t = $("heroText").querySelector(".hero-home__title");
+    if (!t) return;
+    t.style.fontSize = "";
+    if (matchMedia("(max-width: 820px)").matches) return;
+    var size = parseFloat(getComputedStyle(t).fontSize), min = 28;
+    while (t.scrollWidth > t.clientWidth + 1 && size > min) { size -= 2; t.style.fontSize = size + "px"; }
   }
   function playHero() {
     var f = $("heroFrame");
@@ -136,6 +145,7 @@
     var w = Math.round(Math.max(0, Math.min(inner - listMin, h * 16 / 9)));
     /* la riga del titolo è larga quanto il video: le views finiscono sul bordo del video */
     f.style.width = w + "px"; text.style.width = w + "px";
+    fitTitle();
     panel.style.gridTemplateColumns = w + "px minmax(0, 560px)";
     /* la colonna è alta quanto tutto il pannello: dalla cima del video al fondo del titolo */
     list.style.height = (panel.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) + "px";
@@ -507,15 +517,20 @@
   spread(); addEventListener("resize", spread);
 
   /* ---------- Barra delle sezioni: la linea arancione segue la sezione che stai guardando ---------- */
-  var subLinks = [].slice.call(document.querySelectorAll(".subnav a"));
+  var subLinks = [].slice.call(document.querySelectorAll(".subnav a")), picked = null;
   var spy = function () {
     var y = window.innerHeight * 0.35, cur = null;
     subLinks.forEach(function (l) {
       var s = document.querySelector(l.getAttribute("href"));
       if (s && !s.hidden && s.getBoundingClientRect().top <= y) cur = l;
     });
+    /* in fondo alla pagina le ultime sezioni non arrivano mai in alto: lì vale l'ultima */
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = subLinks[subLinks.length - 1];
+    if (picked && Date.now() - picked.t < 1200) cur = picked.l;
     subLinks.forEach(function (l) { if (l === cur) l.setAttribute("aria-current", "true"); else l.removeAttribute("aria-current"); });
   };
+  /* la sezione appena scelta resta accesa mentre la pagina ci scorre */
+  subLinks.forEach(function (l) { l.addEventListener("click", function () { picked = { l: l, t: Date.now() }; spy(); }); });
   var spyRaf = 0;
   window.addEventListener("scroll", function () { if (!spyRaf) spyRaf = requestAnimationFrame(function () { spyRaf = 0; spy(); }); }, { passive: true });
   spy();
