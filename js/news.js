@@ -7,7 +7,7 @@
   - tag: Freestyle, Trailer, Album, Singolo, Live, Annuncio...
   - title / text: titolo ("X ha annunciato ...") e due righe da magazine
   - cover (facoltativo): copertina dell'uscita annunciata, in assets/covers/
-  - url: link al post Instagram (o YouTube)
+  - url: SEMPRE il link al post o al reel Instagram, mai YouTube
   - trailer: true se è l'annuncio di un singolo o di un progetto (compare "Guarda il trailer")
   - youtube (facoltativo): ID YouTube, se il video è uscito anche lì si guarda direttamente in pagina
   - image: immagine in assets/news/
@@ -19,9 +19,8 @@ window.NEWS = [
     tag: "Singolo",
     title: "Ddusi ha pubblicato Infuso",
     text: "Il nuovo singolo di Ddusi esce su Steel Music, prodotto da Ddusi insieme a Breezy. Il video lo firmano Marco Trentin e NOEM: lo trovi anche nella sua scheda, tra gli artisti.",
-    url: "https://www.youtube.com/watch?v=-3HMPctAjcs",
-    youtube: "-3HMPctAjcs",
-    image: "https://i.ytimg.com/vi/-3HMPctAjcs/maxresdefault.jpg"
+    url: "https://www.instagram.com/reel/DhDPUyMtzsZ/",
+    image: "assets/news/DhDPUyMtzsZ.jpg"
   },
   {
     date: "2026-12-17",
@@ -29,9 +28,8 @@ window.NEWS = [
     tag: "Freestyle",
     title: "Artie 5ive ha pubblicato Harder Better Faster Stronger",
     text: "Un freestyle sul beat di Young Miles, fuori su Steel Music con l'hashtag #ASPETTANDOVITTORIA. Il video è diretto da LedByTM e Tommaso Vicentini.",
-    url: "https://www.youtube.com/watch?v=zpO8HWJJeAQ",
-    youtube: "zpO8HWJJeAQ",
-    image: "https://i.ytimg.com/vi/zpO8HWJJeAQ/maxresdefault.jpg"
+    url: "https://www.instagram.com/reel/DhApQTUp8o_/",
+    image: "assets/news/DhApQTUp8o_.jpg"
   },
   {
     date: "2026-12-07",

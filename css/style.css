@@ -101,21 +101,10 @@ a { color: inherit; }
 .subnav a[aria-current] { background: var(--orange); color: var(--white); }
 .subnav a[aria-current] i { color: var(--black); }
 .subnav__short { display: none; }
-/* da telefono la barra delle sezioni sta ferma in basso, a portata di pollice */
-/* sulla home le sezioni stanno in una riga sottile subito sopra le pagine */
+/* da telefono niente barra delle sezioni: restano solo Home, Artisti e Team in basso */
 @media (max-width: 820px) {
-  body:not(.has-subnav) .subnav { display: none; }
-  .subnav {
-    opacity: 1; visibility: visible; transform: none;
-    position: fixed; top: auto; bottom: calc(var(--dock) + env(safe-area-inset-bottom)); left: 0; right: 0; z-index: 30;
-    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; height: var(--subdock); overflow: visible;
-    padding: 0 6px; border-top: var(--line); border-bottom: 0;
-  }
-  .subnav a { justify-content: center; min-width: 0; height: 28px; padding: 0; border-radius: 999px; font-size: var(--t-xs); letter-spacing: .05em; }
-  .subnav a i { display: none; }
-  .subnav__long { display: none; }
-  .subnav__short { display: inline; }
-  body.has-subnav { padding-bottom: calc(var(--dock) + var(--subdock) + env(safe-area-inset-bottom)); }
+  .subnav { display: none; }
+}
 }
 
 /* ---------- Piede ---------- */
@@ -490,6 +479,13 @@ button.tile[aria-selected="true"]:hover .tile__num, button.tile[aria-selected="t
 .tile__ghost .g-line { display: none; }
 .tile--locked .tile__name { letter-spacing: .1em; }
 .grid.is-filtering .tile--locked { display: none; }
+/* "INSERT COIN" sotto al nome delle caselle vuote, come i posti liberi nella scelta del personaggio */
+.tile__coin {
+  position: absolute; z-index: 3; left: var(--p); top: calc(var(--p) + var(--head) + 4px); justify-content: flex-start;
+  font-size: var(--t-xs); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; pointer-events: none;
+}
+.tile__coin .arcade__coin { width: 10px; height: 10px; }
+.grid.is-filtering .tile__coin { display: none; }
 /* SOON compare e scompare glitchando sopra la sagoma (ogni casella col suo ritmo) */
 .tile__soon {
   position: absolute; z-index: 3; left: 50%; top: calc(var(--p) + var(--head) + var(--gap) + (100% - 2 * var(--p) - var(--head) - var(--gap)) * .42);

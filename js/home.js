@@ -108,13 +108,8 @@
   /* ---------- Notizie (js/news.js): le 6 più recenti, 2 grandi + 4 a lato (alte quanto le grandi) ---------- */
   var bySlug = {};
   ARTISTS.forEach(function (a) { bySlug[a.slug] = a; });
-  var shortDate = function (d) {
-    var p = d.split("-");
-    return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric" }).replace(".", "");
-  };
   var NEWS = (window.NEWS || []).slice().sort(function (x, y) { return String(y.date).localeCompare(String(x.date)); }).slice(0, 6);
   var newsCards = NEWS.map(function (n, k) {
-    var a = bySlug[n.artist];
     var media = n.youtube
       ? '<button class="ncard__media" data-yt="' + esc(n.youtube) + '" aria-label="Guarda ' + esc(n.title) + '">'
       : '<a class="ncard__media" href="' + esc(n.url) + '" target="_blank" rel="noopener" aria-label="' + esc(n.title) + ' su Instagram">';
@@ -126,10 +121,10 @@
         (k < 2 && n.cover ? '<img class="ncard__cover" src="' + esc(n.cover) + '" alt="Copertina" loading="lazy" decoding="async">' : "") +
       (n.youtube ? "</button>" : "</a>") +
       '<div class="ncard__body">' +
-        '<div class="ncard__kicker"><b>' + esc(n.tag || "News") + "</b>" +
-          (a ? '<a href="' + artistLink(a) + '">' + esc(a.name) + "</a>" : "") +
-          '<time datetime="' + esc(n.date) + '">' + esc(shortDate(n.date)) + "</time></div>" +
         '<h3 class="ncard__title">' + esc(n.title) + "</h3>" +
+        /* notizie piccole: la descrizione si apre col tasto "Leggi la notizia", subito sotto al titolo */
+        (k >= 2 && n.text ? '<button class="ncard__read" type="button" aria-expanded="false" aria-controls="nt' + k + '">' +
+          '<span>Leggi la notizia</span><i aria-hidden="true"></i></button>' : "") +
         (n.text ? '<p class="ncard__text" id="nt' + k + '"><span>' + esc(n.text) + "</span></p>" : "") +
         '<div class="ncard__actions">' +
         /* annuncio di un singolo o di un progetto: invito in evidenza a guardare il trailer */
@@ -139,8 +134,6 @@
               : '<a class="ncard__cta" href="' + esc(n.url) + '" target="_blank" rel="noopener">' + PLAY + "Guarda il trailer</a>")
           : '<a class="link ncard__src" href="' + esc(n.url) + '" target="_blank" rel="noopener">' +
               (/instagram\.com/.test(n.url) ? "Instagram" : "Guarda") + " " + ARROW + "</a>") +
-        /* notizie piccole: la descrizione si apre solo col tasto + */
-        (k >= 2 && n.text ? '<button class="vcard__more ncard__more" type="button" aria-expanded="false" aria-controls="nt' + k + '"><span>Leggi</span><i aria-hidden="true"></i></button>' : "") +
         "</div>" +
       "</div></article>";
   });
@@ -148,18 +141,19 @@
   $("news").innerHTML = newsCards.slice(0, 2).join("") +
     (newsCards.length > 2 ? '<div class="news__side">' + newsCards.slice(2).join("") + "</div>" : "");
   if (!NEWS.length) $("notizie").hidden = true;
-  /* tasto ▶ del trailer e tasto + per approfondire */
+  /* tasto ▶ del trailer e tasto per leggere la notizia */
   $("news").addEventListener("click", function (e) {
     var cta = e.target.closest("[data-play]");
     if (cta) { cta.closest(".ncard").querySelector(".ncard__media").click(); return; }
-    var more = e.target.closest(".ncard__more");
+    var more = e.target.closest(".ncard__read");
     if (!more) return;
     var card = more.closest(".ncard"), open = !card.classList.contains("is-open");
     card.classList.toggle("is-open", open);
     more.setAttribute("aria-expanded", String(open));
+    more.querySelector("span").textContent = open ? "Chiudi" : "Leggi la notizia";
   });
 
-  /* ---------- I più visti: classifica della settimana (js/ranking.js) ---------- */
+  /* ---------- Heavy Rotation: classifica della settimana (js/ranking.js) ---------- */
   var HIST = window.RANKING || [];
   var day = function (d) { var p = d.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]); };
   /* Power Ranking: i 5 video con più visualizzazioni fatte negli ultimi 28 giorni (i numeri non si mostrano).
@@ -280,9 +274,8 @@
         '<span class="ctile__name">Soon</span></div>';
     }).join("");
     crew += '<a class="ctile ctile--all" href="artisti.html" style="--k:5">' +
-      '<img class="ctile__logo" src="assets/brand/logo.png" alt="" width="60" height="32">' +
-      '<span class="ctile__alltext">Tutto il<br>roster</span>' +
-      '<span class="ctile__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>';
+      '<span class="ctile__alltext"><small>Tutto il</small><b>Roster</b></span>' +
+      '<span class="ctile__go" aria-hidden="true"><svg viewBox="0 0 120 14" preserveAspectRatio="xMinYMid meet"><path d="M0 7h116M107 1l7 6-7 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg></span></a>';
     $("crew").innerHTML = crew;
     /* caselle da sbloccare: lo stesso segnale disturbato della pagina artisti */
     $("crew").querySelectorAll(".ctile--locked").forEach(function (t, j) {
@@ -366,7 +359,6 @@
     b.classList.remove("is-spin"); void b.offsetWidth; b.classList.add("is-spin");
     rollCrew();
   });
-  $("homeProg").innerHTML = window.arcadeProg ? window.arcadeProg(ARTISTS.length) : "";
 
   /* ---------- Frecce dei caroselli ---------- */
   document.querySelectorAll("[data-rail]").forEach(function (btn) {

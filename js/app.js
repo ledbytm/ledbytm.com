@@ -66,6 +66,7 @@
             ? '<img class="tile__teaser" src="' + esc(teaser) + '" alt="" loading="lazy" decoding="async">'
             : (window.silhouetteSVG ? window.silhouetteSVG(n) : "")) +
           '<span class="tile__soon">Soon</span>' +
+          (window.arcadeCoin || "") +
           "</div></li>";
       }
     }

@@ -191,15 +191,6 @@ window.ARTISTS = [
         credits: [
           ["Director", "Marco Trentin"]
         ]
-      },
-      {
-        id: "zpO8HWJJeAQ",
-        title: "HARDER BETTER FASTER STRONGER FREESTYLE",
-        date: "2026-12-17",
-        music: "Prod. Young Miles",
-        credits: [
-          ["Director", "LedByTM, Tommaso Vicentini"]
-        ]
       }
     ]
   },
