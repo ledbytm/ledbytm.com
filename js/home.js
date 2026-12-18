@@ -109,13 +109,15 @@
     if (matchMedia("(max-width: 820px)").matches) $("uscite").scrollIntoView({ behavior: "smooth" });
   });
   showMain(top, false);
-  /* il riquadro 16:9 è largo quanto la colonna, ma non più alto dello spazio che resta sopra al titolo:
-     così titolo e info stanno subito sotto al video */
+  /* il riquadro 16:9 è largo quanto la colonna, ma non più alto dello spazio che resta sopra al titolo;
+     la colonna delle uscite è alta esattamente quanto il video: cima e fondo allineati */
   function fitHero() {
-    var main = $("uscite").querySelector(".hero-home__main"), f = $("heroFrame");
-    if (getComputedStyle(main.querySelector(".hero-home__media")).flexGrow === "1") { f.style.width = ""; return; } /* telefono */
-    var h = main.clientHeight - $("heroText").offsetHeight;
+    var hero = $("uscite"), main = hero.querySelector(".hero-home__main"), list = hero.querySelector(".hero-home__list"), f = $("heroFrame");
+    if (getComputedStyle(main.querySelector(".hero-home__media")).flexGrow === "1") { f.style.width = ""; list.style.height = ""; return; } /* telefono */
+    var cs = getComputedStyle(hero);
+    var h = hero.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - $("heroText").offsetHeight;
     f.style.width = Math.round(Math.max(0, Math.min(main.clientWidth, h * 16 / 9))) + "px";
+    list.style.height = f.offsetHeight + "px";
   }
   fitHero();
   window.fitHeroNow = fitHero;
