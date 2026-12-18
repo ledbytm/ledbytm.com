@@ -54,15 +54,15 @@ a { color: inherit; }
 .nav__stat { margin-left: auto; margin-right: 21px; font-size: var(--t-s); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
 .nav__stat b { color: var(--orange); font-size: var(--t-m); font-weight: 900; letter-spacing: -.01em; }
 .nav__stat + .nav__social { margin-left: 0; }
-@media (max-width: 820px) { .nav__stat { position: absolute; right: clamp(16px, 4vw, 48px); margin: 0; } }
+@media (max-width: 820px) { .nav__stat { margin: 0; } }
 /* icone social nella barra (solo da computer) */
 .nav__social { display: flex; align-items: center; gap: 16px; margin-left: auto; height: 24px; }
 .nav__social a { display: grid; place-items: center; width: 22px; height: 22px; transition: color .2s; }
 .nav__social a:hover { color: var(--orange); }
 .nav__social svg { width: 100%; height: 100%; }
-/* da telefono Home, Artisti e Team scendono in basso, a portata di pollice; in alto resta solo il logo */
+/* da telefono Home, Artisti e Team scendono in basso, a portata di pollice; in alto logo a sinistra e views a destra */
 @media (max-width: 820px) {
-  .nav { justify-content: center; }
+  .nav { justify-content: space-between; }
   .nav__links {
     position: fixed; left: 0; right: 0; top: auto; bottom: 0; transform: none; z-index: 31;
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; height: calc(var(--dock) + env(safe-area-inset-bottom));
@@ -74,7 +74,7 @@ a { color: inherit; }
   body { padding-bottom: calc(var(--dock) + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 820px) { .nav__social { display: none; } .foot__mail { color: var(--orange); font-weight: 800; }
-.foot { margin-top: 55px; } }
+.foot { margin-top: 34px; } }
 
 /* barra delle sezioni della home, sotto quella principale:
    numero + nome, la sezione in cui sei diventa una pillola arancione */
@@ -105,12 +105,11 @@ a { color: inherit; }
 @media (max-width: 820px) {
   .subnav { display: none; }
 }
-}
 
 /* ---------- Piede ---------- */
 .foot {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 32px;
-  margin-top: 89px; padding: 28px clamp(16px, 4vw, 48px) calc(28px + env(safe-area-inset-bottom)); border-top: var(--line);
+  margin-top: 55px; padding: 28px clamp(16px, 4vw, 48px) calc(28px + env(safe-area-inset-bottom)); border-top: var(--line);
   font-size: var(--t-m);
 }
 .foot__brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 900; font-size: var(--t-b); letter-spacing: .02em; }
@@ -123,7 +122,7 @@ a { color: inherit; }
 .layout {
   /* la colonna artisti cresce insieme allo schermo (circa 4 : 3 rispetto alla scheda) */
   display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(380px, 1fr); gap: clamp(24px, 3vw, 56px);
-  max-width: 1680px; margin: 0 auto; padding: clamp(20px, 3vw, 40px) clamp(16px, 4vw, 48px) 64px;
+  max-width: 1680px; margin: 0 auto; padding: clamp(20px, 3vw, 40px) clamp(16px, 4vw, 48px) 0;
 }
 
 /* ---------- Scheda ---------- */
@@ -393,7 +392,7 @@ a { color: inherit; }
 .dex {
   position: sticky; top: 88px; align-self: start;
   /* deve stare tutta tra la barra del sito e il margine in fondo, se no in fondo alla pagina viene spinta in su */
-  display: flex; flex-direction: column; max-height: calc(100dvh - 88px - 64px);
+  display: flex; flex-direction: column; max-height: calc(100dvh - 88px - 34px);
 }
 .dex__head { display: flex; align-items: baseline; gap: 14px; }
 .dex__head h2 { margin: 0; font-size: var(--t-xl); font-weight: 900; letter-spacing: -.03em; text-transform: uppercase; }

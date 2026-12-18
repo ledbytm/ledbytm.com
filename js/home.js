@@ -53,7 +53,7 @@
   }
 
   /* ---------- Ultima uscita: anteprima e titolo in una schermata ---------- */
-  /* premendo Guarda il video parte nello stesso riquadro dell'anteprima: nessuna misura cambia */
+  /* toccando l'anteprima il video parte nello stesso riquadro: nessuna misura cambia. Il nome dell'artista porta alla sua scheda */
   var top = ALL[0];
   $("heroHome").innerHTML =
     '<div class="hero-home__media"><button class="hero-home__frame" id="heroFrame" type="button" aria-label="Guarda ' + esc(top.v.title) + '">' +
@@ -62,11 +62,7 @@
     '<div class="hero-home__text">' +
       '<span class="hero-home__eyebrow">Ultima uscita <i aria-hidden="true">•</i> <a href="' + artistLink(top.a) + '">' + esc(top.a.name) + "</a></span>" +
       '<h1 class="hero-home__title">' + esc(top.v.title) + "</h1>" +
-      (top.v.music ? '<p class="hero-home__music">' + esc(top.v.music) + (dirOf(top.v) ? " <i aria-hidden=\"true\">•</i> Director " + esc(dirOf(top.v)) : "") + "</p>" : "") +
-      '<div class="hero-home__actions">' +
-        '<button class="hero-home__play" id="heroPlay" type="button" aria-pressed="false">' + PLAY + "<span>Guarda</span></button>" +
-        '<a class="link" href="' + artistLink(top.a) + '">Scheda artista ' + ARROW + "</a>" +
-      "</div>" +
+      (top.v.music ? '<p class="hero-home__music">' + esc(top.v.music) + "</p>" : "") +
     "</div>";
   fallbackThumbs($("heroHome"));
   function playHero() {
@@ -74,10 +70,7 @@
     if (f.classList.contains("is-on")) return;
     f.classList.add("is-on");
     f.innerHTML = player(top.v);
-    $("heroPlay").setAttribute("aria-pressed", "true");
-    $("heroPlay").querySelector("span").textContent = "In riproduzione";
   }
-  $("heroPlay").addEventListener("click", playHero);
   $("heroFrame").addEventListener("click", playHero);
   /* il riquadro 16:9 prende tutto lo spazio che resta sopra al titolo */
   function fitHero() {
@@ -141,6 +134,18 @@
   $("news").innerHTML = newsCards.slice(0, 2).join("") +
     (newsCards.length > 2 ? '<div class="news__side">' + newsCards.slice(2).join("") + "</div>" : "");
   if (!NEWS.length) $("notizie").hidden = true;
+  (function () {
+    var side = $("news").querySelector(".news__side");
+    if (!side) return;
+    var edges = function () {
+      var max = side.scrollWidth - side.clientWidth;
+      side.classList.toggle("fade-l", side.scrollLeft > 2);
+      side.classList.toggle("fade-r", side.scrollLeft < max - 2);
+    };
+    side.addEventListener("scroll", edges, { passive: true });
+    addEventListener("resize", edges);
+    edges();
+  })();
   /* tasto ▶ del trailer e tasto per leggere la notizia */
   $("news").addEventListener("click", function (e) {
     var cta = e.target.closest("[data-play]");
@@ -275,7 +280,7 @@
     }).join("");
     crew += '<a class="ctile ctile--all" href="artisti.html" style="--k:5">' +
       '<span class="ctile__alltext"><small>Tutto il</small><b>Roster</b></span>' +
-      '<span class="ctile__go" aria-hidden="true"><svg viewBox="0 0 120 14" preserveAspectRatio="xMinYMid meet"><path d="M0 7h116M107 1l7 6-7 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg></span></a>';
+      '</a>';
     $("crew").innerHTML = crew;
     /* caselle da sbloccare: lo stesso segnale disturbato della pagina artisti */
     $("crew").querySelectorAll(".ctile--locked").forEach(function (t, j) {
@@ -371,12 +376,9 @@
   /* ---------- Dietro le quinte (js/bts.js) ---------- */
   var REELS = (window.BTS || []).slice().sort(function (x, y) { return String(y.date).localeCompare(String(x.date)); });
   $("reels").innerHTML = REELS.map(function (r) {
-    var a = bySlug[r.artist];
-    var src = /tiktok\.com/.test(r.url) ? "TikTok" : "Instagram";
-    return '<a class="reel" href="' + esc(r.url) + '" target="_blank" rel="noopener">' +
+    return '<a class="reel" href="' + esc(r.url) + '" target="_blank" rel="noopener" aria-label="' + esc(r.title) + (/tiktok\.com/.test(r.url) ? " su TikTok" : " su Instagram") + '">' +
       '<span class="reel__media"><img src="' + esc(r.image) + '" alt="" loading="lazy" decoding="async">' +
         '<span class="ncard__play" aria-hidden="true">' + PLAY + "</span></span>" +
-      '<span class="reel__kicker"><b>' + src + "</b>" + (a ? esc(a.name) : "") + "</span>" +
       '<span class="reel__title">' + esc(r.title) + "</span></a>";
   }).join("");
   $("reels").hidden = !REELS.length;
