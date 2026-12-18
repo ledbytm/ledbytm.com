@@ -13,34 +13,13 @@
 /* anteprima 16:9 sopra e titolo sotto, tutto in una schermata. Premendo Guarda il video prende
    il posto dell'anteprima nello stesso riquadro: niente cambia dimensione */
 .hero-home {
-  position: relative; display: grid; grid-template-columns: minmax(0, 2.7fr) minmax(250px, 1fr); gap: calc(var(--gap) * 1.6);
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 27vw, 420px); gap: clamp(20px, 2vw, 28px);
   height: calc(100svh - 64px); min-height: 520px; max-height: 1100px; overflow: hidden;
   padding: var(--fib-head) var(--side) 0;
 }
-/* a sinistra l'ultima uscita: anteprima 16:9 e titolo sotto */
+/* a sinistra il video grande: anteprima 16:9 e sotto titolo, artista e produzione */
 .hero-home__main { order: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.hero-home__media {
-  flex: 1 1 0; min-height: 0; display: grid; place-items: center; padding: 0;
-}
-/* a destra le 5 uscite precedenti, in colonna */
-.hero-home__list { order: 2; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-height: 0; padding-bottom: 13px; }
-.hero-home__label, .hero-home__all { font-size: var(--t-s); font-weight: 800; letter-spacing: var(--caps); text-transform: uppercase; }
-.hero-home__all { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); text-decoration: none; transition: color var(--dur-f); }
-.hero-home__all:hover { color: var(--fg); }
-.hitem {
-  flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 1fr); gap: 14px; align-items: center;
-  text-align: left; border-radius: var(--r-sm); transition: background var(--dur-f);
-}
-.hitem__thumb { position: relative; display: block; aspect-ratio: 16 / 9; max-height: 100%; overflow: hidden; border-radius: var(--r-sm); background: var(--ink); }
-.hitem__thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-s) var(--ease); }
-.hitem:hover .hitem__thumb img { transform: scale(1.05); }
-.hitem__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.hitem__title {
-  font-size: var(--t-b); font-weight: 900; font-stretch: condensed; text-transform: uppercase; letter-spacing: -.02em; line-height: 1;
-  color: var(--ink); overflow-wrap: anywhere;
-}
-.hitem__artist { font-size: var(--t-s); font-weight: 700; }
-.hitem.is-current .hitem__thumb { box-shadow: 0 0 0 3px var(--accent); }
+.hero-home__media { flex: none; min-height: 0; display: grid; place-items: start; padding: 0; }
 .hero-home__frame {
   position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
   border-radius: var(--r-md); background: var(--ink); padding: 0; animation: heroIn var(--dur-s) var(--ease) both;
@@ -51,24 +30,43 @@
 .hero-home__frame:not(.is-on):hover .ncard__play { background: var(--primary); }
 .hero-home__frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 @keyframes heroIn { from { transform: scale(.98); opacity: 0; } }
-.hero-home__text {
-  flex: none; display: flex; flex-direction: column; align-items: center; text-align: center;
-  max-width: 1200px; margin: 0 auto; padding: var(--fib-head) 0 13px;
-  animation: rise var(--dur-s) var(--dur-f) var(--ease) both;
-}
-.hero-home__eyebrow {
-  font-size: var(--t-m); font-weight: 800; letter-spacing: var(--caps); text-transform: uppercase;
-}
-.hero-home__eyebrow a { color: var(--ink); text-decoration: none; }
-.hero-home__eyebrow a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.hero-home__eyebrow i, .hero-home__music i { font-style: normal; margin: 0 .5em; }
+.hero-home__text { flex: none; padding: 16px 0 21px; animation: rise var(--dur-s) var(--dur-f) var(--ease) both; }
 .hero-home__title {
-  margin: 8px 0 0; font-weight: 900; font-stretch: condensed; text-transform: uppercase;
-  font-size: var(--t-display-s); line-height: .9; letter-spacing: -.045em;
-  overflow-wrap: anywhere;
+  margin: 0; font-weight: 900; font-stretch: condensed; text-transform: uppercase; color: var(--ink);
+  font-size: clamp(24px, 2.4vw, 38px); line-height: .95; letter-spacing: -.035em; overflow-wrap: anywhere;
 }
-.hero-home__music { margin: 8px 0 0; font-size: var(--t-m); font-weight: 500; }
-.hero-home__eyebrow a { font-size: var(--t-b); }
+.hero-home__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; }
+.hero-home__artist { font-size: var(--t-b); font-weight: 800; color: var(--ink); text-decoration: none; }
+.hero-home__artist:hover { text-decoration: underline; text-underline-offset: 4px; }
+.hero-home__music { font-size: var(--t-m); font-weight: 500; }
+.hero-home__tag, .hitem__new {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px;
+  background: var(--accent); color: var(--ink); font-size: var(--t-xs); font-weight: 800; letter-spacing: var(--caps); text-transform: uppercase;
+}
+/* a destra le uscite recenti, ravvicinate come i video correlati di YouTube; la prima è sempre l'ultima uscita */
+.hero-home__list { order: 2; display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 21px; }
+.hero-home__list::-webkit-scrollbar { display: none; }
+.hero-home__label, .hero-home__all { font-size: var(--t-s); font-weight: 800; letter-spacing: var(--caps); text-transform: uppercase; }
+.hero-home__all { display: inline-flex; align-items: center; gap: 7px; margin-top: 4px; color: var(--ink); text-decoration: none; transition: color var(--dur-f); }
+.hero-home__all:hover { color: var(--fg); }
+.hitem {
+  flex: none; display: grid; grid-template-columns: 46% minmax(0, 1fr); gap: 12px; align-items: start;
+  text-align: left; border-radius: var(--r-sm);
+}
+.hitem__thumb { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-sm); background: var(--ink); }
+.hitem__thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-s) var(--ease); }
+.hitem:hover .hitem__thumb img { transform: scale(1.05); }
+.hitem__new { position: absolute; left: 6px; top: 6px; height: 20px; padding: 0 7px; }
+.hitem__text { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding-top: 2px; }
+.hitem__title {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  font-size: var(--t-b); font-weight: 900; font-stretch: condensed; text-transform: uppercase; letter-spacing: -.02em; line-height: 1.05;
+  color: var(--ink); overflow-wrap: anywhere;
+}
+.hitem__artist { font-size: var(--t-s); font-weight: 700; }
+/* quella che stai guardando */
+.hitem.is-current .hitem__thumb { box-shadow: 0 0 0 3px var(--accent); }
+.hitem.is-current .hitem__title { color: var(--fg); }
 /* le ultime uscite partono subito sotto l'ultima uscita, come un'unica sezione */
 .hero-home + .band { padding-top: var(--fib-head); }
 .hero-home__actions { display: flex; align-items: center; gap: 32px; margin-top: 13px; }
@@ -494,13 +492,14 @@ body.modal-open { overflow: hidden; }
   .hero-home { display: flex; flex-direction: column; height: auto; max-height: none; min-height: 0; padding: 0; overflow: visible; }
   .hero-home__main { height: calc(100svh - 56px - var(--dock) - env(safe-area-inset-bottom)); min-height: 460px; }
   /* da telefono le 5 uscite stanno sotto, in elenco */
-  .hero-home__list { gap: 13px; padding: var(--fib-section) var(--side) 0; }
+  .hero-home__list { gap: 13px; padding: var(--fib-section) var(--side) 0; overflow: visible; }
+  .hero-home__text { padding: 16px var(--side) 13px; }
   .hitem { flex: none; grid-template-columns: 42% minmax(0, 1fr); }
   .hitem__thumb { max-height: none; }
   .band__title { font-size: var(--t-xl); }
   .home main > section { scroll-margin-top: 64px; }
   /* da telefono anteprima e titolo stanno insieme al centro dello schermo */
-  .hero-home__media { padding: 0; }
+  .hero-home__media { padding: 0; flex: 1 1 0; }
   /* da telefono l'anteprima è da bordo a bordo e alta quanto lo spazio sopra al titolo: il video parte nello stesso riquadro */
   .hero-home__frame { height: 100%; aspect-ratio: auto; border-radius: 0; }
   /* quando parte il video il riquadro torna 16:9 e video e titolo stanno insieme al centro: niente nero in mezzo */

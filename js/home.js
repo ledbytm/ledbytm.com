@@ -52,17 +52,19 @@
     });
   }
 
-  /* ---------- Ultima uscita a sinistra, le 5 uscite precedenti in colonna a destra ---------- */
+  /* ---------- Prima schermata come YouTube: video grande a sinistra, le uscite recenti in colonna a destra ---------- */
   /* toccando l'anteprima il video parte nello stesso riquadro; toccando un'uscita della colonna
-     quella prende il posto grande e parte. Il nome dell'artista porta alla sua scheda */
+     quella prende il posto grande e parte. In cima alla colonna c'è sempre l'ultima uscita, per tornarci.
+     Il nome dell'artista porta alla sua scheda */
   var top = ALL[0], shown = top;
-  var latest = ALL.slice(1, 6);
+  var latest = ALL.slice(0, 6);
   $("uscite").innerHTML =
     '<div class="hero-home__list" aria-label="Ultime uscite">' +
       '<div class="hero-home__label">Ultime uscite</div>' +
       latest.map(function (x) {
         return '<button class="hitem" type="button" data-id="' + esc(x.v.id) + '" aria-label="Guarda ' + esc(x.v.title) + '">' +
-          '<span class="hitem__thumb"><img src="' + thumb(x.v.id, false) + '" alt="" loading="lazy" decoding="async"></span>' +
+          '<span class="hitem__thumb"><img src="' + thumb(x.v.id, false) + '" alt="" loading="lazy" decoding="async">' +
+            (x === top ? '<span class="hitem__new">Ultima uscita</span>' : "") + "</span>" +
           '<span class="hitem__text"><span class="hitem__title">' + esc(x.v.title) + '</span>' +
           '<span class="hitem__artist">' + esc(x.a.name) + "</span></span></button>";
       }).join("") +
@@ -77,13 +79,16 @@
     f.setAttribute("aria-label", "Guarda " + x.v.title);
     f.innerHTML = '<img src="' + thumb(x.v.id, true) + '" data-id="' + esc(x.v.id) + '" alt=""' + (x === top ? ' fetchpriority="high"' : "") + ">" +
       '<span class="ncard__play" aria-hidden="true">' + PLAY + "</span>";
+    /* sotto al video, come su YouTube: titolo, poi artista e produzione */
     $("heroText").innerHTML =
-      '<span class="hero-home__eyebrow">' + (x === top ? "Ultima uscita" : "Uscita") + ' <i aria-hidden="true">•</i> <a href="' + artistLink(x.a) + '">' + esc(x.a.name) + "</a></span>" +
       '<h1 class="hero-home__title">' + esc(x.v.title) + "</h1>" +
-      (x.v.music ? '<p class="hero-home__music">' + esc(x.v.music) + "</p>" : "");
+      '<div class="hero-home__meta"><a class="hero-home__artist" href="' + artistLink(x.a) + '">' + esc(x.a.name) + "</a>" +
+        (x.v.music ? '<span class="hero-home__music">' + esc(x.v.music) + "</span>" : "") +
+        (x === top ? '<span class="hero-home__tag">Ultima uscita</span>' : "") + "</div>";
     $("uscite").querySelectorAll(".hitem").forEach(function (b) { b.classList.toggle("is-current", b.dataset.id === x.v.id); });
     fallbackThumbs($("heroFrame"));
     if (play) playHero();
+    if (window.fitHeroNow) fitHeroNow();
   }
   function playHero() {
     var f = $("heroFrame");
@@ -100,17 +105,16 @@
     if (matchMedia("(max-width: 820px)").matches) $("uscite").scrollIntoView({ behavior: "smooth" });
   });
   showMain(top, false);
-  /* il riquadro 16:9 prende tutto lo spazio che resta sopra al titolo */
+  /* il riquadro 16:9 è largo quanto la colonna, ma non più alto dello spazio che resta sopra al titolo:
+     così titolo e info stanno subito sotto al video */
   function fitHero() {
-    var box = $("uscite").querySelector(".hero-home__media"), f = $("heroFrame");
-    var cs = getComputedStyle(box);
-    var w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    var h = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-    /* da telefono il riquadro non si allunga: è largo quanto lo schermo */
-    if (cs.flexGrow === "0") { f.style.width = ""; return; }
-    f.style.width = Math.round(Math.max(0, Math.min(w, h * 16 / 9))) + "px";
+    var main = $("uscite").querySelector(".hero-home__main"), f = $("heroFrame");
+    if (getComputedStyle(main.querySelector(".hero-home__media")).flexGrow === "1") { f.style.width = ""; return; } /* telefono */
+    var h = main.clientHeight - $("heroText").offsetHeight;
+    f.style.width = Math.round(Math.max(0, Math.min(main.clientWidth, h * 16 / 9))) + "px";
   }
   fitHero();
+  window.fitHeroNow = fitHero;
   addEventListener("resize", fitHero);
 
   /* ---------- Notizie (js/news.js): le 6 più recenti, 2 grandi + 4 a lato (alte quanto le grandi) ---------- */
