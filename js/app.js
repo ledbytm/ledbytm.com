@@ -72,7 +72,7 @@
     /* chiude l'ultima riga con il logo */
     var rest = (3 - SLOTS % 3) % 3 || 3;
     html += '<li class="grid__logo" style="grid-column: span ' + rest + '" aria-hidden="true">' +
-      '<img src="assets/brand/logo.png" alt=""></li>';
+      '<img src="assets/brand/logo-light.png" alt=""></li>';
     grid.innerHTML = html;
   }
 
@@ -161,10 +161,10 @@
     var av = sumViews(vids);
     $("cViews").textContent = av ? fmtViews(av) + " visualizzazioni" : "";
     $("cViews").hidden = $("cViews").previousElementSibling.hidden = !av;
-    var h = $("cHandle");
-    h.textContent = a.handle || "";
-    h.hidden = !a.handle;
-    if (links.instagram || links.youtube) h.href = links.instagram || links.youtube;
+    /* Instagram e YouTube: stessi due tasti per tutti; quello che manca non si vede */
+    var ig = $("cIg");
+    ig.hidden = !links.instagram;
+    if (links.instagram) { ig.href = links.instagram; ig.title = a.handle || "Instagram"; }
     var sp = $("cSprite");
     var hasSprite = !!(a.sprite || a.spriteStatic);
     sp.hidden = !hasSprite;
@@ -185,10 +185,11 @@
     $("cVideoCount").textContent = String(vids.length).padStart(2, "0");
     renderVideos(a);
 
-    var ch = $("cChannel");
+    var ch = $("cYt");
     var yt = links.youtube || (vids[0] && "https://www.youtube.com/watch?v=" + vids[0].id);
     ch.hidden = !yt;
     if (yt) ch.href = yt;
+    $("cIg").parentNode.hidden = ig.hidden && ch.hidden;
 
     var many = ARTISTS.length > 1;
     $("prevBtn").hidden = $("nextBtn").hidden = !many;
@@ -248,7 +249,7 @@
   /* ---------- Selezione ---------- */
   /* ---------- Suono (verso) dell'artista ---------- */
   var cries = {}, playing = null;
-  function playCry(a) {
+  function playCry(a, retry) {
     if (!a || !a.cry) return;
     if (playing) { playing.pause(); playing.currentTime = 0; }
     var au = cries[a.slug] || (cries[a.slug] = new Audio(a.cry));
@@ -263,7 +264,12 @@
     });
     au.onended = au.onpause = stop;
     var p = au.play();
-    if (p && p.catch) p.catch(stop);
+    if (p && p.catch) p.catch(function () {
+      stop();
+      if (!retry) return;
+      var go = function () { removeEventListener("pointerdown", go, true); if (ARTISTS[current] === a) playCry(a); };
+      addEventListener("pointerdown", go, true);
+    });
   }
   $("cryBtn").addEventListener("click", function () { playCry(ARTISTS[current]); });
   $("mCry").addEventListener("click", function () { playCry(ARTISTS[current]); });
@@ -303,7 +309,7 @@
   function select(i, open, sound) {
     var a = ARTISTS[i];
     if (!a) return;
-    if (sound) playCry(a);
+    if (sound) playCry(a, sound === "retry");
     else if (playing) playing.pause();
     current = i;
     grid.querySelectorAll("button.tile").forEach(function (b) { b.setAttribute("aria-selected", +b.dataset.i === i); });
@@ -485,7 +491,7 @@
     }, 1400);
   })();
   var nArt = ARTISTS.length;
-  /* niente "10/17": il roster non ha una fine, ne arrivano sempre altri */
+  /* quanti artisti ci sono già: il roster non ha una fine, ne arrivano sempre altri */
   $("progText").innerHTML = window.arcadeProg ? window.arcadeProg(nArt) : "";
 
   function fromHash() {
@@ -494,7 +500,8 @@
   }
   var start = fromHash();
   /* senza un artista nel link si parte dalla scheda vuota con "Mi sento fortunato" */
-  if (start >= 0) select(start, true);
+  /* arrivando dalla home (uno dei 5 artisti) parte subito il suono dell'artista */
+  if (start >= 0) select(start, true, fromHome ? "retry" : false);
   $("luckyBtn").addEventListener("click", function () { $("randomBtn").click(); });
 
   /* scheda vuota: "indovina chi è", le sagome degli artisti del sito si alternano;

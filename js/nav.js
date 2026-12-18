@@ -14,9 +14,9 @@
     el.title = "Visualizzazioni YouTube di tutti i nostri video" + (window.VIEWS_UPDATED ? ", aggiornate al " + window.VIEWS_UPDATED.split("-").reverse().join("/") : "");
     el.hidden = false;
   }
-  /* contatore degli artisti: "11 PLAYER", come in sala giochi */
+  /* contatore degli artisti accanto al titolo */
   window.arcadeProg = function (n) {
-    return "<b>" + String(n).padStart(2, "0") + '</b><small class="arcade"><span class="arcade__p">Player</span></small>';
+    return "<b>" + String(n).padStart(2, "0") + "</b><small>" + (n === 1 ? "artista" : "artisti") + "</small>";
   };
   /* nelle caselle ancora vuote della griglia artisti lampeggia "INSERT COIN" con una moneta a pixel che gira:
      il posto aspetta il prossimo giocatore */

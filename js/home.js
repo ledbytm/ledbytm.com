@@ -92,10 +92,10 @@
       '<button class="rcard__thumb" data-id="' + esc(x.v.id) + '" aria-label="Guarda ' + esc(x.v.title) + '">' +
         '<img src="' + thumb(x.v.id, false) + '" alt="" loading="lazy" decoding="async">' +
         '<span class="vcard__play">' + PLAY + "Guarda</span></button>" +
-      '<div class="rcard__title">' + esc(x.v.title) + "</div>" +
-      '<a class="rcard__artist" href="' + artistLink(x.a) + '">' + esc(x.a.name) + "</a>" +
-      (x.v.date ? '<div class="vcard__meta"><span>' + esc(fmtDate(x.v.date)) + "</span></div>" : "") +
-      "</article>";
+      '<div class="rcard__body">' +
+        '<div class="rcard__title">' + esc(x.v.title) + "</div>" +
+        '<a class="rcard__artist" href="' + artistLink(x.a) + '">' + esc(x.a.name) + "</a>" +
+      "</div></article>";
   }).join("");
 
   /* ---------- Notizie (js/news.js): le 6 più recenti, 2 grandi + 4 a lato (alte quanto le grandi) ---------- */
@@ -110,7 +110,6 @@
       media +
         /* in elenco la copertina prende il posto del fotogramma; nelle grandi sta nell'angolo del video */
         '<img src="' + esc(k >= 2 && n.cover ? n.cover : n.image) + '" alt="" loading="lazy" decoding="async">' +
-        '<span class="ncard__play" aria-hidden="true">' + PLAY + "</span>" +
         (k < 2 && n.cover ? '<img class="ncard__cover" src="' + esc(n.cover) + '" alt="Copertina" loading="lazy" decoding="async">' : "") +
       (n.youtube ? "</button>" : "</a>") +
       '<div class="ncard__body">' +
@@ -119,21 +118,23 @@
         (k >= 2 && n.text ? '<button class="ncard__read" type="button" aria-expanded="false" aria-controls="nt' + k + '">' +
           '<span>Leggi la notizia</span><i aria-hidden="true"></i></button>' : "") +
         (n.text ? '<p class="ncard__text" id="nt' + k + '"><span>' + esc(n.text) + "</span></p>" : "") +
-        (k < 2 ? '<div class="ncard__actions"><a class="link ncard__src" href="' + esc(n.url) + '" target="_blank" rel="noopener">' +
-          (/instagram\.com/.test(n.url) ? "Instagram" : "Guarda") + " " + ARROW + "</a></div>" : "") +
+        '<div class="ncard__actions"><a class="ncard__cta" href="' + esc(n.url) + '" target="_blank" rel="noopener">' +
+          PLAY + (n.trailer ? "Guarda il trailer" : "Guarda video") + "</a></div>" +
       "</div></article>";
   });
   /* le due più recenti grandi; le altre in colonna a lato (da telefono scorrono in orizzontale) */
   $("news").innerHTML = newsCards.slice(0, 2).join("") +
     (newsCards.length > 2 ? '<div class="news__side">' + newsCards.slice(2).join("") + "</div>" : "");
   if (!NEWS.length) $("notizie").hidden = true;
-  /* caroselli: sfumatura sul bordo destro finché ci sono altre card da scorrere */
-  window.fadeEdges = function (el) {
+  /* caroselli: sfumatura sul bordo destro finché ci sono altre card da scorrere
+     (con both anche a sinistra, appena si è scorso) */
+  window.fadeEdges = function (el, both) {
     if (!el || el._fade) return;
     el._fade = true; el.classList.add("fader");
     var edges = function () {
       var max = el.scrollWidth - el.clientWidth;
       el.classList.toggle("fade-r", el.scrollLeft < max - 2);
+      if (both) el.classList.toggle("fade-l", el.scrollLeft > 2);
     };
     el.addEventListener("scroll", edges, { passive: true });
     addEventListener("resize", edges);
@@ -184,8 +185,11 @@
   };
   var CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z" fill="currentColor"/></svg>';
   $("ranking").innerHTML = rank.map(function (x, k) {
+    /* solo il n.1 si guarda: dal 2 al 5 sono anteprime ferme */
+    var tag = k === 0 ? "button" : "div";
     return '<article class="fcard' + (k < 1 ? " fcard--big" : "") + '">' +
-      '<button class="fcard__media" data-id="' + esc(x.v.id) + '" aria-label="Guarda ' + esc(x.v.title) + '">' +
+      (k === 0 ? '<button class="fcard__media" data-id="' + esc(x.v.id) + '" aria-label="Guarda ' + esc(x.v.title) + '">'
+               : '<div class="fcard__media">') +
         '<img src="' + thumb(x.v.id, true) + '" data-id="' + esc(x.v.id) + '" alt="" loading="lazy" decoding="async">' +
         '<span class="fcard__rank">' + pad(k + 1, 2) + "</span>" +
         '<span class="fcard__trend">' + move(x.v.id, k) +
@@ -195,8 +199,8 @@
 
           '<span class="fcard__title">' + esc(x.v.title) + "</span>" +
           '<span class="fcard__artist">' + esc(x.a.name) + "</span>" +
-          '<span class="fcard__play">' + PLAY + "Guarda</span>" +
-        "</span></button>" +
+          (k === 0 ? '<span class="fcard__play">' + PLAY + "Guarda</span>" : "") +
+        "</span></" + tag + ">" +
       "</article>";
   }).join("");
   fallbackThumbs($("ranking"));
@@ -214,7 +218,7 @@
 
   /* un clic sull'anteprima apre il video al suo posto */
   document.addEventListener("click", function (e) {
-    var b = e.target.closest(".rcard__thumb, .fcard__media, button.ncard__media");
+    var b = e.target.closest(".rcard__thumb, button.fcard__media, button.ncard__media");
     if (!b) return;
     var id = b.dataset.id || b.dataset.yt;
     var x = ALL.find(function (y) { return y.v.id === id; });
@@ -270,11 +274,7 @@
                 : (window.silhouetteSVG ? window.silhouetteSVG(n) : "")) +
         '<span class="ctile__name">Soon</span></div>';
     }).join("");
-    /* "Tutto il roster" resta fermo: al Roll cambiano solo le 5 caselle */
-    var all = $("crew").querySelector(".ctile--all");
-    if (all) { all.classList.add("is-fixed"); all.insertAdjacentHTML("beforebegin", crew); }
-    else $("crew").innerHTML = crew + '<a class="ctile ctile--all" href="artisti.html" style="--k:5">' +
-      '<span class="ctile__alltext"><small>Tutto il</small><b>Roster</b></span></a>';
+    $("crew").innerHTML = crew;
     /* caselle da sbloccare: lo stesso segnale disturbato della pagina artisti */
     $("crew").querySelectorAll(".ctile--locked").forEach(function (t, j) {
       t.style.setProperty("--d", (j * 2.3 + Math.random() * 3).toFixed(1) + "s");
@@ -352,13 +352,29 @@
       }, 55);
     }, 1600);
   })();
+  /* Roll come una slot machine: le caselle si girano una dopo l'altra, i numeri scorrono
+     e si fermano sul nuovo artista */
+  var rolling = false;
   $("reroll").addEventListener("click", function () {
-    var b = $("reroll");
+    if (rolling) return;
+    rolling = true;
+    var b = $("reroll"), crewEl = $("crew");
     b.classList.remove("is-spin"); void b.offsetWidth; b.classList.add("is-spin");
-    /* le caselle vecchie sfumano via, poi entrano le nuove */
-    var old = $("crew").querySelectorAll(".ctile:not(.ctile--all)");
-    old.forEach(function (t) { t.classList.add("is-out"); });
-    setTimeout(function () { old.forEach(function (t) { t.remove(); }); rollCrew(); }, 220);
+    var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    crewEl.querySelectorAll(".ctile").forEach(function (t) { t.classList.add("is-out"); });
+    setTimeout(function () {
+      crewEl.classList.add("is-rolling");
+      rollCrew();
+      if (!reduce) crewEl.querySelectorAll(".ctile").forEach(function (t, k) {
+        var num = t.querySelector(".ctile__num"), fin = num.textContent, stopAt = Date.now() + 380 + k * 90;
+        num.classList.add("is-rolling");
+        var id = setInterval(function () {
+          if (Date.now() >= stopAt) { clearInterval(id); num.textContent = fin; num.classList.remove("is-rolling"); return; }
+          num.textContent = String(Math.floor(Math.random() * SLOTS)).padStart(3, "0");
+        }, 50);
+      });
+      setTimeout(function () { crewEl.classList.remove("is-rolling"); rolling = false; }, 950);
+    }, reduce ? 0 : 360);
   });
 
   /* ---------- Frecce dei caroselli ---------- */
@@ -378,7 +394,7 @@
       '<span class="reel__title">' + esc(r.title) + "</span></a>";
   }).join("");
   $("reels").hidden = !REELS.length;
-  fadeEdges($("rail")); fadeEdges($("reels"));
+  fadeEdges($("rail"), true); fadeEdges($("reels"));
 
   /* ---------- Barra delle sezioni: la linea arancione segue la sezione che stai guardando ---------- */
   var subLinks = [].slice.call(document.querySelectorAll(".subnav a"));

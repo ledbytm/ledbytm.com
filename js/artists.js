@@ -233,33 +233,6 @@ window.ARTISTS = [
     ]
   },
   {
-    number: 7,
-    slug: "over-lapa",
-    name: "Over Lapa",
-    handle: "@over_lapa",
-    description: "",
-    sprite: "assets/artists/over-lapa/sprite.gif",
-    spriteStatic: "assets/artists/over-lapa/sprite.png",
-    links: {
-      instagram: "https://www.instagram.com/over_lapa/",
-      youtube: "https://www.youtube.com/@Lapa_OVER"
-    },
-    videos: [
-      {
-        id: "k1jMkJPH8rs",
-        title: "DOPE",
-        date: "2026-06-26",
-        credits: [
-          ["Director", "Marco Trentin"],
-          ["Art Director", "Stefano Rielli"],
-          ["DP", "Francesco Sassaro"],
-          ["1st AC", "Luca Monaro"],
-          ["Drone", "Drew Arts"]
-        ]
-      }
-    ]
-  },
-  {
     number: 8,
     slug: "dagood",
     name: "Dagood",
@@ -349,7 +322,7 @@ window.ARTISTS = [
     ]
   },
   {
-    number: 10,
+    number: 20,
     slug: "idra-rxx",
     name: "Idra RXX",
     handle: "@idra.rxx",
@@ -460,11 +433,25 @@ window.ARTISTS = [
         ]
       }
     ]
+  },
+  {
+    number: 17,
+    slug: "davidd",
+    name: "Davìdd",
+    handle: "",
+    description: "",
+    // sprite: "assets/artists/davidd/sprite.gif",   // da aggiungere: finché manca si vede la sagoma
+    // spriteStatic: "assets/artists/davidd/sprite.png",
+    links: {
+      // instagram: "",   // da aggiungere
+      // youtube: ""
+    },
+    videos: []
   }
 ];
 
-/* Caselle totali della griglia (000 … 016); quelle vuote sono "Coming soon" */
-window.DEX_SLOTS = 17;
+/* Caselle totali della griglia (000 … 023); quelle vuote sono "Coming soon" */
+window.DEX_SLOTS = 24;
 
 /* Sagome degli artisti nascosti (numero → immagine già trasformata in sagoma bianca).
    Non mettere mai qui lo sprite originale né il nome: il file è pubblico. */

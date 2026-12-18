@@ -20,7 +20,7 @@ window.NEWS = [
     title: "Ddusi ha pubblicato Infuso",
     text: "Il nuovo singolo di Ddusi esce su Steel Music, prodotto da Ddusi insieme a Breezy. Il video lo firmano Marco Trentin e NOEM: lo trovi anche nella sua scheda, tra gli artisti.",
     url: "https://www.instagram.com/reel/DhDPUyMtzsZ/",
-    image: "assets/news/DhDPUyMtzsZ.jpg"
+    image: "https://i.ytimg.com/vi/-3HMPctAjcs/maxresdefault.jpg"   // fotogramma del video, senza il tasto play di Instagram
   },
   {
     date: "2026-12-17",

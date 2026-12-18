@@ -34,20 +34,27 @@
   TEAM.forEach(function (p) { p._videos = videosOf(p); });
 
   /* ---------- Tessere ---------- */
-  $("teamCount").innerHTML = "<b>" + pad(TEAM.length) + "</b><small>persone</small>";
-  /* tessera: foto, numero, nome, ruoli (orizzontale da computer, verticale da telefono) */
-  $("members").innerHTML = TEAM.map(function (p, i) {
-    var n = p._videos.length;
-    return '<li style="--k:' + i + '"><button class="member" data-i="' + i + '" aria-label="Apri la scheda di ' + esc(p.name) + '">' +
+  /* tessera: foto, numero, nome, ruoli (orizzontale da computer, verticale da telefono).
+     Prima il Team sul set, poi il Team interno (senza video) */
+  var count = function (n) { return "<b>" + pad(n) + "</b><small>" + (n === 1 ? "persona" : "persone") + "</small>"; };
+  var onSet = TEAM.filter(function (p) { return !p.internal; }), inner = TEAM.filter(function (p) { return p.internal; });
+  $("teamCount").innerHTML = count(onSet.length);
+  $("innerCount").innerHTML = count(inner.length);
+  $("membersInner").closest(".band").hidden = !inner.length;
+  function tile(p) {
+    var i = TEAM.indexOf(p), n = p._videos.length;
+    return '<li style="--k:' + (p.internal ? i - onSet.length : i) + '"><button class="member" data-i="' + i + '" aria-label="Apri la scheda di ' + esc(p.name) + '">' +
       '<span class="member__pic">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="" loading="lazy">' : SIL) + "</span>" +
       '<span class="member__body">' +
         '<span class="member__no">' + pad(i + 1) + "</span>" +
         '<span class="member__name">' + esc(p.name) + "</span>" +
         (p.sub ? '<span class="member__sub">' + esc(p.sub) + "</span>" : "") +
         '<span class="member__role">' + esc(p.roles.join(" · ")) + "</span>" +
-        '<span class="member__count">' + (n ? n + " video" : "Video in arrivo") + "</span>" +
+        (p.internal ? "" : '<span class="member__count">' + (n ? n + " video" : "Video in arrivo") + "</span>") +
       "</span></button></li>";
-  }).join("");
+  }
+  $("members").innerHTML = onSet.map(tile).join("");
+  $("membersInner").innerHTML = inner.map(tile).join("");
 
   /* ---------- Scheda della persona ---------- */
   var modal = $("pmodal");
@@ -69,7 +76,7 @@
                 : '<span class="pmodal__ig is-soon">Instagram in arrivo</span>') +
         "</div>" +
       "</div>" +
-      '<div class="pmodal__vhead"><h3>Video <span>' + pad(vids.length) + "</span></h3></div>" +
+      (p.internal ? "" : '<div class="pmodal__vhead"><h3>Video <span>' + pad(vids.length) + "</span></h3></div>" +
       (vids.length
         ? '<div class="pmodal__videos">' + vids.map(function (x) {
             return '<article class="pvid">' +
@@ -81,7 +88,7 @@
               '<div class="pvid__meta">' + esc(x.roles.join(", ")) + (x.v.date ? " · " + esc(fmtDate(x.v.date)) : "") + "</div>" +
               "</article>";
           }).join("") + "</div>"
-        : '<p class="pmodal__empty">I video arrivano presto.</p>');
+        : '<p class="pmodal__empty">I video arrivano presto.</p>'));
     modal.scrollTop = 0;
     var inner = $("pInner");
     inner.style.animation = "none"; void inner.offsetWidth; inner.style.animation = "";
@@ -94,7 +101,7 @@
     if (modal.close) modal.close(); else modal.removeAttribute("open");
   }
   modal.addEventListener("close", function () { $("pInner").innerHTML = ""; document.body.classList.remove("modal-open"); });
-  $("members").addEventListener("click", function (e) {
+  document.querySelector(".team").addEventListener("click", function (e) {
     var b = e.target.closest(".member");
     if (b) openPerson(+b.dataset.i);
   });
