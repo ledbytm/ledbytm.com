@@ -56,7 +56,7 @@
      quella prende il posto grande e parte. L'ultima uscita non sta in colonna con le altre: quando ne guardi
      un'altra, in cima alla colonna compare "Torna all'ultima uscita". Il nome dell'artista porta alla sua scheda */
   var top = ALL[0], shown = top;
-  var latest = ALL.slice(1, 6);
+  var latest = ALL.slice(1, 7);
   $("uscite").innerHTML =
     '<div class="hero-home__panel">' +
     '<div class="hero-home__list" aria-label="Ultime uscite">' +
@@ -91,7 +91,13 @@
       '<div class="hero-home__words"><span class="hero-home__eyebrow">' + (x === top ? "Ultima uscita" : "Uscita") + ' <i aria-hidden="true">•</i> <a href="' + artistLink(x.a) + '">' + esc(x.a.name) + "</a></span>" +
       '<h1 class="hero-home__title">' + esc(x.v.title) + "</h1>" +
       (x.v.music ? '<p class="hero-home__music">' + esc(x.v.music) + "</p>" : "") +
-      (x.v.date ? '<p class="hero-home__date">' + esc(fmtDate(x.v.date)) + "</p>" : "") + "</div>";
+      (x.v.date ? '<p class="hero-home__date">' + esc(fmtDate(x.v.date)) + "</p>" : "") + "</div>" +
+      /* a destra della riga: le views del video e il tasto per guardarlo */
+      '<div class="hero-home__meta">' +
+        (viewsOf(x.v) ? '<span class="hero-home__views"><b>' + esc(fmtViews(viewsOf(x.v))) + "</b> views</span>" : "") +
+        '<button class="hero-home__watch" id="heroWatch" type="button">' + PLAY + "<span>Guarda il video</span></button>" +
+      "</div>";
+    $("heroWatch").addEventListener("click", playHero);
     $("heroBack").hidden = x === top;
     $("heroLabel").hidden = x !== top;
     $("uscite").querySelectorAll(".hitem").forEach(function (b) { b.classList.toggle("is-current", b.dataset.id === x.v.id); });
@@ -122,7 +128,8 @@
     var cs = getComputedStyle(panel);
     var h = panel.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - $("heroText").offsetHeight;
     f.style.width = Math.round(Math.max(0, Math.min(main.clientWidth, h * 16 / 9))) + "px";
-    list.style.height = f.offsetHeight + "px";
+    /* la colonna è alta quanto tutto il pannello: dalla cima del video al fondo del titolo */
+    list.style.height = (panel.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) + "px";
   }
   fitHero();
   window.fitHeroNow = fitHero;
@@ -423,25 +430,43 @@
     }, reduce ? 0 : 420);
   });
 
-  /* ---------- LedByTM in numeri: una frase grande e tre numeri, presi dai dati del sito ---------- */
+  /* ---------- Record: quattro frasi scritte dai dati dei video (il più visto, il più veloce, l'artista con più video, il primo).
+     Ogni frase ha la miniatura del suo video; toccandola il video parte nel riquadro grande in cima ---------- */
   (function () {
-    var box = $("numeri");
+    var box = $("recList");
     if (!box) return;
-    var total = Object.keys(VIEWS).reduce(function (s, k) { return s + VIEWS[k]; }, 0);
-    var big = function (n) {
-      if (n >= 1e6) return [String(Math.floor(n / 1e6 * 10) / 10).replace(".", ","), "Mln"];
-      if (n >= 1e3) return [String(Math.floor(n / 1e3)), "K"];
-      return [String(n), ""];
-    };
-    var v = big(total);
-    var stats = [
-      [String(ALL.length), "", "videoclip"],
-      [v[0], v[1], "visualizzazioni su YouTube"],
-      [String(ARTISTS.length), "", "artisti nel roster"]
-    ];
-    box.querySelector(".numbers__stats").innerHTML = stats.map(function (x) {
-      return '<div class="stat"><b>' + esc(x[0]) + (x[1] ? "<small>" + esc(x[1]) + "</small>" : "") + "</b><span>" + esc(x[2]) + "</span></div>";
+    var today = new Date();
+    var age = function (v) { var p = String(v.date || "").split("-"); return p.length < 3 ? 0 : Math.floor((today - new Date(+p[0], p[1] - 1, +p[2])) / 864e5); };
+    var nf = new Intl.NumberFormat("it-IT");
+    var byViews = ALL.slice().sort(function (x, y) { return viewsOf(y.v) - viewsOf(x.v); });
+    var most = byViews[0];
+    var fast = ALL.filter(function (x) { return x !== most && age(x.v) >= 7; })
+      .sort(function (x, y) { return viewsOf(y.v) / age(y.v) - viewsOf(x.v) / age(x.v); })[0];
+    var crew = ARTISTS.slice().sort(function (a, b) { return (b.videos || []).length - (a.videos || []).length; })[0];
+    var crewTop = ALL.filter(function (x) { return x.a === crew; }).sort(function (x, y) { return viewsOf(y.v) - viewsOf(x.v); })[0];
+    var first = ALL[ALL.length - 1];
+    var month = function (d) { var p = d.split("-"); return new Date(+p[0], p[1] - 1, 1).toLocaleDateString("it-IT", { month: "long", year: "numeric" }); };
+    var T = function (x) { return "<mark>" + esc(x.v.title) + "</mark>"; };
+    var rows = [];
+    if (most && viewsOf(most.v)) rows.push([most, "Il più visto", T(most) + " di " + esc(most.a.name) + " ha superato <b>" + esc(fmtViews(viewsOf(most.v))) + "</b> di views."]);
+    if (fast && viewsOf(fast.v)) rows.push([fast, "Il più veloce", T(fast) + " corre: <b>" + esc(nf.format(Math.round(viewsOf(fast.v) / age(fast.v)))) + "</b> views al giorno da quando è uscito."]);
+    if (crew && crewTop) rows.push([crewTop, "La crew", "Con <mark>" + esc(crew.name) + "</mark> abbiamo girato <b>" + (crew.videos || []).length + "</b> videoclip, più che con chiunque altro."]);
+    if (first && first.v.date) rows.push([first, "Il primo", "Tutto è partito da " + T(first) + " di " + esc(first.a.name) + ", a <b>" + esc(month(first.v.date)) + "</b>."]);
+    box.innerHTML = rows.map(function (r, k) {
+      return '<li><button class="rec" type="button" data-id="' + esc(r[0].v.id) + '" aria-label="Guarda ' + esc(r[0].v.title) + '">' +
+        '<span class="rec__num">' + pad(k + 1, 2) + '<small>' + esc(r[1]) + "</small></span>" +
+        '<span class="rec__text">' + r[2] + "</span>" +
+        '<span class="rec__thumb"><img src="' + thumb(r[0].v.id, false) + '" alt="" loading="lazy" decoding="async"><span class="ncard__play" aria-hidden="true">' + PLAY + "</span></span>" +
+        "</button></li>";
     }).join("");
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest(".rec");
+      if (!b) return;
+      var x = ALL.find(function (y) { return y.v.id === b.dataset.id; });
+      if (!x) return;
+      $("uscite").scrollIntoView({ behavior: "smooth" });
+      showMain(x, true);
+    });
   })();
 
   /* ---------- Frecce dei caroselli ---------- */

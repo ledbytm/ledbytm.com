@@ -184,8 +184,18 @@ a { color: inherit; }
 .vt .empty { view-transition-name: artempty; }
 .vt .card__inner { view-transition-name: artcard; }
 ::view-transition-group(artempty), ::view-transition-group(artcard) { animation: none; }
-::view-transition-old(artempty) { animation: vtOut .25s ease both; }
-::view-transition-new(artcard) { animation: vtIn .4s .35s ease both; }
+/* la scheda entra a cascata mentre il palco si assesta: prima nome e tasti, poi i titoli dei video, poi i video */
+.vt .id { view-transition-name: artid; }
+.vt .videos-head { view-transition-name: artvhead; }
+.vt .videos { view-transition-name: artvids; }
+::view-transition-group(artid), ::view-transition-group(artvhead), ::view-transition-group(artvids) { animation: none; }
+::view-transition-old(artempty) { animation: vtOut .22s ease both; }
+::view-transition-new(artcard) { animation: vtIn .3s .3s ease both; }
+::view-transition-new(artid) { animation: vtSlide .5s .22s cubic-bezier(.2, .8, .2, 1) both; }
+::view-transition-new(artvhead) { animation: vtRise .5s .34s cubic-bezier(.2, .8, .2, 1) both; }
+::view-transition-new(artvids) { animation: vtRise .55s .44s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes vtSlide { from { opacity: 0; transform: translateX(28px); } }
+@keyframes vtRise { from { opacity: 0; transform: translateY(22px); } }
 @keyframes vtOut { to { opacity: 0; } }
 @keyframes vtIn { from { opacity: 0; } }
 .empty { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; width: 100%; max-width: 520px; padding: 32px 24px; }
