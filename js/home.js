@@ -54,17 +54,20 @@
 
   /* ---------- Prima schermata come YouTube: video grande a sinistra, le uscite recenti in colonna a destra ---------- */
   /* toccando l'anteprima il video parte nello stesso riquadro; toccando un'uscita della colonna
-     quella prende il posto grande e parte. In cima alla colonna c'è sempre l'ultima uscita, per tornarci.
-     Il nome dell'artista porta alla sua scheda */
+     quella prende il posto grande e parte. L'ultima uscita non sta in colonna con le altre: quando ne guardi
+     un'altra, in cima alla colonna compare "Torna all'ultima uscita". Il nome dell'artista porta alla sua scheda */
   var top = ALL[0], shown = top;
-  var latest = ALL.slice(0, 6);
+  var latest = ALL.slice(1, 6);
   $("uscite").innerHTML =
     '<div class="hero-home__list" aria-label="Ultime uscite">' +
-      '<div class="hero-home__label">Ultime uscite</div>' +
+      '<div class="hero-home__label" id="heroLabel">Ultime uscite</div>' +
+      '<button class="hero-home__back" id="heroBack" type="button" hidden>' +
+        '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+        "<span>Torna all'ultima uscita<b>" + esc(top.v.title) + "</b></span></button>" +
       latest.map(function (x) {
         return '<button class="hitem" type="button" data-id="' + esc(x.v.id) + '" aria-label="Guarda ' + esc(x.v.title) + '">' +
           '<span class="hitem__thumb"><img src="' + thumb(x.v.id, false) + '" alt="" loading="lazy" decoding="async">' +
-            (x === top ? '<span class="hitem__new">Ultima uscita</span>' : "") + "</span>" +
+            "</span>" +
           '<span class="hitem__text"><span class="hitem__title">' + esc(x.v.title) + '</span>' +
           '<span class="hitem__artist">' + esc(x.a.name) + "</span></span></button>";
       }).join("") +
@@ -79,12 +82,13 @@
     f.setAttribute("aria-label", "Guarda " + x.v.title);
     f.innerHTML = '<img src="' + thumb(x.v.id, true) + '" data-id="' + esc(x.v.id) + '" alt=""' + (x === top ? ' fetchpriority="high"' : "") + ">" +
       '<span class="ncard__play" aria-hidden="true">' + PLAY + "</span>";
-    /* sotto al video, come su YouTube: titolo, poi artista e produzione */
+    /* sotto al video il titolo grande: sopra "Ultima uscita · artista", sotto la produzione */
     $("heroText").innerHTML =
+      '<span class="hero-home__eyebrow">' + (x === top ? "Ultima uscita" : "Uscita") + ' <i aria-hidden="true">•</i> <a href="' + artistLink(x.a) + '">' + esc(x.a.name) + "</a></span>" +
       '<h1 class="hero-home__title">' + esc(x.v.title) + "</h1>" +
-      '<div class="hero-home__meta"><a class="hero-home__artist" href="' + artistLink(x.a) + '">' + esc(x.a.name) + "</a>" +
-        (x.v.music ? '<span class="hero-home__music">' + esc(x.v.music) + "</span>" : "") +
-        (x === top ? '<span class="hero-home__tag">Ultima uscita</span>' : "") + "</div>";
+      (x.v.music ? '<p class="hero-home__music">' + esc(x.v.music) + "</p>" : "");
+    $("heroBack").hidden = x === top;
+    $("heroLabel").hidden = x !== top;
     $("uscite").querySelectorAll(".hitem").forEach(function (b) { b.classList.toggle("is-current", b.dataset.id === x.v.id); });
     fallbackThumbs($("heroFrame"));
     if (play) playHero();
@@ -98,9 +102,9 @@
   }
   $("heroFrame").addEventListener("click", playHero);
   $("uscite").querySelector(".hero-home__list").addEventListener("click", function (e) {
-    var b = e.target.closest(".hitem");
+    var b = e.target.closest(".hitem, .hero-home__back");
     if (!b) return;
-    var x = ALL.find(function (y) { return y.v.id === b.dataset.id; });
+    var x = b.dataset.id ? ALL.find(function (y) { return y.v.id === b.dataset.id; }) : top;
     showMain(x, true);
     if (matchMedia("(max-width: 820px)").matches) $("uscite").scrollIntoView({ behavior: "smooth" });
   });
@@ -293,7 +297,11 @@
                 : (window.silhouetteSVG ? window.silhouetteSVG(n) : "")) +
         '<span class="ctile__name">Soon</span></div>';
     }).join("");
-    $("crew").innerHTML = crew;
+    /* "Tutto il roster" accanto ai 5, solo testo: al Roll resta fermo, cambiano solo le 5 caselle */
+    var all = $("crew").querySelector(".ctile--all");
+    if (all) all.insertAdjacentHTML("beforebegin", crew);
+    else $("crew").innerHTML = crew + '<a class="ctile ctile--all" href="artisti.html" style="--k:5">' +
+      '<span class="ctile__alltext"><small>Tutto il</small><b>Roster</b></span></a>';
     /* caselle da sbloccare: lo stesso segnale disturbato della pagina artisti */
     $("crew").querySelectorAll(".ctile--locked").forEach(function (t, j) {
       t.style.setProperty("--d", (j * 2.3 + Math.random() * 3).toFixed(1) + "s");
@@ -367,8 +375,12 @@
     b.classList.remove("is-spin"); void b.offsetWidth; b.classList.add("is-spin");
     var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     crewEl.classList.remove("is-still");
-    crewEl.querySelectorAll(".ctile").forEach(function (t) { t.classList.add("is-out"); });
+    var allTile = crewEl.querySelector(".ctile--all");
+    if (allTile) allTile.classList.add("is-fixed");
+    var old = crewEl.querySelectorAll(".ctile:not(.ctile--all)");
+    old.forEach(function (t) { t.classList.add("is-out"); });
     setTimeout(function () {
+      old.forEach(function (t) { t.remove(); });
       crewEl.classList.add("is-rolling");
       rollCrew();
       /* finito il giro le caselle restano ferme */
