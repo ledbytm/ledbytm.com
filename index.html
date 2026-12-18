@@ -65,14 +65,13 @@
     <section class="band" id="roster" aria-labelledby="artTitle">
       <div class="band__head">
         <h2 class="band__title" id="artTitle"><a class="band__link" href="artisti.html">Roster</a></h2>
-      </div>
-      <div class="crew" id="crew"></div>
-      <div class="crew__foot">
+        <!-- Roll: un dado pixel in un cerchio pieno e la scritta grande, senza cornice -->
         <button class="reroll" id="reroll" type="button" aria-label="Altri 5 artisti a caso">
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Roll
+          <span class="reroll__die" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="8.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.6" fill="currentColor"/></svg></span>
+          <span class="reroll__text">Roll<small>altri 5</small></span>
         </button>
       </div>
+      <div class="crew" id="crew"></div>
     </section>
 
     <!-- DIETRO LE QUINTE + SOCIAL -->

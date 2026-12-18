@@ -416,8 +416,8 @@ window.ARTISTS = [
     name: "Ddusi",
     handle: "@bigddusi",
     description: "",
-    // sprite: "assets/artists/ddusi/sprite.gif",   // da aggiungere: finché manca si vede la sagoma
-    // spriteStatic: "assets/artists/ddusi/sprite.png",
+    sprite: "assets/artists/ddusi/sprite.gif",
+    spriteStatic: "assets/artists/ddusi/sprite.png",
     links: {
       instagram: "https://www.instagram.com/bigddusi/",
       youtube: "https://www.youtube.com/@ddusiofficial"

@@ -57,7 +57,12 @@
      un'altra, in cima alla colonna compare "Torna all'ultima uscita". Il nome dell'artista porta alla sua scheda */
   var top = ALL[0], shown = top;
   var latest = ALL.slice(1, 6);
+  /* striscia che scorre sotto il pannello: le ultime 6 uscite, ripetute per un giro continuo */
+  var tick = ALL.slice(0, 6).map(function (x) {
+    return '<span><b>' + esc(x.v.title) + "</b>" + esc(x.a.name) + "</span>";
+  }).join('<i aria-hidden="true">✦</i>');
   $("uscite").innerHTML =
+    '<div class="hero-home__panel">' +
     '<div class="hero-home__list" aria-label="Ultime uscite">' +
       '<div class="hero-home__label" id="heroLabel">Ultime uscite</div>' +
       '<button class="hero-home__back" id="heroBack" type="button" hidden>' +
@@ -74,7 +79,8 @@
       '<a class="hero-home__all" href="artisti.html">Tutti i video ' + ARROW + "</a>" +
     "</div>" +
     '<div class="hero-home__main"><div class="hero-home__media"><button class="hero-home__frame" id="heroFrame" type="button"></button></div>' +
-    '<div class="hero-home__text" id="heroText"></div></div>';
+    '<div class="hero-home__text" id="heroText"></div></div></div>' +
+    '<div class="ticker" aria-hidden="true"><div class="ticker__run"><span class="ticker__tag">New drop</span>' + tick + '<i>✦</i><span class="ticker__tag">New drop</span>' + tick + '<i>✦</i></div></div>';
   function showMain(x, play) {
     shown = x;
     var f = $("heroFrame");
@@ -113,10 +119,10 @@
   /* il riquadro 16:9 è largo quanto la colonna, ma non più alto dello spazio che resta sopra al titolo;
      la colonna delle uscite è alta esattamente quanto il video: cima e fondo allineati */
   function fitHero() {
-    var hero = $("uscite"), main = hero.querySelector(".hero-home__main"), list = hero.querySelector(".hero-home__list"), f = $("heroFrame");
+    var hero = $("uscite"), panel = hero.querySelector(".hero-home__panel"), main = hero.querySelector(".hero-home__main"), list = hero.querySelector(".hero-home__list"), f = $("heroFrame");
     if (getComputedStyle(main.querySelector(".hero-home__media")).flexGrow === "1") { f.style.width = ""; list.style.height = ""; return; } /* telefono */
-    var cs = getComputedStyle(hero);
-    var h = hero.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - $("heroText").offsetHeight;
+    var cs = getComputedStyle(panel);
+    var h = panel.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - $("heroText").offsetHeight;
     f.style.width = Math.round(Math.max(0, Math.min(main.clientWidth, h * 16 / 9))) + "px";
     list.style.height = f.offsetHeight + "px";
   }
@@ -380,9 +386,9 @@
       old.forEach(function (t) { t.remove(); });
       crewEl.classList.add("is-rolling");
       rollCrew();
-      /* finito il giro le caselle restano ferme */
-      setTimeout(function () { crewEl.classList.remove("is-rolling"); crewEl.classList.add("is-still"); rolling = false; }, 950);
-    }, reduce ? 0 : 360);
+      /* finito il cambio le caselle restano ferme */
+      setTimeout(function () { crewEl.classList.remove("is-rolling"); crewEl.classList.add("is-still"); rolling = false; }, 900);
+    }, reduce ? 0 : 420);
   });
 
   /* ---------- Frecce dei caroselli ---------- */
@@ -405,7 +411,9 @@
   fadeEdges($("reels"));
   /* se i video entrano tutti nella larghezza, si distribuiscono fino al bordo destro (stessa grandezza) e le frecce spariscono */
   var spread = function () {
-    var r = $("reels"), fits = r.scrollWidth <= r.clientWidth + 2;
+    var r = $("reels");
+    r.classList.remove("is-spread");
+    var fits = r.scrollWidth <= r.clientWidth + 2;
     r.classList.toggle("is-spread", fits);
     document.querySelector('[data-rail="reels"]').parentNode.hidden = fits;
   };

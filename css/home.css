@@ -10,14 +10,32 @@
 .home main > section { scroll-margin-top: 64px; }
 
 /* ---------- Ultima uscita ---------- */
-/* anteprima 16:9 sopra e titolo sotto, tutto in una schermata. Premendo Guarda il video prende
-   il posto dell'anteprima nello stesso riquadro: niente cambia dimensione */
+/* tutta la schermata piena: un pannello sabbia con il video grande e le uscite, sotto una striscia nera che scorre */
 .hero-home {
-  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 23vw, 390px); gap: clamp(20px, 2vw, 28px);
-  height: calc(100svh - 64px); min-height: 520px; max-height: 1100px; overflow: hidden;
-  /* video + titolo al centro della schermata: stesso spazio sopra e sotto */
-  align-content: center; padding: var(--fib-head) var(--side);
+  position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 13px;
+  height: calc(100svh - 64px); min-height: 560px; max-height: 1100px; overflow: hidden;
+  padding: 8px var(--side) 13px;
 }
+.hero-home__panel {
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 23vw, 390px); gap: clamp(20px, 2vw, 28px); align-content: center;
+  min-height: 0; padding: clamp(16px, 1.8vw, 26px); border-radius: var(--r-lg); background: var(--primary); overflow: hidden; position: relative;
+}
+/* in fondo al pannello, enorme e appena visibile, il marchio */
+.hero-home__panel::before {
+  content: "LEDBYTM"; position: absolute; right: -.04em; bottom: -.2em; z-index: 0; pointer-events: none;
+  font-size: clamp(90px, 12vw, 220px); font-weight: 900; font-stretch: condensed; letter-spacing: -.06em; line-height: 1;
+  color: var(--fg); opacity: .12;
+}
+.hero-home__panel > * { position: relative; z-index: 1; }
+/* striscia: titoli e artisti delle ultime uscite che scorrono */
+.ticker { overflow: hidden; border-radius: 999px; background: var(--ink); color: var(--bg); }
+.ticker__run { display: flex; align-items: center; gap: 22px; width: max-content; padding: 11px 0; animation: tick 42s linear infinite; }
+.ticker__run span { display: inline-flex; align-items: baseline; gap: 10px; white-space: nowrap; font-size: var(--t-s); font-weight: 700; letter-spacing: var(--caps); text-transform: uppercase; }
+.ticker__run b { font-size: var(--t-b); font-weight: 900; font-stretch: condensed; letter-spacing: -.01em; color: var(--paper); }
+.ticker__run i { font-style: normal; color: var(--accent); }
+.ticker__tag { padding: 4px 10px; border-radius: 999px; background: var(--accent); color: var(--ink) !important; font-weight: 900 !important; }
+@keyframes tick { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker__run { animation: none; } }
 /* a sinistra il video grande: anteprima 16:9 e sotto titolo, artista e produzione */
 .hero-home__main { order: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .hero-home__media { flex: none; min-height: 0; display: grid; place-items: start; padding: 0; }
@@ -35,7 +53,7 @@
   flex: none; display: flex; flex-direction: column; align-items: center; text-align: center;
   padding: var(--fib-head) 0 0; animation: rise var(--dur-s) var(--dur-f) var(--ease) both;
 }
-.hero-home__eyebrow { font-size: var(--t-m); font-weight: 800; letter-spacing: var(--caps); text-transform: uppercase; }
+.hero-home__eyebrow { font-size: var(--t-m); font-weight: 800; letter-spacing: var(--caps); text-transform: uppercase; color: var(--ink); }
 .hero-home__eyebrow a { font-size: var(--t-b); color: var(--ink); text-decoration: none; }
 .hero-home__eyebrow a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .hero-home__eyebrow i { font-style: normal; margin: 0 .5em; }
@@ -43,7 +61,7 @@
   margin: 8px 0 0; font-weight: 900; font-stretch: condensed; text-transform: uppercase; color: var(--ink);
   font-size: var(--t-display-s); line-height: .9; letter-spacing: -.045em; overflow-wrap: anywhere;
 }
-.hero-home__music { margin: 8px 0 0; font-size: var(--t-m); font-weight: 500; }
+.hero-home__music { margin: 8px 0 0; font-size: var(--t-m); font-weight: 600; color: var(--ink); }
 .hero-home__date { margin: 6px 0 0; font-size: var(--t-s); font-weight: 800; letter-spacing: var(--caps); text-transform: uppercase; color: var(--ink); }
 /* quando guardi un'altra uscita: in cima alla colonna, il ritorno all'ultima (solo testo, a parte dalle altre) */
 .hero-home__back {
@@ -51,10 +69,11 @@
   font-size: var(--t-s); font-weight: 800; letter-spacing: var(--caps); text-transform: uppercase; transition: color var(--dur-f);
 }
 .hero-home__back span { display: flex; flex-direction: column; gap: 3px; }
-.hero-home__back b { font-size: var(--t-l); font-weight: 900; font-stretch: condensed; letter-spacing: -.02em; line-height: 1; color: var(--fg); }
+.hero-home__back b { font-size: var(--t-l); font-weight: 900; font-stretch: condensed; letter-spacing: -.02em; line-height: 1; color: var(--paper); }
 .hero-home__back svg { flex: none; transition: transform var(--dur-f) var(--ease); }
 .hero-home__back:hover svg { transform: translateX(-3px); }
 .hero-home__back:hover b { color: var(--ink); }
+.hero-home__label { color: var(--ink); }
 /* a destra le uscite recenti, ravvicinate come i video correlati di YouTube; la prima è sempre l'ultima uscita */
 .hero-home__list {
   order: 2; align-self: start; display: grid; grid-template-rows: auto repeat(5, minmax(0, 1fr)) auto; gap: 10px;
@@ -63,7 +82,7 @@
 .hero-home__list::-webkit-scrollbar { display: none; }
 .hero-home__label, .hero-home__all { font-size: var(--t-s); font-weight: 800; letter-spacing: var(--caps); text-transform: uppercase; }
 .hero-home__all { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); text-decoration: none; transition: color var(--dur-f); }
-.hero-home__all:hover { color: var(--fg); }
+.hero-home__all:hover { color: var(--paper); }
 /* ogni uscita prende un quinto dell'altezza: la miniatura è alta quanto la riga, larga in 16:9 */
 .hitem {
   min-height: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center;
@@ -78,11 +97,12 @@
   font-size: var(--t-b); font-weight: 900; font-stretch: condensed; text-transform: uppercase; letter-spacing: -.02em; line-height: 1.05;
   color: var(--ink); overflow-wrap: anywhere;
 }
-.hitem__artist { font-size: var(--t-s); font-weight: 700; }
+.hitem__artist { font-size: var(--t-s); font-weight: 700; color: var(--ink); opacity: .75; }
 .hitem__date { font-size: var(--t-xs); font-weight: 800; letter-spacing: var(--caps); text-transform: uppercase; color: var(--ink); opacity: .7; }
 /* quella che stai guardando */
-.hitem.is-current .hitem__thumb { box-shadow: 0 0 0 3px var(--accent); }
-.hitem.is-current .hitem__title { color: var(--fg); }
+.hitem.is-current .hitem__thumb { box-shadow: 0 0 0 3px var(--ink); }
+.hitem.is-current .hitem__title { color: var(--paper); }
+@media (hover: hover) { .hitem:hover .hitem__title { color: var(--paper); } }
 /* le ultime uscite partono subito sotto l'ultima uscita, come un'unica sezione */
 .hero-home + .band { padding-top: var(--fib-head); }
 .hero-home__actions { display: flex; align-items: center; gap: 32px; margin-top: 13px; }
@@ -150,13 +170,20 @@
 
 /* ---------- I più visti ---------- */
 /* classifica su tre livelli: il n.1 grande, il n.2 accanto più piccolo, dal 3 al 5 sotto in fila */
-.ranking { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); padding: var(--fib-head) var(--side) 0; }
+.ranking {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(0, 1.8fr) minmax(0, 1fr); gap: var(--gap);
+  padding: var(--fib-head) var(--side) 0; box-sizing: content-box;
+  /* tutta la classifica entra in una schermata, sotto al titolo */
+  height: clamp(440px, calc(100svh - 64px - 150px), 820px);
+}
 .fcard { min-width: 0; display: flex; }
 .fcard--r1 { grid-column: 1 / span 8; }
 .fcard--r2 { grid-column: 9 / span 4; }
 .fcard--sm { grid-column: span 4; }
 .fcard__media { aspect-ratio: 16 / 10; text-align: left; }
-.fcard--r1 .fcard__media { aspect-ratio: 16 / 9; }
+.fcard__media, .fcard--r1 .fcard__media { aspect-ratio: auto; height: 100%; }
+.fcard__media img { position: absolute; inset: 0; }
+.fcard__media.is-playing { aspect-ratio: auto; height: 100%; }
 /* il n.2 è alto quanto il n.1 */
 .fcard--r2 .fcard__media { aspect-ratio: auto; height: 100%; }
 .fcard--r2 .fcard__media img { position: absolute; inset: 0; }
@@ -210,7 +237,7 @@
 .fcard--sm .fcard__artist { margin-top: 5px; font-size: var(--t-m); }
 .fcard--sm .fcard__play { margin-top: 10px; font-size: var(--t-m); }
 /* tutto quello che sta a destra dei titoli ha lo stesso stile */
-.band__note, .band__head .link, .reroll, .pill { font-size: var(--t-s); font-weight: 800; letter-spacing: var(--caps); text-transform: uppercase; }
+.band__note, .band__head .link, .pill { font-size: var(--t-s); font-weight: 800; letter-spacing: var(--caps); text-transform: uppercase; }
 .fcard__views {
   display: inline-block; padding: 6px 10px; border-radius: 999px; background: var(--primary); color: var(--ink);
   font-size: var(--t-s); font-weight: 800; letter-spacing: var(--caps); text-transform: uppercase; line-height: 1;
@@ -291,24 +318,25 @@
 /* Roll come una slot machine: le caselle si girano via una dopo l'altra, le nuove arrivano girando dall'altro lato */
 .crew { perspective: 1200px; }
 .crew.is-still .ctile { animation: none; }
-.crew.is-rolling .ctile { animation: flipIn .55s calc(var(--k, 0) * 90ms) var(--ease) both; }
-.crew .ctile.is-out { animation: flipOut .26s calc(var(--k, 0) * 40ms) cubic-bezier(.5, 0, .9, .4) forwards; pointer-events: none; }
-@keyframes flipOut { to { transform: rotateY(90deg) scale(.92); opacity: 0; } }
-@keyframes flipIn {
-  0% { transform: rotateY(-90deg) scale(.92); opacity: 0; }
-  60% { transform: rotateY(14deg) scale(1.02); opacity: 1; }
-  100% { transform: none; opacity: 1; }
+/* Roll: le caselle si cancellano a scatti dal basso, come un pixel, e le nuove si disegnano dall'alto */
+.crew.is-rolling .ctile { animation: pixIn .5s calc(var(--k, 0) * 70ms) steps(8, end) both; }
+.crew.is-rolling .ctile img, .crew.is-rolling .ctile svg { animation: pop .4s calc(var(--k, 0) * 70ms + .45s) var(--ease) both; }
+.crew .ctile.is-out { animation: pixOut .3s calc(var(--k, 0) * 40ms) steps(6, end) forwards; pointer-events: none; }
+@keyframes pixOut { to { clip-path: inset(0 0 100% 0); } }
+@keyframes pixIn { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes pop { 0% { transform: translateY(10%) scale(.9); } 60% { transform: translateY(-4%) scale(1.04); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .crew .ctile.is-out, .crew.is-rolling .ctile, .crew.is-rolling .ctile img, .crew.is-rolling .ctile svg { animation: none; } }
+/* Roll accanto al titolo: dado nero in un cerchio teal pieno, scritta grande; al clic il dado gira */
+.band__head:has(.reroll) { align-items: center; }
+.reroll { display: inline-flex; align-items: center; gap: 12px; padding: 0; background: none; color: var(--ink); cursor: pointer; }
+.reroll__die {
+  display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--accent); color: var(--ink);
+  transition: transform var(--dur-m) var(--ease), background-color var(--dur-f);
 }
-@media (prefers-reduced-motion: reduce) { .crew .ctile.is-out, .crew.is-rolling .ctile { animation: none; } }
-/* sotto: Roll e Tutto il roster, solo scritte (niente cornice) */
-.crew__foot { display: flex; justify-content: center; align-items: center; gap: 34px; padding: var(--fib-head) var(--side) 0; }
-.reroll, .crew__foot .pill {
-  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0; border-radius: 0;
-  background: none; box-shadow: none; color: var(--ink); transform: none; transition: color var(--dur-f);
-}
-.reroll:hover, .crew__foot .pill:hover { background: none; color: var(--fg); transform: none; }
-.reroll svg { transition: transform var(--dur-s) var(--ease); }
-.reroll.is-spin svg { animation: spin var(--dur-s) var(--ease); }
+.reroll__text { display: flex; flex-direction: column; align-items: flex-start; line-height: .9; font-size: var(--t-l); font-weight: 900; font-stretch: condensed; letter-spacing: -.01em; text-transform: uppercase; }
+.reroll__text small { margin-top: 3px; font-size: var(--t-xs); font-weight: 800; letter-spacing: var(--caps); color: var(--fg); }
+@media (hover: hover) { .reroll:hover .reroll__die { transform: rotate(-14deg) scale(1.08); background: var(--primary); } }
+.reroll.is-spin .reroll__die { animation: spin var(--dur-s) var(--ease); }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---------- Numeri ---------- */
@@ -320,7 +348,10 @@
   column-gap: calc(var(--gap) * 1.6); padding: var(--fib-head) var(--side) 0;
 }
 .ncard { min-width: 0; }
-.ncard--lead { align-self: start; }
+.ncard--lead { display: flex; flex-direction: column; }
+/* le due grandi: Guarda video sempre in fondo, alla stessa altezza qualunque sia la lunghezza del testo */
+.ncard--lead .ncard__body { flex: 1; display: flex; flex-direction: column; }
+.ncard--lead .ncard__actions { margin-top: auto; padding-top: 14px; }
 /* colonna a lato alta quanto le notizie grandi: 4 righe distribuite */
 .news__side { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
 /* ogni riga prende la stessa altezza e ha il contenuto al centro: le linee cadono esattamente a metà tra due notizie */
@@ -396,7 +427,7 @@
 /* ---------- Dietro le quinte ---------- */
 .rail--reels { grid-auto-columns: clamp(170px, 16vw, 240px); }
 /* pochi video: stessa grandezza, distribuiti fino al bordo destro */
-.rail--reels.is-spread { justify-content: space-between; }
+.rail--reels.is-spread { grid-auto-columns: minmax(0, 300px); justify-content: space-between; }
 .reel { text-decoration: none; min-width: 0; }
 .reel__media { position: relative; display: block; aspect-ratio: 9 / 16; overflow: hidden; border-radius: var(--r-md); background: var(--ink); }
 .reel__media img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-s) var(--ease); }
@@ -519,7 +550,13 @@ body.modal-open { overflow: hidden; }
 @media (max-width: 820px) {
   /* da telefono l'ultima uscita riempie esattamente la prima schermata (tra la barra in alto e quella in basso):
      sotto non spunta niente a metà */
-  .hero-home { display: flex; flex-direction: column; height: auto; max-height: none; min-height: 0; padding: 0; overflow: visible; }
+  .hero-home { display: flex; flex-direction: column; height: auto; max-height: none; min-height: 0; padding: 0; overflow: visible; gap: 0; }
+  .hero-home__panel { display: flex; flex-direction: column; padding: 0; border-radius: 0; background: none; overflow: visible; }
+  .hero-home__panel::before { content: none; }
+  .ticker { order: 3; margin: var(--fib-section) var(--side) 0; }
+  .hero-home__eyebrow, .hero-home__music, .hero-home__label, .hitem__artist { color: inherit; }
+  .hero-home__back b { color: var(--fg); }
+  .hitem.is-current .hitem__title { color: var(--fg); }
   .hero-home__main { height: calc(100svh - 56px - var(--dock) - env(safe-area-inset-bottom)); min-height: 460px; }
   /* da telefono le 5 uscite stanno sotto, in elenco */
   .hero-home__list { display: flex; flex-direction: column; gap: 13px; padding: var(--fib-section) var(--side) 0; overflow: visible; }
@@ -542,7 +579,8 @@ body.modal-open { overflow: hidden; }
   .rail-nav { display: none; }
   .rail { grid-auto-columns: 78%; }
   /* da telefono: n.1 e n.2 a tutta larghezza (il 2 più basso), dal 3 al 5 in fila da tre */
-  .ranking { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ranking { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; height: auto; }
+  .fcard__media, .fcard__media.is-playing { height: auto; }
   .fcard--r1, .fcard--r2 { grid-column: 1 / -1; }
   .fcard--sm { grid-column: span 1; }
   .fcard--r1 .fcard__media { aspect-ratio: 4 / 3; }
