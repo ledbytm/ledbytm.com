@@ -113,8 +113,13 @@
     if (!t) return;
     t.style.fontSize = "";
     if (matchMedia("(max-width: 820px)").matches) return;
+    /* spazio libero per le info: la riga meno lo sprite, le views e gli spazi tra loro */
+    var row = $("heroText"), cs = getComputedStyle(row), gap = parseFloat(cs.columnGap) || 0, used = 0, n = 0;
+    [].forEach.call(row.children, function (c) { if (!c.classList.contains("hero-home__words") && c.offsetWidth) { used += c.offsetWidth; n++; } });
+    var avail = row.clientWidth - used - gap * n;
     var size = parseFloat(getComputedStyle(t).fontSize), min = 28;
-    while (t.scrollWidth > t.clientWidth + 1 && size > min) { size -= 2; t.style.fontSize = size + "px"; }
+    if (t.scrollWidth > avail) { size = Math.max(min, Math.floor(size * avail / t.scrollWidth)); t.style.fontSize = size + "px"; }
+    while (t.scrollWidth > avail && size > min) { size -= 1; t.style.fontSize = size + "px"; }
   }
   function playHero() {
     var f = $("heroFrame");
