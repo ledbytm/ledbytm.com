@@ -119,37 +119,30 @@
         (k >= 2 && n.text ? '<button class="ncard__read" type="button" aria-expanded="false" aria-controls="nt' + k + '">' +
           '<span>Leggi la notizia</span><i aria-hidden="true"></i></button>' : "") +
         (n.text ? '<p class="ncard__text" id="nt' + k + '"><span>' + esc(n.text) + "</span></p>" : "") +
-        '<div class="ncard__actions">' +
-        /* annuncio di un singolo o di un progetto: invito in evidenza a guardare il trailer */
-        (n.trailer
-          ? (n.youtube
-              ? '<button class="ncard__cta" type="button" data-play>' + PLAY + "Guarda il trailer</button>"
-              : '<a class="ncard__cta" href="' + esc(n.url) + '" target="_blank" rel="noopener">' + PLAY + "Guarda il trailer</a>")
-          : '<a class="link ncard__src" href="' + esc(n.url) + '" target="_blank" rel="noopener">' +
-              (/instagram\.com/.test(n.url) ? "Instagram" : "Guarda") + " " + ARROW + "</a>") +
-        "</div>" +
+        (k < 2 ? '<div class="ncard__actions"><a class="link ncard__src" href="' + esc(n.url) + '" target="_blank" rel="noopener">' +
+          (/instagram\.com/.test(n.url) ? "Instagram" : "Guarda") + " " + ARROW + "</a></div>" : "") +
       "</div></article>";
   });
   /* le due più recenti grandi; le altre in colonna a lato (da telefono scorrono in orizzontale) */
   $("news").innerHTML = newsCards.slice(0, 2).join("") +
     (newsCards.length > 2 ? '<div class="news__side">' + newsCards.slice(2).join("") + "</div>" : "");
   if (!NEWS.length) $("notizie").hidden = true;
-  (function () {
-    var side = $("news").querySelector(".news__side");
-    if (!side) return;
+  /* caroselli: sfumatura ai bordi solo dove una card esce dallo schermo */
+  window.fadeEdges = function (el) {
+    if (!el || el._fade) return;
+    el._fade = true; el.classList.add("fader");
     var edges = function () {
-      var max = side.scrollWidth - side.clientWidth;
-      side.classList.toggle("fade-l", side.scrollLeft > 2);
-      side.classList.toggle("fade-r", side.scrollLeft < max - 2);
+      var max = el.scrollWidth - el.clientWidth;
+      el.classList.toggle("fade-l", el.scrollLeft > 2);
+      el.classList.toggle("fade-r", el.scrollLeft < max - 2);
     };
-    side.addEventListener("scroll", edges, { passive: true });
+    el.addEventListener("scroll", edges, { passive: true });
     addEventListener("resize", edges);
     edges();
-  })();
-  /* tasto ▶ del trailer e tasto per leggere la notizia */
+  };
+  fadeEdges($("news").querySelector(".news__side"));
+  /* tasto per leggere la notizia */
   $("news").addEventListener("click", function (e) {
-    var cta = e.target.closest("[data-play]");
-    if (cta) { cta.closest(".ncard").querySelector(".ncard__media").click(); return; }
     var more = e.target.closest(".ncard__read");
     if (!more) return;
     var card = more.closest(".ncard"), open = !card.classList.contains("is-open");
@@ -382,6 +375,7 @@
       '<span class="reel__title">' + esc(r.title) + "</span></a>";
   }).join("");
   $("reels").hidden = !REELS.length;
+  fadeEdges($("rail")); fadeEdges($("reels"));
 
   /* ---------- Barra delle sezioni: la linea arancione segue la sezione che stai guardando ---------- */
   var subLinks = [].slice.call(document.querySelectorAll(".subnav a"));
@@ -397,5 +391,4 @@
   window.addEventListener("scroll", function () { if (!spyRaf) spyRaf = requestAnimationFrame(function () { spyRaf = 0; spy(); }); }, { passive: true });
   spy();
 
-  if (window.VIEWS_UPDATED) $("footNote").textContent = "Visualizzazioni YouTube aggiornate al " + fmtDate(window.VIEWS_UPDATED);
 })();

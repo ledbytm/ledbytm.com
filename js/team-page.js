@@ -145,5 +145,4 @@
       '?autoplay=1&rel=0&playsinline=1" title="Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
   });
 
-  $("footNote").textContent = "Team TM · LedByTM";
 })();

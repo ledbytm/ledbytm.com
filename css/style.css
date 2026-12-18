@@ -9,8 +9,11 @@
   /* una sola scala di grandezze per tutti i testi: 10 · 12 · 14 · 16 · 21 · 28 · 34 · 55 (i titoli grandi sono fluidi) */
   --t-xs: 10px; --t-s: 12px; --t-m: 14px; --t-b: 16px; --t-l: 21px; --t-xl: 28px; --t-2xl: 34px; --t-3xl: 55px;
   --line: 1px solid var(--white);
-  --r-lg: 20px;   /* raggi: con corner-shape diventano curve continue (squircle) */
-  --r-md: 12px;
+  /* angoli: 4 misure per tutto il sito. Il più grande per i blocchi, il più piccolo per le miniature.
+     Dove il browser sa fare le squircle (curve continue) i raggi crescono e la curva resta morbida */
+  --r-lg: 22px; --r-md: 14px; --r-sm: 10px; --r-xs: 6px;
+  /* spazio tra le card di griglie e caroselli, uguale ovunque */
+  --gap: clamp(12px, 1.5vw, 21px);
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
 
@@ -122,7 +125,7 @@ a { color: inherit; }
 .layout {
   /* la colonna artisti cresce insieme allo schermo (circa 4 : 3 rispetto alla scheda) */
   display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(380px, 1fr); gap: clamp(24px, 3vw, 56px);
-  max-width: 1680px; margin: 0 auto; padding: clamp(20px, 3vw, 40px) clamp(16px, 4vw, 48px) 0;
+  max-width: 1680px; margin: 0 auto; padding: clamp(20px, 3vw, 40px) clamp(16px, 4vw, 48px) 55px;
 }
 
 /* ---------- Scheda ---------- */
@@ -234,7 +237,7 @@ a { color: inherit; }
 .card .hero { opacity: calc(1 - var(--p, 0) * .7); }
 .mini__stage {
   flex: none; width: 60px; height: 60px; display: grid; place-items: end center; overflow: hidden;
-  background: var(--orange); border-radius: 16px;
+  background: var(--orange); border-radius: var(--r-sm);
 }
 .mini__sprite { height: 86%; width: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
 .mini__ghost { aspect-ratio: 256 / 288; }
@@ -275,7 +278,7 @@ a { color: inherit; }
   border-bottom: 2px solid var(--orange); padding-bottom: 1px;
 }
 .id__handle:hover { color: var(--orange); }
-.id__actions { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; margin-top: 32px; }
+.id__actions { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; margin-top: 21px; }
 /* frecce per cambiare artista: ai lati del palco, accanto allo sprite */
 .stage__nav { position: absolute; inset: 0; z-index: 2; pointer-events: none; display: flex; align-items: center; justify-content: space-between; padding: 0 calc(var(--pad) - 14px); }
 .stage__nav .arrow { pointer-events: auto; width: 48px; height: 48px; color: var(--white); transition: transform .2s var(--ease), color .2s; }
@@ -661,7 +664,7 @@ button.tile[aria-selected="true"]:hover .tile__num, button.tile[aria-selected="t
   .cry-btn { top: auto; bottom: calc(var(--pad) - 11px); }
   .mini { top: calc(-16px - env(safe-area-inset-top)); margin: 0 -16px; }
   .mini__bar { padding: calc(10px + env(safe-area-inset-top)) 16px 10px; }
-  .mini__stage { width: 48px; height: 48px; border-radius: 13px; }
+  .mini__stage { width: 48px; height: 48px; }
   .mini__name { font-size: var(--t-l); }
   .id__name { font-size: 15vw; }
   .videos { grid-template-columns: 1fr; gap: 88px; }
@@ -685,8 +688,11 @@ button.tile[aria-selected="true"]:hover .tile__num, button.tile[aria-selected="t
 }
 
 @supports (corner-shape: squircle) {
-  :root { --r-lg: 44px; --r-md: 26px; }
-  .stage, .vcard__thumb, .vcard iframe, .grid { corner-shape: squircle; }
+  :root { --r-lg: 44px; --r-md: 28px; --r-sm: 18px; --r-xs: 11px; }
+  /* tutto ciò che ha un angolo della scala diventa squircle; pillole e cerchi restano tondi */
+  .stage, .card__empty, .mini__stage, .vcard__thumb, .vcard iframe, .grid,
+  .hero-home__frame, .rcard__thumb, .fcard__media, .ctile, .ncard__media, .ncard__cover, .reel__media,
+  .social__icon img, .member__pic, .pmodal, .pmodal__pic, .pvid__thumb { corner-shape: squircle; }
 }
 
 @media (prefers-reduced-motion: reduce) {
