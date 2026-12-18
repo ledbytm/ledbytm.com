@@ -194,7 +194,12 @@
   var old4 = snaps.filter(function (x) { return day(x.week) <= now - 28 * 864e5; });
   var base = old4.length ? old4[old4.length - 1] : snaps[0];
   var span = base ? Math.min(4, Math.round((now - day(base.week)) / (7 * 864e5))) : 0;
-  var gainOf = function (v) { return base ? Math.max(0, viewsOf(v) - (base.views[v.id] || 0)) : viewsOf(v); };
+  /* un video vecchio aggiunto al sito dopo la fotografia di base non ha un punto di partenza: non entra nel conto */
+  var gainOf = function (v) {
+    if (!base) return viewsOf(v);
+    if (!(v.id in base.views) && String(v.date || "") < base.week) return 0;
+    return Math.max(0, viewsOf(v) - (base.views[v.id] || 0));
+  };
   var rank = ALL.slice().sort(function (x, y) { return gainOf(y.v) - gainOf(x.v) || viewsOf(y.v) - viewsOf(x.v); }).slice(0, 5);
   /* settimana precedente: l'ultima fotografia completa prima di quella in corso
      (le voci "seed" segnano solo da quando un video è al n.1, aggiunte a mano) */

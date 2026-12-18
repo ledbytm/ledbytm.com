@@ -438,15 +438,48 @@ window.ARTISTS = [
     number: 49,
     slug: "davidd",
     name: "Davìdd",
-    handle: "",
+    handle: "@loyaldavidd",
     description: "",
-    // sprite: "assets/artists/davidd/sprite.gif",   // da aggiungere: finché manca si vede la sagoma
-    // spriteStatic: "assets/artists/davidd/sprite.png",
+    sprite: "assets/artists/davidd/sprite.gif",
+    spriteStatic: "assets/artists/davidd/sprite.png",
     links: {
-      // instagram: "",   // da aggiungere
-      // youtube: ""
+      instagram: "https://www.instagram.com/loyaldavidd/",
+      youtube: "https://www.youtube.com/@LoyalDavid"
     },
-    videos: []
+    videos: [
+      {
+        id: "cbf9EQIQkxE",
+        title: "Bello&Bravo",
+        date: "2026-10-02",
+        credits: [
+          ["Director", "Marco Trentin"]
+        ]
+      },
+      {
+        id: "bpK2tn54rHI",
+        title: "Suv Nero",
+        date: "2025-12-17",
+        credits: [
+          ["Director", "Marco Trentin"]
+        ]
+      },
+      {
+        id: "of33cCZgPK8",
+        title: "BVBB",
+        date: "2025-12-10",
+        credits: [
+          ["Director", "Marco Trentin"]
+        ]
+      },
+      {
+        id: "4f2rfvXVpfo",
+        title: "Noi Due",
+        date: "2025-12-03",
+        credits: [
+          ["Director", "Marco Trentin"]
+        ]
+      }
+    ]
   },
   {
     number: 9,

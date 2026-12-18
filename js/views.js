@@ -1,6 +1,10 @@
 /* Visualizzazioni YouTube per video. Generato da tools/update-views.py, non modificare a mano. */
 window.VIEWS_UPDATED = "2026-12-15";
 window.VIEWS = {
+  "cbf9EQIQkxE": 3591,
+  "bpK2tn54rHI": 50471,
+  "of33cCZgPK8": 4334,
+  "4f2rfvXVpfo": 5948,
   "BGnATOV9bYg": 75456,
   "sOXDsnxq40c": 152309,
   "hsFhJZ15Le0": 96574,

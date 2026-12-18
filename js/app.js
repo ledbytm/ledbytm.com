@@ -163,7 +163,12 @@
     /* Instagram e YouTube: stessi due tasti per tutti; quello che manca non si vede */
     var ig = $("cIg");
     ig.hidden = !links.instagram;
-    if (links.instagram) { ig.href = links.instagram; ig.title = a.handle || "Instagram"; }
+    if (links.instagram) {
+      /* sul tasto il nome Instagram dell'artista (dal campo handle o dall'indirizzo del profilo) */
+      var igName = a.handle || "@" + links.instagram.replace(/\/+$/, "").split("/").pop();
+      ig.href = links.instagram; ig.title = "Instagram " + igName;
+      $("cIgName").textContent = igName;
+    }
     var sp = $("cSprite");
     var hasSprite = !!(a.sprite || a.spriteStatic);
     sp.hidden = !hasSprite;
