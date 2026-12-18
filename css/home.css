@@ -58,7 +58,7 @@
 /* le views in una colonna larga fissa, numero e scritta allineati a destra (sul bordo del video), centrate in altezza */
 .hero-home__meta {
   grid-column: 3; align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: flex-end;
-  width: clamp(124px, 13vw, 230px); box-sizing: border-box; margin: 6px 0 12px;
+  width: clamp(110px, 10vw, 180px); box-sizing: border-box; margin: 6px clamp(32px, 4vw, 64px) 12px 0;
 }
 .hero-home__meta:empty { visibility: hidden; }
 .hero-home__views { font-size: var(--t-s); font-weight: 800; letter-spacing: var(--caps); text-transform: uppercase; color: var(--ink); text-align: right; }
