@@ -505,7 +505,9 @@
   var start = fromHash();
   /* senza un artista nel link si parte dalla scheda vuota con "Mi sento fortunato" */
   /* arrivando dalla home (uno dei 5 artisti) parte subito il suono dell'artista */
-  if (start >= 0) select(start, true, fromHome ? "retry" : false);
+  /* ?suono=0: il suono è già partito in home al tocco sulla casella */
+  var heard = /[?&]suono=0\b/.test(location.search);
+  if (start >= 0) select(start, true, fromHome && !heard ? "retry" : false);
 
   /* scheda vuota: "indovina chi è", le sagome degli artisti del sito si alternano;
      cliccandone una si scopre chi è e si apre la sua scheda */

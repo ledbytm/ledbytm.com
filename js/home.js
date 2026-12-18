@@ -57,10 +57,6 @@
      un'altra, in cima alla colonna compare "Torna all'ultima uscita". Il nome dell'artista porta alla sua scheda */
   var top = ALL[0], shown = top;
   var latest = ALL.slice(1, 6);
-  /* striscia che scorre sotto il pannello: le ultime 6 uscite, ripetute per un giro continuo */
-  var tick = ALL.slice(0, 6).map(function (x) {
-    return '<span><b>' + esc(x.v.title) + "</b>" + esc(x.a.name) + "</span>";
-  }).join('<i aria-hidden="true">✦</i>');
   $("uscite").innerHTML =
     '<div class="hero-home__panel">' +
     '<div class="hero-home__list" aria-label="Ultime uscite">' +
@@ -79,8 +75,7 @@
       '<a class="hero-home__all" href="artisti.html">Tutti i video ' + ARROW + "</a>" +
     "</div>" +
     '<div class="hero-home__main"><div class="hero-home__media"><button class="hero-home__frame" id="heroFrame" type="button"></button></div>' +
-    '<div class="hero-home__text" id="heroText"></div></div></div>' +
-    '<div class="ticker" aria-hidden="true"><div class="ticker__run"><span class="ticker__tag">New drop</span>' + tick + '<i>✦</i><span class="ticker__tag">New drop</span>' + tick + '<i>✦</i></div></div>';
+    '<div class="hero-home__text" id="heroText"></div></div></div>';
   function showMain(x, play) {
     shown = x;
     var f = $("heroFrame");
@@ -89,11 +84,14 @@
     f.innerHTML = '<img src="' + thumb(x.v.id, true) + '" data-id="' + esc(x.v.id) + '" alt=""' + (x === top ? ' fetchpriority="high"' : "") + ">" +
       '<span class="ncard__play" aria-hidden="true">' + PLAY + "</span>";
     /* sotto al video il titolo grande: sopra "Ultima uscita · artista", sotto la produzione */
+    /* accanto al titolo lo sprite dell'artista, che porta alla sua scheda */
+    var spr = x.a.sprite || x.a.spriteStatic;
     $("heroText").innerHTML =
-      '<span class="hero-home__eyebrow">' + (x === top ? "Ultima uscita" : "Uscita") + ' <i aria-hidden="true">•</i> <a href="' + artistLink(x.a) + '">' + esc(x.a.name) + "</a></span>" +
+      (spr ? '<a class="hero-home__sprite" href="' + artistLink(x.a) + '" aria-label="' + esc(x.a.name) + '"><img src="' + esc(spr) + '" alt="" decoding="async"></a>' : "") +
+      '<div class="hero-home__words"><span class="hero-home__eyebrow">' + (x === top ? "Ultima uscita" : "Uscita") + ' <i aria-hidden="true">•</i> <a href="' + artistLink(x.a) + '">' + esc(x.a.name) + "</a></span>" +
       '<h1 class="hero-home__title">' + esc(x.v.title) + "</h1>" +
       (x.v.music ? '<p class="hero-home__music">' + esc(x.v.music) + "</p>" : "") +
-      (x.v.date ? '<p class="hero-home__date">' + esc(fmtDate(x.v.date)) + "</p>" : "");
+      (x.v.date ? '<p class="hero-home__date">' + esc(fmtDate(x.v.date)) + "</p>" : "") + "</div>";
     $("heroBack").hidden = x === top;
     $("heroLabel").hidden = x !== top;
     $("uscite").querySelectorAll(".hitem").forEach(function (b) { b.classList.toggle("is-current", b.dataset.id === x.v.id); });
@@ -327,6 +325,35 @@
       box.addEventListener("mouseleave", function () { im.src = still; });
     });
   }
+  /* scegliendo un artista col suono: il suono parte qui (Safari non lo fa partire da solo nella pagina nuova),
+     la casella si illumina come in una selezione del personaggio, e a suono finito si apre la scheda */
+  var bySlugCry = {};
+  ARTISTS.forEach(function (a) { if (a.cry) bySlugCry[a.slug] = a; });
+  $("crew").addEventListener("click", function (e) {
+    var t = e.target.closest("a.ctile");
+    if (!t || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    var slug = decodeURIComponent(t.getAttribute("href").split("#")[1] || ""), a = bySlugCry[slug];
+    if (!a) return;
+    e.preventDefault();
+    var crewEl = $("crew");
+    if (crewEl.classList.contains("is-picking")) { location.href = t.dataset.go || t.href; return; }
+    var go = t.getAttribute("href").replace("?da=home", "?da=home&suono=0");
+    t.dataset.go = go;
+    var done = false, leave = function () { if (done) return; done = true; location.href = go; };
+    var au = new Audio(a.cry);
+    au.volume = 0.85;
+    crewEl.classList.add("is-picking"); t.classList.add("is-picked");
+    var im = t.querySelector("img[data-anim]");
+    if (im && im.dataset.anim) im.src = im.dataset.anim;
+    au.addEventListener("ended", leave);
+    var p = au.play();
+    if (p && p.catch) p.catch(function () { location.href = t.href; });
+    setTimeout(leave, 2600);
+  });
+  addEventListener("pageshow", function () {
+    $("crew").classList.remove("is-picking");
+    $("crew").querySelectorAll(".is-picked").forEach(function (t) { t.classList.remove("is-picked"); });
+  });
   var saved = null;
   try { saved = isBack && JSON.parse(sessionStorage.getItem("crew") || "null"); } catch (e) {}
   rollCrew(saved || null);
@@ -395,6 +422,27 @@
       setTimeout(function () { crewEl.classList.remove("is-rolling"); crewEl.classList.add("is-still"); rolling = false; }, 900);
     }, reduce ? 0 : 420);
   });
+
+  /* ---------- LedByTM in numeri: una frase grande e tre numeri, presi dai dati del sito ---------- */
+  (function () {
+    var box = $("numeri");
+    if (!box) return;
+    var total = Object.keys(VIEWS).reduce(function (s, k) { return s + VIEWS[k]; }, 0);
+    var big = function (n) {
+      if (n >= 1e6) return [String(Math.floor(n / 1e6 * 10) / 10).replace(".", ","), "Mln"];
+      if (n >= 1e3) return [String(Math.floor(n / 1e3)), "K"];
+      return [String(n), ""];
+    };
+    var v = big(total);
+    var stats = [
+      [String(ALL.length), "", "videoclip"],
+      [v[0], v[1], "visualizzazioni su YouTube"],
+      [String(ARTISTS.length), "", "artisti nel roster"]
+    ];
+    box.querySelector(".numbers__stats").innerHTML = stats.map(function (x) {
+      return '<div class="stat"><b>' + esc(x[0]) + (x[1] ? "<small>" + esc(x[1]) + "</small>" : "") + "</b><span>" + esc(x[2]) + "</span></div>";
+    }).join("");
+  })();
 
   /* ---------- Frecce dei caroselli ---------- */
   document.querySelectorAll("[data-rail]").forEach(function (btn) {

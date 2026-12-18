@@ -12,7 +12,7 @@
 /* ---------- Ultima uscita ---------- */
 /* tutta la schermata piena: un pannello sabbia con il video grande e le uscite, sotto una striscia nera che scorre */
 .hero-home {
-  position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 13px;
+  position: relative; display: grid; grid-template-rows: minmax(0, 1fr);
   height: calc(100svh - 64px); min-height: 560px; max-height: 1100px; overflow: hidden;
   padding: 8px var(--side) 13px;
 }
@@ -27,15 +27,7 @@
   color: var(--fg); opacity: .12;
 }
 .hero-home__panel > * { position: relative; z-index: 1; }
-/* striscia: titoli e artisti delle ultime uscite che scorrono */
-.ticker { overflow: hidden; border-radius: 999px; background: var(--ink); color: var(--bg); }
-.ticker__run { display: flex; align-items: center; gap: 22px; width: max-content; padding: 11px 0; animation: tick 42s linear infinite; }
-.ticker__run span { display: inline-flex; align-items: baseline; gap: 10px; white-space: nowrap; font-size: var(--t-s); font-weight: 700; letter-spacing: var(--caps); text-transform: uppercase; }
-.ticker__run b { font-size: var(--t-b); font-weight: 900; font-stretch: condensed; letter-spacing: -.01em; color: var(--paper); }
-.ticker__run i { font-style: normal; color: var(--accent); }
-.ticker__tag { padding: 4px 10px; border-radius: 999px; background: var(--accent); color: var(--ink) !important; font-weight: 900 !important; }
-@keyframes tick { to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .ticker__run { animation: none; } }
+
 /* a sinistra il video grande: anteprima 16:9 e sotto titolo, artista e produzione */
 .hero-home__main { order: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .hero-home__media { flex: none; min-height: 0; display: grid; place-items: start; padding: 0; }
@@ -49,17 +41,22 @@
 .hero-home__frame:not(.is-on):hover .ncard__play { background: var(--primary); }
 .hero-home__frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 @keyframes heroIn { from { transform: scale(.98); opacity: 0; } }
+/* sotto al video: lo sprite dell'artista e accanto il titolo grande, il gruppo al centro */
 .hero-home__text {
-  flex: none; display: flex; flex-direction: column; align-items: center; text-align: center;
+  flex: none; display: flex; align-items: center; justify-content: center; gap: clamp(14px, 1.6vw, 24px);
   padding: var(--fib-head) 0 0; animation: rise var(--dur-s) var(--dur-f) var(--ease) both;
 }
+.hero-home__words { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-width: 0; }
+.hero-home__sprite { flex: none; display: block; height: clamp(110px, 20vh, 210px); transition: transform var(--dur-m) var(--ease); }
+.hero-home__sprite img { height: 100%; width: auto; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+@media (hover: hover) { .hero-home__sprite:hover { transform: translateY(-4px) rotate(-3deg); } }
 .hero-home__eyebrow { font-size: var(--t-m); font-weight: 800; letter-spacing: var(--caps); text-transform: uppercase; color: var(--ink); }
 .hero-home__eyebrow a { font-size: var(--t-b); color: var(--ink); text-decoration: none; }
 .hero-home__eyebrow a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .hero-home__eyebrow i { font-style: normal; margin: 0 .5em; }
 .hero-home__title {
   margin: 8px 0 0; font-weight: 900; font-stretch: condensed; text-transform: uppercase; color: var(--ink);
-  font-size: var(--t-display-s); line-height: .9; letter-spacing: -.045em; overflow-wrap: anywhere;
+  font-size: clamp(44px, 6.4vw, 110px); line-height: .88; letter-spacing: -.045em; overflow-wrap: anywhere;
 }
 .hero-home__music { margin: 8px 0 0; font-size: var(--t-m); font-weight: 600; color: var(--ink); }
 .hero-home__date { margin: 6px 0 0; font-size: var(--t-s); font-weight: 800; letter-spacing: var(--caps); text-transform: uppercase; color: var(--ink); }
@@ -553,14 +550,15 @@ body.modal-open { overflow: hidden; }
   .hero-home { display: flex; flex-direction: column; height: auto; max-height: none; min-height: 0; padding: 0; overflow: visible; gap: 0; }
   .hero-home__panel { display: flex; flex-direction: column; padding: 0; border-radius: 0; background: none; overflow: visible; }
   .hero-home__panel::before { content: none; }
-  .ticker { order: 3; margin: var(--fib-section) var(--side) 0; }
   .hero-home__eyebrow, .hero-home__music, .hero-home__label, .hitem__artist { color: inherit; }
   .hero-home__back b { color: var(--fg); }
   .hitem.is-current .hitem__title { color: var(--fg); }
   .hero-home__main { height: calc(100svh - 56px - var(--dock) - env(safe-area-inset-bottom)); min-height: 460px; }
   /* da telefono le 5 uscite stanno sotto, in elenco */
   .hero-home__list { display: flex; flex-direction: column; gap: 13px; padding: var(--fib-section) var(--side) 0; overflow: visible; }
-  .hero-home__text { padding: var(--fib-head) var(--side); }
+  .hero-home__text { padding: var(--fib-head) var(--side); gap: 12px; }
+  .hero-home__sprite { height: 92px; }
+
   .hitem { flex: none; grid-template-columns: 42% minmax(0, 1fr); }
   .hitem__thumb { height: auto; width: 100%; }
   .band__title { font-size: var(--t-xl); }
@@ -654,4 +652,35 @@ body.modal-open { overflow: hidden; }
   .pmodal__pic { width: 62%; }
   .pmodal__videos { grid-template-columns: 1fr 1fr; gap: 18px 12px; }
   .pvid__title { font-size: var(--t-m); }
+}
+
+/* ---------- LedByTM in numeri ---------- */
+/* solo testo: una frase grande con una parola evidenziata in teal, sotto tre numeri enormi */
+.numbers { padding-left: var(--side); padding-right: var(--side); }
+.numbers__eyebrow { margin: 0; font-size: var(--t-s); font-weight: 800; letter-spacing: var(--caps); text-transform: uppercase; color: var(--fg); }
+.numbers__eyebrow i { font-style: normal; margin: 0 .5em; }
+.numbers__lead {
+  margin: 13px 0 0; max-width: 22ch; color: var(--ink);
+  font-size: clamp(34px, 4.6vw, 76px); font-weight: 900; font-stretch: condensed; line-height: .95; letter-spacing: -.035em; text-transform: uppercase;
+}
+.numbers__lead mark { background: var(--accent); color: var(--ink); padding: 0 .12em; border-radius: .12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.numbers__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin-top: var(--fib-section); }
+.stat { display: flex; flex-direction: column; gap: 8px; }
+.stat b { display: flex; align-items: baseline; gap: 6px; font-size: clamp(56px, 8vw, 132px); font-weight: 900; font-stretch: condensed; line-height: .8; letter-spacing: -.05em; color: var(--primary); }
+.stat small { font-size: .38em; letter-spacing: -.02em; color: var(--fg); }
+.stat span { font-size: var(--t-s); font-weight: 800; letter-spacing: var(--caps); text-transform: uppercase; color: var(--ink); }
+/* selezione del personaggio: la casella scelta si illumina, le altre si spengono finché suona */
+.crew.is-picking .ctile:not(.is-picked) { opacity: .35; filter: grayscale(1); transition: opacity var(--dur-m), filter var(--dur-m); }
+.crew .ctile.is-picked { box-shadow: 0 0 0 4px var(--accent); translate: 0 -6px; scale: 1.03; transition: translate var(--dur-m) var(--ease), scale var(--dur-m) var(--ease), box-shadow var(--dur-f); }
+.crew .ctile.is-picked img { animation: pop .45s var(--ease) 3; }
+/* schermi bassi: le uscite in colonna hanno righe più basse, il titolo sta su una riga */
+@media (min-width: 821px) and (max-height: 820px) {
+  .hitem__title { -webkit-line-clamp: 1; }
+  .hitem__text { gap: 3px; }
+}
+/* da telefono i tre numeri uno sotto l'altro, col testo accanto */
+@media (max-width: 820px) {
+  .numbers__stats { grid-template-columns: 1fr; gap: 18px; margin-top: 34px; }
+  .stat { flex-direction: row; align-items: baseline; gap: 14px; }
+  .stat b { font-size: 64px; min-width: 2.6ch; }
 }
