@@ -161,14 +161,34 @@ a { color: inherit; }
   position: sticky; top: 88px; display: grid; place-items: center;
   height: calc(100dvh - 88px - 64px); min-height: 520px; border-radius: var(--r-lg);
   /* pannello sabbia come la prima schermata della home, con "ROSTER" enorme e appena visibile in fondo */
-  background: var(--primary); color: var(--ink); overflow: hidden;
+  color: var(--ink); overflow: hidden;
 }
-.card__empty::before {
+.card__bg { position: absolute; inset: 0; border-radius: var(--r-lg); background: var(--primary); view-transition-name: artpanel; }
+.card__empty::after {
   content: "ROSTER"; position: absolute; left: 50%; bottom: -.2em; transform: translateX(-50%); pointer-events: none;
   font-size: clamp(110px, 13vw, 240px); font-weight: 900; font-stretch: condensed; letter-spacing: -.06em; line-height: 1;
   color: var(--fg); opacity: .13; white-space: nowrap;
 }
-.card__empty > * { position: relative; }
+.card__empty > .empty { position: relative; z-index: 1; }
+/* passaggio "Chi è?" → scheda: il fondo diventa il palco, lo sprite vola al suo posto, il resto sfuma */
+.card__inner .stage { view-transition-name: artpanel; }
+.empty__sil, #cSprite { view-transition-name: artsprite; }
+.vt .card__inner, .vt .card__inner * { animation: none !important; }
+::view-transition-group(artpanel), ::view-transition-group(artsprite) { animation-duration: .6s; animation-timing-function: cubic-bezier(.65, 0, .25, 1); }
+::view-transition-old(artpanel), ::view-transition-new(artpanel) { height: 100%; width: 100%; object-fit: cover; }
+/* il fondo resta sempre pieno: il palco (col numero) compare sopra mentre si restringe */
+::view-transition-old(artpanel) { animation: none; }
+::view-transition-new(artpanel) { animation: vtIn .3s .25s ease both; }
+::view-transition-old(artsprite), ::view-transition-new(artsprite) { height: 100%; width: auto; left: 50%; transform: translateX(-50%); }
+/* il resto della pagina (la griglia a destra) resta fermo: sfumano solo i testi di "Chi è?" e la scheda */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+.vt .empty { view-transition-name: artempty; }
+.vt .card__inner { view-transition-name: artcard; }
+::view-transition-group(artempty), ::view-transition-group(artcard) { animation: none; }
+::view-transition-old(artempty) { animation: vtOut .25s ease both; }
+::view-transition-new(artcard) { animation: vtIn .4s .35s ease both; }
+@keyframes vtOut { to { opacity: 0; } }
+@keyframes vtIn { from { opacity: 0; } }
 .empty { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; width: 100%; max-width: 520px; padding: 32px 24px; }
 /* "indovina chi è": sagoma bianca di uno sprite del sito, cambia con un glitch */
 .empty__stage { position: relative; display: grid; place-items: end center; width: clamp(180px, 34%, 260px); aspect-ratio: 1 / 1; cursor: pointer; }

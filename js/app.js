@@ -506,7 +506,6 @@
   /* senza un artista nel link si parte dalla scheda vuota con "Mi sento fortunato" */
   /* arrivando dalla home (uno dei 5 artisti) parte subito il suono dell'artista */
   if (start >= 0) select(start, true, fromHome ? "retry" : false);
-  $("luckyBtn").addEventListener("click", function () { $("randomBtn").click(); });
 
   /* scheda vuota: "indovina chi è", le sagome degli artisti del sito si alternano;
      cliccandone una si scopre chi è e si apre la sua scheda */
@@ -523,16 +522,32 @@
     function next() { if (busy || !$("cardInner").hidden) return; k = (k + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length; show(); }
     show();
     timer = setInterval(function () { if (!document.hidden && !still.matches) next(); }, 2600);
-    stage.addEventListener("click", function () {
+    /* senza salti: la sagoma si colora e dice il nome, poi il fondo sabbia si restringe fino al palco
+       e lo sprite vola al suo posto nella scheda (View Transitions; dove non ci sono, la scheda compare e basta) */
+    function morphTo(i) {
+      var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!document.startViewTransition || mobile.matches || reduce) { select(i, true, true); return; }
+      var root = document.documentElement;
+      root.classList.add("vt");
+      var t = document.startViewTransition(function () { select(i, true, true); });
+      t.finished.finally(function () { root.classList.remove("vt"); });
+    }
+    function reveal() {
       if (busy) return;
       busy = true;
-      var a = ARTISTS[pool[k].i];
+      clearInterval(timer);
+      stage.classList.remove("is-switch");
       stage.classList.add("is-revealed");
-      name.textContent = a.name;
-      setTimeout(function () {
-        clearInterval(timer);
-        select(pool[k].i, true, true);
-      }, 900);
+      name.textContent = ARTISTS[pool[k].i].name;
+      setTimeout(function () { morphTo(pool[k].i); }, 650);
+    }
+    stage.addEventListener("click", reveal);
+    /* Artista casuale: stessa cosa, con un artista estratto a caso */
+    $("luckyBtn").addEventListener("click", function () {
+      if (busy) return;
+      k = Math.floor(Math.random() * pool.length);
+      img.src = pool[k].src;
+      reveal();
     });
   })();
   window.addEventListener("hashchange", function () { var i = fromHash(); if (i >= 0 && i !== current) select(i, true); });
