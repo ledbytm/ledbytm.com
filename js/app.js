@@ -373,7 +373,7 @@
         var go = Math.abs(dx) > 80 || (fast && Math.abs(dx) > 40);
         if (go) {
           var d = dx < 0 ? 1 : -1;
-          inner.style.transition = "transform .18s ease-in, opacity .18s ease-in";
+          inner.style.transition = "transform var(--dur-f) ease-in, opacity var(--dur-f) ease-in";
           inner.style.transform = "translateX(" + (dx < 0 ? -110 : 110) + "%)"; inner.style.opacity = "0";
           setTimeout(function () {
             step(d);
@@ -382,12 +382,12 @@
             inner.style.transition = "none";
             inner.style.transform = "translateX(" + (d > 0 ? 40 : -40) + "%)"; inner.style.opacity = "0";
             void inner.offsetWidth;
-            inner.style.transition = "transform .28s var(--ease), opacity .28s var(--ease)";
+            inner.style.transition = "transform var(--dur-m) var(--ease), opacity var(--dur-m) var(--ease)";
             inner.style.transform = ""; inner.style.opacity = "";
-            setTimeout(function () { reset(inner); }, 300);
-          }, 180);
+            setTimeout(function () { reset(inner); }, 360);
+          }, 200);
         } else {
-          inner.style.transition = "transform .25s var(--ease), opacity .25s var(--ease)";
+          inner.style.transition = "transform var(--dur-f) var(--ease), opacity var(--dur-f) var(--ease)";
           inner.style.transform = ""; inner.style.opacity = "";
           setTimeout(function () { reset(inner); }, 260);
         }

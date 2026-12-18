@@ -107,33 +107,53 @@
     if (e.key === "ArrowLeft") openPerson(cur - 1);
     if (e.key === "ArrowRight") openPerson(cur + 1);
   });
-  /* da telefono, come nelle schede artisti: trascina giù per chiudere, a destra o sinistra per cambiare persona */
+  /* da telefono, come nelle schede artisti: a destra o sinistra per cambiare persona, con la stessa animazione */
   (function swipe() {
-    var x0, y0, mode, dx, dy;
+    var inner = $("pInner"), x0, y0, mode, dx, dy, t0;
+    function reset() { inner.style.transition = ""; inner.style.transform = ""; inner.style.opacity = ""; }
     modal.addEventListener("touchstart", function (e) {
       if (e.touches.length > 1 || e.target.closest("iframe")) { mode = "off"; return; }
-      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = dy = 0; mode = null;
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = dy = 0; mode = null; t0 = Date.now();
     }, { passive: true });
     modal.addEventListener("touchmove", function (e) {
-      if (mode === "off") return;
+      if (mode === "off" || x0 == null) return;
       dx = e.touches[0].clientX - x0; dy = e.touches[0].clientY - y0;
-      if (!mode && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
-        mode = Math.abs(dx) > Math.abs(dy) ? "x" : (dy > 0 && modal.scrollTop <= 0 ? "y" : "off");
+      if (!mode) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        mode = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "off";
+        if (mode === "off") return;
       }
-      if (mode === "y") modal.style.transform = "translateY(" + Math.max(0, dy) + "px)";
-      if (mode === "x") $("pInner").style.transform = "translateX(" + dx * .5 + "px)";
-    }, { passive: true });
-    modal.addEventListener("touchend", function () {
-      if (mode === "y") {
-        if (dy > 110) { modal.style.transition = "transform .25s ease"; modal.style.transform = "translateY(100%)"; setTimeout(function () { closePerson(); modal.style.transition = ""; modal.style.transform = ""; }, 240); }
-        else { modal.style.transition = "transform .25s ease"; modal.style.transform = ""; setTimeout(function () { modal.style.transition = ""; }, 260); }
+      e.preventDefault();
+      inner.style.transition = "none";
+      inner.style.transform = "translateX(" + dx * 0.9 + "px)";
+      inner.style.opacity = String(1 - Math.min(Math.abs(dx) / 500, .5));
+    }, { passive: false });
+    function end() {
+      if (mode !== "x") { x0 = null; mode = null; return; }
+      var fast = Date.now() - t0 < 300;
+      if (Math.abs(dx) > 80 || (fast && Math.abs(dx) > 40)) {
+        var d = dx < 0 ? 1 : -1;
+        inner.style.transition = "transform var(--dur-f) ease-in, opacity var(--dur-f) ease-in";
+        inner.style.transform = "translateX(" + (dx < 0 ? -110 : 110) + "%)"; inner.style.opacity = "0";
+        setTimeout(function () {
+          openPerson(cur + d);
+          /* la nuova persona entra dal lato opposto */
+          inner.style.animation = "none"; inner.style.transition = "none";
+          inner.style.transform = "translateX(" + (d > 0 ? 40 : -40) + "%)"; inner.style.opacity = "0";
+          void inner.offsetWidth;
+          inner.style.transition = "transform var(--dur-m) var(--ease), opacity var(--dur-m) var(--ease)";
+          inner.style.transform = ""; inner.style.opacity = "";
+          setTimeout(reset, 360);
+        }, 200);
+      } else {
+        inner.style.transition = "transform var(--dur-f) var(--ease), opacity var(--dur-f) var(--ease)";
+        inner.style.transform = ""; inner.style.opacity = "";
+        setTimeout(reset, 220);
       }
-      if (mode === "x") {
-        $("pInner").style.transform = "";
-        if (Math.abs(dx) > 70) openPerson(cur + (dx < 0 ? 1 : -1));
-      }
-      mode = null;
-    });
+      x0 = null; mode = null;
+    }
+    modal.addEventListener("touchend", end);
+    modal.addEventListener("touchcancel", end);
   })();
   /* clic fuori dalla scheda: si chiude */
   modal.addEventListener("click", function (e) {
