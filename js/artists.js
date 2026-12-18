@@ -512,10 +512,13 @@ window.ARTISTS = [
 
 /* Caselle ancora da sbloccare: solo il numero, mai il nome (il file è pubblico).
    La griglia mostra gli artisti e queste caselle, in ordine di numero */
-window.LOCKED = [2, 10, 15, 16, 21, 82, 99];
+window.LOCKED = [2, 10, 16, 21, 82, 99];
 
 /* Sagome degli artisti nascosti (numero → immagine già trasformata in sagoma bianca).
    Non mettere mai qui lo sprite originale né il nome: il file è pubblico. */
 window.TEASERS = {
-  2: "assets/teasers/283c31e0.png"
+  2: "assets/teasers/283c31e0.png",
+  10: "assets/teasers/79a455c4.png",
+  16: "assets/teasers/0e26125f.png",
+  82: "assets/teasers/5d84aa1c.png"
 };
