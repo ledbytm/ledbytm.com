@@ -56,13 +56,14 @@
      quella prende il posto grande e parte. L'ultima uscita non sta in colonna con le altre: quando ne guardi
      un'altra, in cima alla colonna compare "Torna all'ultima uscita". Il nome dell'artista porta alla sua scheda */
   var top = ALL[0], shown = top;
-  var latest = ALL.slice(1, 7);
+  var latest = ALL.slice(1, 6);
   $("uscite").innerHTML =
     '<div class="hero-home__panel">' +
     '<div class="hero-home__list" aria-label="Ultime uscite">' +
       '<div class="hero-home__label" id="heroLabel">Ultime uscite</div>' +
       '<button class="hero-home__back" id="heroBack" type="button" hidden>' +
         '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+        '<span class="hero-home__backthumb"><img src="' + thumb(top.v.id, false) + '" alt="" loading="lazy" decoding="async"></span>' +
         "<span>Torna all'ultima uscita<b>" + esc(top.v.title) + "</b></span></button>" +
       latest.map(function (x) {
         return '<button class="hitem" type="button" data-id="' + esc(x.v.id) + '" aria-label="Guarda ' + esc(x.v.title) + '">' +
@@ -72,7 +73,9 @@
           '<span class="hitem__artist">' + esc(x.a.name) + "</span>" +
           (x.v.date ? '<span class="hitem__date">' + esc(fmtDate(x.v.date)) + "</span>" : "") + "</span></button>";
       }).join("") +
-      '<a class="hero-home__all" href="artisti.html">Tutti i video ' + ARROW + "</a>" +
+      /* come il tasto Roll: cerchio teal con la freccia e accanto il testo */
+      '<a class="hero-home__all" href="artisti.html"><span class="hero-home__alldot">' + ARROW + '</span>' +
+        '<span class="hero-home__alltext">Tutti i video<small>' + ALL.length + " videoclip</small></span></a>" +
     "</div>" +
     '<div class="hero-home__main"><div class="hero-home__media"><button class="hero-home__frame" id="heroFrame" type="button"></button></div>' +
     '<div class="hero-home__text" id="heroText"></div></div></div>';
@@ -91,13 +94,12 @@
       '<div class="hero-home__words"><span class="hero-home__eyebrow">' + (x === top ? "Ultima uscita" : "Uscita") + ' <i aria-hidden="true">•</i> <a href="' + artistLink(x.a) + '">' + esc(x.a.name) + "</a></span>" +
       '<h1 class="hero-home__title">' + esc(x.v.title) + "</h1>" +
       (x.v.music ? '<p class="hero-home__music">' + esc(x.v.music) + "</p>" : "") +
+      (dirOf(x.v) ? '<p class="hero-home__dir">Director <b>' + esc(dirOf(x.v)) + "</b></p>" : "") +
       (x.v.date ? '<p class="hero-home__date">' + esc(fmtDate(x.v.date)) + "</p>" : "") + "</div>" +
       /* a destra della riga: le views del video e il tasto per guardarlo */
       '<div class="hero-home__meta">' +
         (viewsOf(x.v) ? '<span class="hero-home__views"><b>' + esc(fmtViews(viewsOf(x.v))) + "</b> views</span>" : "") +
-        '<button class="hero-home__watch" id="heroWatch" type="button">' + PLAY + "<span>Guarda il video</span></button>" +
       "</div>";
-    $("heroWatch").addEventListener("click", playHero);
     $("heroBack").hidden = x === top;
     $("heroLabel").hidden = x !== top;
     $("uscite").querySelectorAll(".hitem").forEach(function (b) { b.classList.toggle("is-current", b.dataset.id === x.v.id); });
@@ -124,10 +126,17 @@
      la colonna delle uscite è alta esattamente quanto il video: cima e fondo allineati */
   function fitHero() {
     var hero = $("uscite"), panel = hero.querySelector(".hero-home__panel"), main = hero.querySelector(".hero-home__main"), list = hero.querySelector(".hero-home__list"), f = $("heroFrame");
-    if (getComputedStyle(main.querySelector(".hero-home__media")).flexGrow === "1") { f.style.width = ""; list.style.height = ""; return; } /* telefono */
+    var text = $("heroText");
+    if (matchMedia("(max-width: 820px)").matches) { f.style.width = ""; text.style.width = ""; list.style.height = ""; panel.style.gridTemplateColumns = ""; return; } /* telefono */
     var cs = getComputedStyle(panel);
-    var h = panel.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - $("heroText").offsetHeight;
-    f.style.width = Math.round(Math.max(0, Math.min(main.clientWidth, h * 16 / 9))) + "px";
+    var h = panel.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - text.offsetHeight;
+    /* le uscite stanno subito accanto al video: il video prende lo spazio che lascia la colonna (almeno 300px) */
+    var inner = panel.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(cs.columnGap);
+    var listMin = Math.min(390, Math.max(300, inner * .26));
+    var w = Math.round(Math.max(0, Math.min(inner - listMin, h * 16 / 9)));
+    /* la riga del titolo è larga quanto il video: le views finiscono sul bordo del video */
+    f.style.width = w + "px"; text.style.width = w + "px";
+    panel.style.gridTemplateColumns = w + "px minmax(0, 560px)";
     /* la colonna è alta quanto tutto il pannello: dalla cima del video al fondo del titolo */
     list.style.height = (panel.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) + "px";
   }
