@@ -529,7 +529,8 @@
       if (!document.startViewTransition || mobile.matches || reduce) { select(i, true, true); return; }
       var root = document.documentElement;
       root.classList.add("vt");
-      var t = document.startViewTransition(function () { select(i, true, true); });
+      /* la scheda arriva già al suo posto: niente animazione d'ingresso, che a fine passaggio ripartirebbe e farebbe uno scatto */
+      var t = document.startViewTransition(function () { select(i, true, true); $("cardInner").style.animation = "none"; });
       t.finished.finally(function () { root.classList.remove("vt"); });
     }
     function reveal() {

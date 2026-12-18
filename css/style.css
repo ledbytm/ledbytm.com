@@ -173,7 +173,6 @@ a { color: inherit; }
 /* passaggio "Chi è?" → scheda: il fondo diventa il palco, lo sprite vola al suo posto, il resto sfuma */
 .card__inner .stage { view-transition-name: artpanel; }
 .empty__sil, #cSprite { view-transition-name: artsprite; }
-.vt .card__inner, .vt .card__inner * { animation: none !important; }
 ::view-transition-group(artpanel), ::view-transition-group(artsprite) { animation-duration: .6s; animation-timing-function: cubic-bezier(.65, 0, .25, 1); }
 ::view-transition-old(artpanel), ::view-transition-new(artpanel) { height: 100%; width: 100%; object-fit: cover; }
 /* il fondo resta sempre pieno: il palco (col numero) compare sopra mentre si restringe */
@@ -319,12 +318,12 @@ a { color: inherit; }
 .id__desc { margin: 20px 0 0; max-width: 42ch; font-size: var(--t-b); line-height: 1.5; }
 .id__actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 21px; }
 .pill--icon svg { flex: none; }
-/* Instagram pieno sabbia col nome in minuscolo come su Instagram; YouTube nero pieno col triangolo rosso */
+/* Instagram pieno sabbia col nome in minuscolo come su Instagram; YouTube bianco col logo rosso */
 .pill.pill--ig { background: var(--primary); box-shadow: none; text-transform: none; letter-spacing: .01em; }
 .pill.pill--ig:hover { background: var(--accent); color: var(--ink); }
-.pill.pill--yt { background: var(--ink); color: var(--paper); box-shadow: none; }
-.pill--yt svg path { color: #ff3b30; }
-.pill.pill--yt:hover { background: var(--fg); color: var(--paper); }
+.pill.pill--yt { background: var(--paper); color: var(--ink); box-shadow: 0 1px 0 var(--shade), 0 4px 12px var(--shade); text-transform: none; letter-spacing: .01em; }
+.pill--yt svg { width: 22px; height: 16px; }
+.pill.pill--yt:hover { background: var(--paper); color: var(--ink); box-shadow: 0 2px 0 var(--shade), 0 8px 18px var(--shade); }
 /* frecce per cambiare artista: ai lati del palco, accanto allo sprite */
 .stage__nav { position: absolute; inset: 0; z-index: 2; pointer-events: none; display: flex; align-items: center; justify-content: space-between; padding: 0 calc(var(--pad) - 14px); }
 .stage__nav .arrow { pointer-events: auto; width: 48px; height: 48px; color: var(--fg); transition: transform var(--dur-f) var(--ease), color var(--dur-f); }

@@ -389,8 +389,8 @@ window.ARTISTS = [
     name: "Headows",
     handle: "@headowss",
     description: "",
-    // sprite: "assets/artists/headows/sprite.gif",   // da aggiungere: finché manca si vede la sagoma
-    // spriteStatic: "assets/artists/headows/sprite.png",
+    sprite: "assets/artists/headows/sprite.gif",
+    spriteStatic: "assets/artists/headows/sprite.png",
     links: {
       instagram: "https://www.instagram.com/headowss/",
       youtube: "https://www.youtube.com/@headows"
